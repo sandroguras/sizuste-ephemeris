@@ -1,11 +1,13 @@
 {
   "name": "sizuste-ephemeris",
   "version": "0.1.0",
-  "description": "Offline JavaScript ephemeris for planetary states, stations and natal charts from 1900 to 2100",
+  "description": "Offline TypeScript ephemeris for planetary states, stations and natal charts from 1900 to 2100",
   "license": "GPL-3.0-only",
   "repository": "github:sandroguras/sizuste-ephemeris",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./index.mjs",
     "./browser": "./data/standalone.mjs",
@@ -20,16 +22,21 @@
     "./data/*": "./data/*"
   },
   "scripts": {
-    "build": "node scripts/ephemeris-lab/natal/build.mjs",
+    "build": "npm run compile && node scripts/ephemeris-lab/natal/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "npm run build && npm test && git diff --exit-code -- data/standalone.mjs",
+    "verify": "node scripts/compile.mjs --check && npm run test:types && npm run build && npm test && git diff --exit-code -- data/standalone.mjs",
     "build:browser": "npm run build && node scripts/ephemeris-lab/natal/pages.mjs",
     "bench": "npm run build:browser && node scripts/ephemeris-lab/natal/browser.mjs",
-    "accuracy": "npm run build && node scripts/ephemeris-lab/swiss-centers.mjs && node scripts/ephemeris-lab/natal/reference.mjs && node scripts/ephemeris-lab/natal/check.mjs"
+    "accuracy": "npm run build && node scripts/ephemeris-lab/swiss-centers.mjs && node scripts/ephemeris-lab/natal/reference.mjs && node scripts/ephemeris-lab/natal/check.mjs",
+    "compile": "node scripts/compile.mjs",
+    "test:types": "tsc --noEmit --strict --target es2023 --module nodenext tests/api.mts"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "esbuild": "0.28.2",
     "playwright-core": "1.66.1",
-    "swisseph-wasm": "0.1.0"
-  }
+    "swisseph-wasm": "0.1.0",
+    "typescript": "^5.9.3"
+  },
+  "types": "./index.d.mts"
 }
