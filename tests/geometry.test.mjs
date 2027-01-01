@@ -99,3 +99,30 @@ test('local disappearance and reappearance of Spica and twilight criteria', () =
 	}
 	assert.throws(() => s.heliacalUT(2460310.5, 'Sirius', egypt, 'noon'), RangeError);
 });
+test('fixed elements between daily center samples and moving frame boundaries', () => {
+	for (const [t, id, a, e, i] of [...fixture('elements'), ...fixture('offgrid')]) {
+		const p = s.orbitalElementsTT(t, id);
+		close(p.a, a, 2e-5);
+		close(p.e, e, 5e-7);
+		close(p.inclination, i, 0.07 / 3600);
+	}
+	for (const id of [2, 3, 4, 5, 6, 7, 8, 9, 14]) {
+		for (const t of [2415020.5, 2488434.5]) {
+			const p = s.heliocentricTT(t, id);
+			assert([...p.position, ...p.velocity].every(Number.isFinite));
+		}
+		for (const t of [2415019.5 + 96 * 333, 2451545.123]) {
+			const a = s.heliocentricTT(t - 0.001, id),
+				b = s.heliocentricTT(t + 0.001, id);
+			s.heliocentricTT(t, id).velocity.forEach((v, k) => close(v, (b.position[k] - a.position[k]) / 0.002, 1e-7));
+		}
+	}
+});
+test('solar limb contacts against direct Horizons brackets', () => {
+	for (const [seed, lat, lon, expected] of fixture('direct-solar')) {
+		const e = s.localEclipseUT(seed, { lat, lon });
+		const contacts = [e.c1, e.c2, e.c3, e.c4].filter(Boolean);
+		assert.equal(contacts.length, expected.length);
+		contacts.forEach(({ jdUT }, i) => close(jdUT, expected[i], 0.0002 / 86400));
+	}
+});

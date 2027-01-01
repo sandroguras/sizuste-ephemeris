@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-19-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **26.6 ms** in desktop Chrome and 2,000 full charts took **80.4 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-20-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **25.5 ms** in desktop Chrome and 2,000 full charts took **79.1 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -83,6 +83,64 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
 
+## Phase 20 · Orbital elements and local solar contacts
+
+The Node APIs keep the [Phase 19 signatures](#phase-19--local-geometry-orbital-elements-and-visual-magnitudes). [NatalView production](https://github.com/sandroguras/natalview/pull/129) uses Phase 19 with its own compact Explorer data. The following results apply to the library.
+
+### Matched comparisons
+
+Median absolute errors against JPL Horizons. The time columns show median milliseconds per warm batch on Node 24.18.0 arm64. The harness alternates the two engines over nine measured rounds after warmup.
+
+| Quantity | Samples | Sizuste error | Swiss error | Sizuste ms | Swiss ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Semimajor axis (AU) | 477 | 2.37e-8 | 2.64e-7 | 1.24 | 3.41 |
+| Eccentricity | 477 | 2.25e-9 | 5.65e-8 | 1.12 | 3.25 |
+| Inclination (arcsec) | 477 | 0.000096 | 0.01719 | 1.16 | 3.20 |
+| Off-grid semimajor axis (AU) | 486 | 2.68e-8 | 3.40e-7 | 1.16 | 3.18 |
+| Off-grid eccentricity | 486 | 2.52e-9 | 5.64e-8 | 1.21 | 3.20 |
+| Off-grid inclination (arcsec) | 486 | 0.000156 | 0.01665 | 1.20 | 3.25 |
+| Local solar contacts (ms), direct brackets | 48 in 18 searches | 0.040 | 4.426 | 4.45 | 30.91 |
+
+[Full results](benchmarks/geometry20.json) include per-body statistics, native Swiss calls and signed solar residuals. Sizuste also had lower pooled p95 and maximum errors in each row. Individual bodies and epochs can differ. No accuracy ranking is implied for the other elements or for planetary, lunar or stellar contacts.
+
+**Orbits.** Both engines use the same mass parameters and two-body conversion. Swiss uses swisseph-wasm 0.1.0 with satellite files for planetary centers. Sizuste differentiates DE440s Chebyshev fits in the fixed J2000 ecliptic, adding fitted satellite offsets and slow Uranus and Neptune corrections. Mars uses its system barycenter as an approximation to the center. The moving-frame API separately rotates position and velocity into the ecliptic of date. The second set varies the time of day to check interpolation between daily center samples. Both sets cover nine bodies over 1900–2100.
+
+**Solar contacts.** Both sides use the same WGS84 observer, smooth radii, time conversion and contact solver. The runtime interpolates uniform 12-hour Horizons vectors near 694 candidate alignments. The reference independently samples Horizons ten seconds either side of each estimated contact and uses ERFA for the observer. The earlier grid reference gives the same median. Direct p95 and maximum were 0.080 and 0.080 ms for Sizuste versus 7.001 and 9.616 ms for Swiss. One Julian-date floating point step here is about 0.040 ms. These tests measure agreement with a shared JPL model at 18 sites across three eclipses in 2022–2024. Lunar terrain, adopted radii and Earth rotation limit physical prediction accuracy.
+
+### Phase 20 browser performance
+
+[Chrome 159 trials](benchmarks/browser20.json) use 30 fresh localhost contexts per engine and profile. Cold measures transfer through the first validated full chart. The throttled profile simulates 4× CPU slowdown.
+
+| Paged chart | Sizuste | Swiss WASM |
+| --- | ---: | ---: |
+| Desktop cold median / p95 | 25.50 / 27.60 ms | 40.00 / 44.40 ms |
+| Throttled cold median / p95 | 45.60 / 48.90 ms | 79.40 / 88.50 ms |
+| Desktop 2,000 full charts | 79.10 ms | 181.05 ms |
+| Desktop 2,000 standard charts | 49.15 ms | 124.35 ms |
+| Throttled 2,000 full charts | 338.05 ms | 779.05 ms |
+| Brotli transfer | 1,411,282 B | 2,089,987 B |
+| Raw runtime | 2,617,012 B | 2,860,923 B |
+
+The chart transfer grew by 3 bytes. The optional orbit and limb tables stay off this path. A complete installation includes the new orbit files (3,584,072 B) and solar table (571,856 B), together replacing 8,931,299 B of orbit files. Compressed separately with Node Brotli defaults, these files grew from 1.53 MB to 3.02 MB. The browser size and startup wins apply to chart use only.
+
+### Reproduce Phase 20
+
+Run `npm ci --ignore-scripts`, `npm run verify`, `node scripts/ephemeris-lab/swiss-centers.mjs` and `node scripts/geometry-check.mjs`. Run `npm run bench` separately for Chrome. All test fixtures and runtime tables ship with the repository.
+
+To rebuild from sources, prepare the lab's DE440s kernel in `.cache/lab` and install NumPy, Skyfield and pyerfa. Run the following from the repository root. Remote Horizons solutions can change. Regenerate the older reference inputs as described under Phase 19 before running geometry-reference.py.
+
+```sh
+node scripts/ephemeris-lab/centers.mjs
+node scripts/ephemeris-lab/outer.mjs
+python3 scripts/fixed-orbits.py .cache/lab data
+node scripts/limb-source.mjs
+python3 scripts/pack-limbs.py
+node scripts/orbit-source.mjs
+python3 scripts/geometry-reference.py
+node scripts/contact-source.mjs
+python3 scripts/direct-contacts.py
+```
+
 ## Phase 19 · Local geometry, orbital elements and visual magnitudes
 
 ```js
@@ -104,7 +162,7 @@ const dawn = heliacalUT(2460310.5, 'Sirius', { lat: 30, lon: 31.2 }, 'dawn');
 
 - **Houses and sidereal origins.** The precision `housesUT` API supports **18 systems** with `carter`, `pullen-sd` and `pullen-sr`. The compact chart keeps its 15 systems. The ten ayanamshas include `true-revati`, `true-pushya` and `true-aldebaran`, which hold apparent Revati at 359°50′, Asellus Australis at 106° and Aldebaran at 45° respectively. These are live star anchors. A custom browser star callback must resolve the supplied name. See [Astrodienst’s discussion of the conventions](https://www.astro.com/swisseph/swisseph.htm).
 - **Gauquelin sectors.** Pass a body ID or catalog name. Method 0 uses ecliptic latitude and method 1 sets it to zero. Results are continuous from 1 up to 37 exclusive, with rising, culmination, setting and lower culmination at 1, 10, 19 and 28. Circumpolar directions return null. No refraction, parallax or actual rise-time calculation enters this geometric definition.
-- **Osculating elements.** IDs 2–9 and 14 use heliocentric geometric states, AU, days and the fixed J2000 ecliptic. The inverse frame rotation includes its time derivative. The model approximates the legacy IAU 1980 nutation in the stored orbits with the existing IAU 2006/2000A table. `a` and `e` denote semimajor axis and eccentricity. The result includes inclination, ascending node, argument of perihelion, true and mean anomaly, perihelion and aphelion distances and period. The node of a nearly coplanar orbit is poorly conditioned. See [JPL mass parameters](https://ssd.jpl.nasa.gov/astro_par.html).
+- **Osculating elements.** IDs 2–9 and 14 use heliocentric geometric states, AU, days and the fixed J2000 ecliptic. Phase 20 evaluates these states directly in the fixed frame. `a` and `e` denote semimajor axis and eccentricity. The result includes inclination, ascending node, argument of perihelion, true and mean anomaly, perihelion and aphelion distances and period. The node of a nearly coplanar orbit is poorly conditioned. See [JPL mass parameters](https://ssd.jpl.nasa.gov/astro_par.html).
 - **Visual magnitude.** Mercury through Neptune use approximations to [Mallama and Hilton’s visual phase laws](https://www.sciencedirect.com/science/article/pii/S221313371830009X), including an approximate Saturn ring tilt. Pluto uses a linear phase correction. The estimate omits Mars surface rotation and seasonal corrections. Atmospheric extinction is excluded.
 - **Local contacts.** Supply a UT seed near a known conjunction, with at least half a day of ephemeris coverage on either side. The search spans ±0.4 day and requires both exterior contacts in the window. A miss returns null. The default target is the Sun. IDs 2–9 select a lunar occultation of a planet. `c1` and `c4` are exterior contacts, `c2` and `c3` are interior contacts where applicable, and `peak` minimizes center separation. Each sample includes `jdUT`, altitude and a geometric `aboveHorizon` flag. For a catalog star the output contains disappearance, closest approach and reappearance. The model uses smooth spherical limbs, a WGS84 site and no terrain or atmosphere. Below-horizon events are retained.
 - **Experimental twilight criterion.** `heliacalUT(startUT, star, site, 'dawn' | 'dusk', options)` searches up to 370 days for the first morning or last evening meeting the chosen altitude threshold. Options default to `{ depression: 10, minAltitude: 3 }` in degrees. A missing crossing returns null. The start requires a margin for the preceding date and the full search. This geometric proxy omits contrast, moonlight, observer acuity and weather. The eight example dates in the report differ by about 1–10 days from Swiss atmospheric estimates. No visibility accuracy claim follows.
@@ -126,6 +184,8 @@ The optional calculations reuse existing tables. The standalone natal module and
 [Raw trials](benchmarks/browser19.json) use the [Phase 18 browser protocol](#phase-18-browser-performance). Cold includes transfer through the first validated full chart in a fresh context. The measurements apply to this machine and the browser packages. NatalView uses a separate chart loader.
 
 ### Phase 19 accuracy and timing
+
+Historical results at [Phase 19](https://github.com/sandroguras/sizuste-ephemeris/tree/ff20ef19425220c5729422bd68fc70a0905ce293).
 
 Median absolute deviations and warm batch times on Node 24.18.0 arm64. Each batch ran nine measured rounds in alternating order after warmup. The comparator is swisseph-wasm 0.1.0. [Full report including per-body errors, p95 and maxima](benchmarks/geometry.json) · [Benchmark code](scripts/geometry-check.mjs) · [Reference generator](scripts/geometry-reference.py).
 

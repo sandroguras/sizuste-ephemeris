@@ -22,9 +22,12 @@ export function positionTT(jdTT, id, equatorial = false) {
 	state ??= makeMotion(metadata('series'), read('series.bin'), stationFit(read('stations.bin')));
 	return state(jdTT, id, equatorial);
 }
-export function heliocentricTT(jdTT, id) {
+function orbitTable() {
 	orbit ??= makeHeliocentric(metadata('series'), metadata('orbits'), read('orbits.bin'));
-	return orbit(jdTT, id);
+	return orbit;
+}
+export function heliocentricTT(jdTT, id) {
+	return orbitTable()(jdTT, id);
 }
 
 import { createObserver } from './observer.mjs';
@@ -140,10 +143,22 @@ export const nextLunarApsisTT = (t) => nextLunarApsis(positionTT, t);
 import { localOverlap } from './geometry.mjs';
 export { semiArcSector } from './geometry.mjs';
 export const gauquelinUT = optionalMethod('gauquelinUT');
-export const localEclipseUT = (seed, site, target = 0) => localOverlap(horizontalPosition, seed, site, target);
-import { elementsAt } from './elements.mjs';
-const nutationLongitudeTT = optionalMethod('nutationLongitudeTT');
-export const orbitalElementsTT = (t, id) => elementsAt(heliocentricTT, nutationLongitudeTT, t, id);
+import { solarDirections } from './limbs.mjs';
+let solar;
+export function localEclipseUT(seed, site, target = 0) {
+	if (target !== 0) return localOverlap(horizontalPosition, seed, site, target);
+	solar ??= createObserver(
+		(jd, lon) => ({ tt: julianTT(jd), sidereal: siderealTimeUT(jd, lon) }),
+		solarDirections(read('limbs.bin'), positionTT)
+	).horizontalPosition;
+	return localOverlap(solar, seed, site);
+}
+import { elementsFromFixed } from './elements.mjs';
+export function orbitalElementsTT(t, id) {
+	if (t >= 2488434.5) throw RangeError('Unsupported orbit');
+	const { position, velocity } = orbitTable().fixed(t, id);
+	return elementsFromFixed(position, velocity, id);
+}
 import { visualMagnitude } from './photometry.mjs';
 export const magnitudeTT = (t, id) => visualMagnitude(positionTT, t, id);
 import { heliacalSearch } from './twilight.mjs';

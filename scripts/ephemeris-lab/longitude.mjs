@@ -217,9 +217,11 @@ export function illumination(sun, body) {
 	return (1 + (body.distance - sun.distance * cos) / separation) / 2;
 }
 
+import { fixedOrbits } from '../../orbit-frame.mjs';
 // Optional Sun-centered orbit module. IDs 2–9 follow the motion API, 14 is Earth.
 // Velocities are derivatives in the moving ecliptic frame, in AU per TT day.
 export function makeHeliocentric({ start, end, width, overlap, blocks, n, centers }, orbit, bytes) {
+	if (orbit.frame === 'J2000') return fixedOrbits({ start, end }, orbit, bytes, series, displacement);
 	const coeff = decode({ ...orbit, blocks, n }, bytes);
 	const radius = width / 2 + overlap;
 	return (jd, id) => {

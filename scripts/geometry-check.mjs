@@ -144,20 +144,25 @@ function swissFixed(t, id) {
 		id
 	);
 }
-for (const [key, j, scale, unit] of [
-	['a', 0, 1, 'AU'],
-	['e', 1, 1, 'fraction'],
-	['inclination', 2, 3600, 'arcsec']
+for (const [source, prefix] of [
+	['elements', 'common-'],
+	['offgrid', 'offgrid-']
 ]) {
-	measure(
-		'common-' + key,
-		unit,
-		fixture('elements'),
-		([t, id]) => [s.orbitalElementsTT(t, id)[key]],
-		([t, id]) => [swissFixed(t, id)[key]],
-		([v], row) => [(v - row[j + 2]) * scale],
-		(r) => r[1]
-	);
+	for (const [key, j, scale, unit] of [
+		['a', 0, 1, 'AU'],
+		['e', 1, 1, 'fraction'],
+		['inclination', 2, 3600, 'arcsec']
+	]) {
+		measure(
+			prefix + key,
+			unit,
+			fixture(source),
+			([t, id]) => [s.orbitalElementsTT(t, id)[key]],
+			([t, id]) => [swissFixed(t, id)[key]],
+			([v], row) => [(v - row[j + 2]) * scale],
+			(r) => r[1]
+		);
+	}
 }
 const { horizontalPosition } = createObserver(
 	(jd, lon) => ({ tt: s.julianTT(jd), sidereal: w.sidtime(jd) * 15 + lon }),
@@ -191,6 +196,24 @@ measure(
 	([t, lat, lon]) => list(localOverlap(horizontalPosition, t, { lat, lon })),
 	delta
 );
+measure(
+	'directContacts',
+	'seconds',
+	fixture('direct-solar'),
+	ours,
+	([t, lat, lon]) => list(localOverlap(horizontalPosition, t, { lat, lon })),
+	delta
+);
+report.signedSeconds = fixture('direct-solar').map((row) => {
+	const [seed, lat, lon] = row;
+	return {
+		seed,
+		lat,
+		lon,
+		sizuste: delta(ours(row), row),
+		swiss: delta(list(localOverlap(horizontalPosition, seed, { lat, lon })), row)
+	};
+});
 // Threshold dates and atmospheric visibility are different definitions.
 // Preserve raw dates separately from the accuracy comparisons.
 report.twilight = [];
@@ -209,4 +232,4 @@ for (const star of ['Sirius', 'Spica', 'Aldebaran', 'Regulus'])
 		);
 		report.twilight.push({ star, event, sizuste: a?.jdUT ?? null, swiss: b?.[1] ?? null });
 	}
-writeFileSync('benchmarks/geometry.json', JSON.stringify(report, null, 2) + '\n');
+writeFileSync('benchmarks/geometry20.json', JSON.stringify(report, null, 2) + '\n');
