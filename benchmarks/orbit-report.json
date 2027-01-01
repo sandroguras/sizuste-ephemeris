@@ -1,0 +1,136 @@
+{
+  "counts": {
+    "mercury": {
+      "expected": 1266,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    },
+    "venus": {
+      "expected": 252,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    },
+    "mars": {
+      "expected": 188,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    },
+    "jupiter": {
+      "expected": 368,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    },
+    "saturn": {
+      "expected": 388,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    },
+    "uranus": {
+      "expected": 397,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    },
+    "neptune": {
+      "expected": 400,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    },
+    "pluto": {
+      "expected": 400,
+      "prototype": {
+        "missed": 0,
+        "extra": 0
+      },
+      "swiss": {
+        "missed": 0,
+        "extra": 0
+      }
+    }
+  },
+  "orbit": {
+    "earth": {
+      "maxKm": 221.65729610721186,
+      "maxMps": 0.09185350168480003
+    },
+    "mercury": {
+      "maxKm": 99.74770835058922,
+      "maxMps": 0.22338814202586474
+    },
+    "venus": {
+      "maxKm": 159.00832911494194,
+      "maxMps": 0.3806845466420899
+    },
+    "mars": {
+      "maxKm": 370.28433312865116,
+      "maxMps": 0.8004182786051125
+    },
+    "jupiter": {
+      "maxKm": 1200.9874311253818,
+      "maxMps": 3.6023359276052096
+    },
+    "saturn": {
+      "maxKm": 2265.0693002404746,
+      "maxMps": 4.96813698944188
+    },
+    "uranus": {
+      "maxKm": 7796.9920885819365,
+      "maxMps": 9.880500103818248
+    },
+    "neptune": {
+      "maxKm": 3649.2427652191013,
+      "maxMps": 15.892231942588566
+    },
+    "pluto": {
+      "maxKm": 19680.235289105345,
+      "maxMps": 41.88783366258013
+    }
+  },
+  "illumination": 0.0000010534060458367023,
+  "horizons": {
+    "maxKm": 17.051609764700842,
+    "maxMps": 0.26905485705643756
+  },
+  "optionalBytes": 1528297
+}

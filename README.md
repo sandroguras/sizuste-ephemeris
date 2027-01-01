@@ -1,0 +1,143 @@
+# Sizuste Ephemeris · სიზუსტე
+
+[![Verify](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml/badge.svg)](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml)
+[![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
+
+Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary positions, retrograde stations, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
+
+The browser chart bundle transferred **1.32 MB** with Brotli. In our Chrome rerun, 2,000 full charts took **78.3 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+
+[Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [Reproduction](#reproduce-the-results) · [License](#license)
+
+## Quick start
+
+Use Node.js 24 or newer. The repository includes the generated tables and the chart bundle. You can run the offline tests before installing any development tools.
+
+```sh
+git clone https://github.com/sandroguras/sizuste-ephemeris.git
+cd sizuste-ephemeris
+npm test
+```
+
+Save this as `example.mjs` in the repository root and run `node example.mjs`. All examples use synthetic inputs.
+
+```js
+import { buildChart, buildVedicChart, positionTT, julianTT, findStations, bodies } from './index.mjs';
+
+const input = { jdUT: 2451545, lat: 37, lon: -33 };
+const chart = buildChart({
+  ...input,
+  timeKnown: true,
+  settings: {
+    houseSystem: 'placidus',
+    zodiac: 'tropical',
+    node: 'true',
+    advanced: { asteroids: ['ceres', 'pallas', 'juno', 'vesta'], disabled: [], orbs: {} }
+  }
+});
+const vedic = buildVedicChart({ ...input, node: 'true', day: null });
+console.log(chart.points.length, chart.cusps.length, vedic.grahas.length); // 21 12 9
+
+const mercury = bodies.indexOf('mercury');
+const start = julianTT(input.jdUT);
+const state = positionTT(start, mercury, true);
+const events = findStations(positionTT, mercury, start, start + 365);
+console.log(events.length); // 6
+```
+
+## Browser
+
+Serve only [standalone.mjs](data/standalone.mjs), [natal.json](data/natal.json) and [natal.bin](data/natal.bin) from the same directory. Serve the module with a JavaScript MIME type. Enable Brotli or gzip for all three files. Initialize once, then reuse the engine synchronously. Cache the files locally for disconnected use.
+
+```js
+import { initEphemeris, bodyPosition } from './data/standalone.mjs';
+
+const [meta, binary] = await Promise.all([fetch('./data/natal.json'), fetch('./data/natal.bin')]);
+if (!meta.ok || !binary.ok) throw new Error('Could not load ephemeris tables');
+initEphemeris(await meta.json(), new Uint8Array(await binary.arrayBuffer()));
+const moon = bodyPosition(2451545, 'moon', 'tropical');
+```
+
+The module also exports `buildChart`, `buildVedicChart` and `houseData`. Only the table files are fetched. Inputs and calculations stay on the device. The Node entry point loads these tables automatically and loads the larger state and orbit tables on first use.
+
+## API
+
+Pass **Julian days**. Convert local dates with the correct historical time zone before calling Sizuste. For a UTC JavaScript Date, use `date.getTime() / 86400000 + 2440587.5`. Longitudes are east-positive. Angles are degrees, distances are astronomical units and rates are per day.
+
+| Function | Result |
+| --- | --- |
+| `bodyPosition(jdUT, name, zodiac)` | Apparent longitude and signed speed |
+| `houseData(jdUT, lat, lon, system, zodiac)` | Twelve cusps, Ascendant, MC, Vertex and system used |
+| `buildChart(input)` | Points, signs, houses, aspects, applying flags and retrograde status |
+| `buildVedicChart(input)` | Lagna, grahas, nakshatras, padas, Navamsa, drishti and dasha calculations |
+| `julianTT(jdUT)` | Approximate Terrestrial Time for the state and station functions |
+| `positionTT(jdTT, id, equatorial = false)` | Geocentric longitude, latitude, range, their rates, retrograde flag and optional right ascension and declination |
+| `findStations(positionTT, id, startTT, endTT)` | Direction changes for Mercury through Pluto, each with a TT Julian day and new retrograde flag |
+| `heliocentricTT(jdTT, id)` | Sun-centered XYZ position and velocity in the moving ecliptic frame |
+| `illumination(sun, body)` | Illuminated fraction from two geocentric states at the same time |
+
+- **IDs** follow the exported `bodies` array from 0 to 9 in the order Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto. Heliocentric IDs are 2–9 and 14 for Earth.
+- **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
+- **Houses** support `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
+- **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. Lahiri uses a precession approximation. Eclipse prediction is outside this release.
+
+## Benchmarks
+
+### Full chart performance
+
+The comparator is the bundled `swisseph-wasm@0.1.0` (Swiss 2.10.03). Both builds run the same chart and aspect code. Only the ephemeris changes. These are medians of six alternating runs on an Apple M3 Max in headless Chrome 159. A warm batch uses 2,000 distinct inputs after 500 warmups. Cold includes loopback transfer, initialization and the first full chart.
+
+| Measurement | Sizuste | Swiss | Result |
+| --- | ---: | ---: | ---: |
+| Desktop, 2,000 full charts | 78.30 ms | 182.25 ms | 2.33× throughput |
+| Desktop, 2,000 standard charts | 49.25 ms | 125.35 ms | 2.55× throughput |
+| 4× CPU throttling, 2,000 full charts | 328.60 ms | 773.35 ms | 2.35× throughput |
+| Desktop, cold | 39.55 ms | 40.50 ms | 0.95 ms faster |
+| 4× CPU throttling, cold | 98.05 ms | 77.50 ms | 20.55 ms slower |
+| Raw runtime | 2,560,733 B | 2,860,819 B | 10.5% smaller |
+| gzip | 1,495,543 B | 2,217,525 B | 32.6% smaller |
+| Brotli | 1,320,433 B | 2,089,927 B | 36.8% smaller |
+
+[Standalone rerun](benchmarks/standalone-rerun.json) · [Initial lab run](benchmarks/natal-browser.json) · [Browser harness](scripts/ephemeris-lab/natal/browser.mjs)
+
+The throttled profile simulates CPU slowdown on the same Mac. Physical phones and wide-area network latency were not tested. Size covers both chart builders and the required runtime assets. It excludes decoded memory, development dependencies and the optional full state and orbit tables. The full repository is larger. Swiss covers a broader set of calculations.
+
+### Longitude agreement with JPL Horizons
+
+We compared apparent geocentric ecliptic longitude at **493 held-out TT epochs × 15 bodies** against [Horizons quantity 31](https://ssd.jpl.nasa.gov/horizons/manual.html). All errors below are absolute arcseconds. The enhanced Swiss comparison adds five satellite files for planet-center corrections from Jupiter to Pluto.
+
+| Engine | Median | 95th percentile | Maximum |
+| --- | ---: | ---: | ---: |
+| Sizuste | 0.00242″ | 0.02078″ | 0.06372″ |
+| Swiss bundled | 0.10835″ | 0.61455″ | 6.28856″ |
+| Swiss with centers | 0.10849″ | 0.61455″ | 6.28856″ |
+
+Sizuste shares JPL models with the reference. Chiron and the asteroids use separate Horizons fitting epochs. These results measure agreement with JPL conventions. They cannot establish independent observational accuracy or the accuracy of derived chart points. [Per-body results](benchmarks/chart-check.json) · [Held-out data](tests/fixtures/natal-test.json)
+
+### Retrograde stations and compatibility
+
+On 128 held-out reversals from Mercury through Pluto, median absolute timing differences were **6.60 s** for Sizuste, **35.41 s** for bundled Swiss and **9.83 s** for Swiss with centers. Changing reference sampling moved individual station estimates by up to 278 seconds. Swiss with centers had lower median errors for Mars and Jupiter. [Station methodology](scripts/ephemeris-lab/README.md) · [Raw results](benchmarks/states-final.json)
+
+Across 280 synthetic inputs, seven house systems and two zodiacs, all **82,320** point comparisons agreed on sign, house and retrograde status. Fourteen of 3,920 configurations disagreed on a Moon–Jupiter square at the 8° cutoff, all at the same instant. The largest cusp difference was 164.41″ in Koch. [Chart validation details](scripts/ephemeris-lab/natal/README.md)
+
+## Reproduce the results
+
+```sh
+npm test                 # Offline, committed data, no dependencies
+npm ci --ignore-scripts  # Pinned development tools
+npm run verify           # Rebuild the module, run tests and check for drift
+npm run bench            # Local Google Chrome required
+npm run accuracy         # Fetch Horizons test epochs and Swiss comparison files
+```
+
+The last two commands write fresh reports under `.cache/lab/`. The committed [benchmark archive](benchmarks/) stays unchanged. Run in a fresh checkout for new Horizons responses. Live reference solutions can change. Asset hashes are in [SHA256SUMS](data/SHA256SUMS).
+
+To regenerate the tables, follow the [planetary build instructions](scripts/ephemeris-lab/README.md) and the [natal build instructions](scripts/ephemeris-lab/natal/README.md). The Python pipeline samples [JPL DE440s](https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/), uses Skyfield and ERFA with [USNO Earth orientation data](https://maia.usno.navy.mil/ser7/finals.all), fits overlapping Chebyshev series and packs their coefficients. The JavaScript evaluator differentiates the series and overlap weights. Swiss is used only for development comparisons.
+
+## Contributing
+
+Include a minimal synthetic example, the time scale, reference source, expected value and tolerance with numerical changes. Run the offline tests and include raw timings for performance claims. Keep real birth information out of issues and fixtures.
+
+## License
+
+Sizuste Ephemeris is released under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`), without warranty. The chart code originated in NatalView. Third-party tools and upstream data retain their own terms. Swiss Ephemeris binaries and data are excluded from this repository.
