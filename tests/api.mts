@@ -35,3 +35,8 @@ const visible: boolean = visibilityUT(2451545, 'Sirius', site, observing).visibl
 const first: number | undefined = heliacalVisibilityUT(2451545, 3, site, 'dawn')?.jdUT;
 // @ts-expect-error A custom source needs its visual magnitude.
 visibilityUT(2451545, { ra: 1, dec: 1 }, site);
+import { solarPathUT, solarMapUT, type SolarPath } from 'sizuste-ephemeris';
+const track: SolarPath | null = solarPathUT(2460409.26, 2, { limbs: 'traditional' });
+const coverage: number | undefined = solarMapUT(2460409.26, [site])[0]?.maximumVisible?.obscuration;
+// @ts-expect-error Unknown limb conventions are not supported.
+solarPathUT(2460409.26, 2, { limbs: 'other' });

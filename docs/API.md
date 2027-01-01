@@ -47,3 +47,17 @@ const limit = visibilityLimit(30, -10, options)
 - `heliacalVisibilityUT` scans up to 370 days and returns the highest-margin sampled time on the first visible dawn or last visible dusk, or null. Each event requires an adjacent invisible day with comparable twilight. The grid spans 5–15° solar depression in 0.5° steps. Gaps break the sequence. Use start JD 2415022.5 inclusive to 2488060.5 exclusive. Keep the geometric `heliacalUT` for fixed altitude criteria.
 - The examples show defaults. Set site extinction in mag/air mass (0–2), dark sky in mag/arcsec² (10–23), observer gain in magnitudes (−3 to 3) and a horizon mask in degrees [0,90). A positive gain allows fainter objects. Height, refraction, clouds, sky gradients, glare and moonlight are not modeled. Supply local conditions directly.
 - Core users need motion and sky tables plus stars for stellar searches. The scalar threshold needs no optional tables. See [model and evidence](../README.md#phase-24-visibility).
+
+## Solar eclipse paths and maps
+
+```ts
+import { solarPathUT, solarMapUT } from 'sizuste-ephemeris'
+const seed = 2460409.26
+const path = solarPathUT(seed, 2)
+const cities = solarMapUT(seed, [{ lat: 32.78, lon: -96.8 }])
+```
+
+- `solarPathUT` accepts a Julian day UT within six hours of greatest eclipse and a step from 0.05 to 60 minutes (default 2). Supply an eclipse seed from the [global search](../README.md#global-eclipses) after converting TT to UT. The result is null if there is no central axis intersection, including noncentral total or annular events. Geodetic coordinates use WGS84, east-positive longitude in degrees. The path includes the first and last axis intersections and interior times on a UT grid anchored at midnight. Split linework at longitude wraps and null limits. Near sunrise or sunset one limit may be absent. North and south are sides of the moving shadow and may differ from a catalog’s labels. Width in km is a local cross-track approximation. Duration in seconds is geometric, without horizon clipping. Greatest means closest axis approach, which may differ from longest duration.
+- The optional third argument accepts `{limbs: 'traditional', deltaTSeconds: 70.6}` for the April 2024 catalog comparison. The default uses the same mean radii as local contacts and the library clock. Traditional uses lunar radius 0.272281 equatorial Earth radii and solar semidiameter 959.63 arcseconds at 1 AU. The fixed TT−UT override applies to the path ephemeris for this event only.
+- `solarMapUT` accepts a UT seed and a site array, returning each site’s local circumstances in input order. A null entry is a geometric miss. Durations cover the entire overlap and the central phase, with separate horizon-clipped values. A hidden peak can still have a visible portion. `maximumVisible` uses the closest visible instant to the geometric peak. Obscuration is a fraction of solar disc area. The grazing flag marks a contact margin below two arcseconds. Local results use mean radii and the normal clock. These smooth-disc estimates omit terrain, weather and lunar topography.
+- Core installations need sky and motion data. See [the map generator](../scripts/path-map.mjs) for a regional grid and a finer corridor.

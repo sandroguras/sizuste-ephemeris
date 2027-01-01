@@ -139,7 +139,10 @@ import { localOverlap } from './geometry.mjs';
 export { semiArcSector } from './geometry.mjs';
 export const gauquelinUT = (...args) => sidereal().gauquelinUT(...args);
 import { solarDirections } from './limbs.mjs';
-let solar;
+let solarState, solar;
+const solarClock = (jd, lon) => ({ tt: julianTT(jd), sidereal: siderealTimeUT(jd, lon) });
+const solarTable = () => (solarState ??= solarDirections(read('limbs.bin'), positionTT));
+const solarObserver = () => (solar ??= createObserver(solarClock, solarTable()));
 // One interface for stellar and planetary contacts. A null result is a geometric miss.
 // Keep contacts below the horizon so callers can distinguish a hidden event.
 export function localOccultationUT(seed, site, target) {
@@ -161,8 +164,69 @@ const precisionObserver = createObserver((jd, lon) => ({ tt: julianTT(jd), sider
 export function localEclipseUT(seed, site, target = 0) {
     if (target !== 0)
         return localOccultationUT(seed, site, target);
-    solar ??= createObserver((jd, lon) => ({ tt: julianTT(jd), sidereal: siderealTimeUT(jd, lon) }), solarDirections(read('limbs.bin'), positionTT)).horizontalPosition;
-    return localOverlap(solar, seed, site);
+    return localOverlap(solarObserver().horizontalPosition, seed, site);
+}
+import { solarPath, obscuration } from './path.mjs';
+// Seed within six hours of greatest eclipse. Longitudes are east in [-180, 180],
+// so split the polyline where neighbouring samples cross the antimeridian.
+export function solarPathUT(seedUT, stepMinutes = 2, options) {
+    return solarPath(solarTable(), solarClock, seedUT, stepMinutes, options);
+}
+// Results follow the input order. A null entry is a geometric miss.
+export function solarMapUT(seedUT, sites) {
+    const { horizontalPosition, horizonEvents } = solarObserver();
+    return sites.map((site) => {
+        const event = localEclipseUT(seedUT, site);
+        if (!event)
+            return null;
+        const { kind, peak, c1, c2, c3, c4 } = event;
+        const covered = (t) => obscuration(horizontalPosition(t, 1, site), horizontalPosition(t, 0, site));
+        const risen = (t) => {
+            const { altitude, semidiameter } = horizontalPosition(t, 0, site);
+            return altitude + semidiameter + 34 / 60 >= 0;
+        };
+        // Split the event at sunrise and sunset, including brief polar arcs.
+        const crossings = c4.jdUT > c1.jdUT
+            ? horizonEvents(c1.jdUT, c4.jdUT, 0, site, { twilight: false })
+                .filter((e) => e.type === 'rise' || e.type === 'set')
+                .map((e) => e.jd)
+            : [];
+        const edges = [c1.jdUT, ...crossings, c4.jdUT];
+        const visible = edges
+            .slice(1)
+            .map((end, i) => ({ start: edges[i], end }))
+            .filter(({ start, end }) => risen((start + end) / 2));
+        const seconds = (a, b) => visible.reduce((sum, v) => sum + Math.max(0, Math.min(b, v.end) - Math.max(a, v.start)), 0) * 86400;
+        // With the peak hidden, the deepest visible phase is at the nearest
+        // sunrise or sunset because separation grows away from the peak.
+        const best = visible
+            .map((v) => Math.max(v.start, Math.min(v.end, peak.jdUT)))
+            .sort((a, b) => Math.abs(a - peak.jdUT) - Math.abs(b - peak.jdUT))[0];
+        const horizon = !visible.length
+            ? 'hidden'
+            : visible.length === edges.length - 1
+                ? 'visible'
+                : 'partial';
+        return {
+            site,
+            kind,
+            peak: {
+                jdUT: peak.jdUT,
+                altitude: peak.altitude,
+                obscuration: covered(peak.jdUT),
+                visible: risen(peak.jdUT)
+            },
+            maximumVisible: best === undefined ? null : { jdUT: best, obscuration: covered(best) },
+            durationSeconds: (c4.jdUT - c1.jdUT) * 86400,
+            visibleSeconds: seconds(c1.jdUT, c4.jdUT),
+            centralSeconds: c2 && c3 ? (c3.jdUT - c2.jdUT) * 86400 : 0,
+            visibleCentralSeconds: c2 && c3 ? seconds(c2.jdUT, c3.jdUT) : 0,
+            // Within two arcseconds of a limb tangency the lunar profile can
+            // decide whether contact, totality or annularity occurs.
+            grazing: Math.min(Math.abs(peak.outer), Math.abs(peak.inner)) < 2 / 3600,
+            horizon
+        };
+    });
 }
 import { elementsFromFixed } from './elements.mjs';
 export function orbitalElementsTT(t, id, options) {
