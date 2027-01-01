@@ -53,23 +53,26 @@ for jd,lat,lon,tt,_,rows in json.loads(Path('tests/fixtures/house-geometry.json'
 save('partitions',houses)
 
 # J2000 geometric vectors with no derivative of the moving frame.
-elements=[]
-mass=[22031.868551,324858.592,42828.375816,126712764.1,37940584.8418,5794556.4,6836527.10058,975.5,398600.435507]
-for i,(id,target) in enumerate(zip([2,3,4,5,6,7,8,9,14],[199,299,499,599,699,799,899,999,399])):
-    rows=np.loadtxt(f'.cache/lab/orbit-{target}.txt',delimiter=',',usecols=[0,2,3,4,5,6,7])
-    mu=(132712440041.279419+mass[i])*86400**2/149597870.7**3
-    matrix=erfa.rx(erfa.obl80(2451545.,0.),erfa.ir())
-    for row in rows[::4]:
-        t=float(ts.tdb_jd(row[0]).tt)
-        r=matrix@row[1:4]
-        v=matrix@row[4:]
-        h=np.cross(r,v)
-        energy=v@v/2-mu/np.linalg.norm(r)
-        a=-mu/(2*energy)
-        e=np.sqrt(1+2*energy*(h@h)/mu**2)
-        inc=deg(np.arccos(h[2]/np.linalg.norm(h)))
-        elements.append([t,id,a,e,inc])
-save('elements',elements)
+def orbit_reference(prefix,step,name):
+    elements=[]
+    mass=[22031.868551,324858.592,42828.375816,126712764.1,37940584.8418,5794556.4,6836527.10058,975.5,398600.435507]
+    for i,(id,target) in enumerate(zip([2,3,4,5,6,7,8,9,14],[199,299,499,599,699,799,899,999,399])):
+        rows=np.loadtxt(f'.cache/lab/{prefix}-{target}.txt',delimiter=',',usecols=[0,2,3,4,5,6,7])
+        mu=(132712440041.279419+mass[i])*86400**2/149597870.7**3
+        matrix=erfa.rx(erfa.obl80(2451545.,0.),erfa.ir())
+        for row in rows[::step]:
+            t=float(ts.tdb_jd(row[0]).tt)
+            r=matrix@row[1:4]
+            v=matrix@row[4:]
+            h=np.cross(r,v)
+            energy=v@v/2-mu/np.linalg.norm(r)
+            a=-mu/(2*energy)
+            e=np.sqrt(1+2*energy*(h@h)/mu**2)
+            inc=deg(np.arccos(h[2]/np.linalg.norm(h)))
+            elements.append([t,id,a,e,inc])
+    save(name,elements)
+orbit_reference('orbit',4,'elements')
+orbit_reference('offgrid',1,'offgrid')
 
 # Interpolate geocentric apparent equatorial vectors. Subtract a WGS84
 # observer at ERFA apparent sidereal time before measuring the two limbs.

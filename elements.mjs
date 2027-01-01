@@ -15,33 +15,6 @@ const deg = Math.PI / 180;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const angle = (y, x) => (Math.atan2(y, x) / deg + 360) % 360;
-const xrot = ([x, y, z], a) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
-const zrot = ([x, y, z], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z];
-// Undo true ecliptic of date, IAU 1976 precession, then rotate to J2000 ecliptic.
-function fixed(v, t, nutation) {
-	const T = (t - 2451545) / 36525,
-		k = deg / 3600;
-	const eps = (84381.448 + T * (-46.815 + T * (-0.00059 + 0.001813 * T))) * k;
-	const zeta = T * (2306.2181 + T * (0.30188 + 0.017998 * T)) * k;
-	const z = T * (2306.2181 + T * (1.09468 + 0.018203 * T)) * k;
-	const theta = T * (2004.3109 + T * (-0.42665 - 0.041833 * T)) * k;
-	const [a, b, c] = zrot(xrot(zrot(v, -nutation(t) * deg), eps), -z);
-	const back = [a * Math.cos(theta) + c * Math.sin(theta), b, c * Math.cos(theta) - a * Math.sin(theta)];
-	return xrot(zrot(back, -zeta), -84381.448 * k);
-}
-export function elementsAt(orbit, nutation, t, id) {
-	if (!Number.isInteger(id) || !Object.hasOwn(gm, id) || !Number.isFinite(t) || t < 2415020.5 || t >= 2488434.5)
-		throw RangeError('Unsupported orbit');
-	const { position: p, velocity: v } = orbit(t, id);
-	const r = fixed(p, t, nutation),
-		w = fixed(v, t, nutation);
-	// Differentiate the inverse frame rotation at fixed coordinates.
-	const dt = 0.005,
-		plus = fixed(p, t + dt, nutation),
-		minus = fixed(p, t - dt, nutation);
-	const velocity = w.map((x, i) => x + (plus[i] - minus[i]) / (2 * dt));
-	return elementsFromFixed(r, velocity, id);
-}
 // State in the fixed J2000 ecliptic, AU and AU/day.
 export function elementsFromFixed(r, velocity, id) {
 	const mu = ((132712440041.279419 + gm[id]) * 86400 ** 2) / 149597870.7 ** 3;
