@@ -12,6 +12,7 @@
     "./eclipses": "./eclipses.mjs",
     "./events": "./events.mjs",
     "./stellar": "./stellar.mjs",
+    "./sky": "./sky.mjs",
     "./sidereal": "./sidereal.mjs",
     "./observer": "./observer.mjs",
     "./motion": "./scripts/ephemeris-lab/longitude.mjs",
@@ -22,7 +23,8 @@
     "build": "node scripts/ephemeris-lab/natal/build.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify": "npm run build && npm test && git diff --exit-code -- data/standalone.mjs",
-    "bench": "npm run build && node scripts/ephemeris-lab/natal/browser.mjs",
+    "build:browser": "npm run build && node scripts/ephemeris-lab/natal/pages.mjs",
+    "bench": "npm run build:browser && node scripts/ephemeris-lab/natal/browser.mjs",
     "accuracy": "npm run build && node scripts/ephemeris-lab/swiss-centers.mjs && node scripts/ephemeris-lab/natal/reference.mjs && node scripts/ephemeris-lab/natal/check.mjs"
   },
   "devDependencies": {

@@ -3,11 +3,12 @@ import { houses, norm, siderealDegrees } from './houses.mjs';
 const rad = Math.PI / 180;
 
 // Expand only populated byte planes and undo the finite differences.
-function unpack({ blocks, n, scale, orders, sizes, precise }, bytes) {
+function unpack({ blocks, n, scale, orders, sizes, precise }, bytes, seeds) {
 	if (bytes.length !== blocks * sizes.reduce((a, b) => a + b, 0)) throw RangeError('Invalid natal data');
 	const coefficients = new Float64Array(n * blocks * scale.length);
 	const residual = new Int32Array(blocks);
-	let offset = 0;
+	let offset = 0,
+		seed = 0;
 	for (let k = 0; k < n; k++)
 		for (let channel = 0; channel < scale.length; channel++) {
 			const size = sizes[k * scale.length + channel];
@@ -19,8 +20,10 @@ function unpack({ blocks, n, scale, orders, sizes, precise }, bytes) {
 				residual[j] = (word << shift) >> shift;
 			}
 			offset += size * blocks;
-			for (let pass = 0; pass < orders[channel][k]; pass++)
+			for (let pass = 0; pass < orders[channel][k]; pass++) {
+				if (seeds) residual[0] += seeds.getInt32(seed++ * 4, true);
 				for (let j = 1; j < blocks; j++) residual[j] += residual[j - 1];
+			}
 			for (let j = 0; j < blocks; j++)
 				coefficients[(channel * blocks + j) * n + k] = residual[j] / scale[channel][k];
 		}
@@ -41,8 +44,7 @@ function lahiri(t) {
 	return 23.8571 + (t * (5028.796195 + t * (1.1054348 - 0.00007964 * t))) / 3600;
 }
 
-export function createNatal(meta, bytes) {
-	const { start, end, blocks, n, width, overlap, names, centers } = meta;
+export function expand(meta, bytes) {
 	const split = bytes.length - meta.patchCount * 15 * 8;
 	const length = meta.blocks * meta.sizes.reduce((a, b) => a + b, 0);
 	const count = Math.ceil(length / 32);
@@ -62,7 +64,11 @@ export function createNatal(meta, bytes) {
 		}
 	}
 	if (raw !== split) throw RangeError('Invalid natal data');
-	const coeff = unpack(meta, expanded.subarray(0, length));
+	return expanded.subarray(0, length);
+}
+function decode(meta, bytes, seeds) {
+	const coeff = unpack(meta, expand(meta, bytes), seeds);
+	const split = bytes.length - meta.patchCount * 120;
 	const data = new DataView(bytes.buffer, bytes.byteOffset + split, bytes.length - split);
 	const patches = new Map();
 	for (let i = 0; i < meta.patchCount; i++) {
@@ -70,9 +76,28 @@ export function createNatal(meta, bytes) {
 		for (let j = 0; j < 15; j++) row[j] = data.getFloat64((15 * i + j) * 8, true);
 		patches.set(row[0], row);
 	}
+	return { coeff, patches, stride: meta.blocks };
+}
+export function createNatal(meta, bytes) {
+	const { start, end, blocks, n, width, overlap, names, centers } = meta;
+	const pages = [];
+	const size = meta.pageSize || blocks;
+	if (!meta.pages) pages.push(decode(meta, bytes));
+	function open(i) {
+		const p = meta.pages[i];
+		const seedLength = meta.orders.flat().reduce((a, b) => a + b, 0) * 4;
+		const seeds = new DataView(bytes.buffer, bytes.byteOffset + p.offset, seedLength);
+		const precise = meta.precise
+			.filter((k) => Math.floor((k % blocks) / size) === i)
+			.map((k) => Math.floor(k / blocks) * p.length + (k % blocks) - i * size);
+		const part = bytes.subarray(p.offset + seedLength, meta.pages[i + 1]?.offset ?? bytes.length);
+		return (pages[i] = decode({ ...meta, blocks: p.length, precise, patchCount: p.patchCount }, part, seeds));
+	}
 	const radius = width / 2 + overlap;
 	function segment(channel, block, days) {
-		const index = channel * blocks + block,
+		const i = Math.floor(block / size);
+		const { coeff, patches, stride } = pages[i] ?? open(i);
+		const index = channel * stride + block - i * size,
 			x = days / radius;
 		const v = series(coeff, index * n, n, x);
 		const patch = channel < 10 ? patches.get(index) : null;

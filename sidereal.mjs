@@ -88,7 +88,7 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
 		if (t < start || t >= end) throw RangeError('Unsupported TT date');
 		return shift(t, mode, orientation(t)[0]);
 	}
-	function housesUT(jd, lat, lon, system = 'placidus', mode = 'tropical') {
+	function orientationUT(jd, lon = 0) {
 		if (!Number.isFinite(jd) || !Number.isFinite(lon) || Math.abs(lon) > 180)
 			throw RangeError('Invalid house input');
 		const t = julianTT(jd),
@@ -107,7 +107,29 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
 				eq +
 				lon
 		);
+		return { theta, eps, t, dp };
+	}
+	function housesUT(jd, lat, lon, system = 'placidus', mode = 'tropical') {
+		const { theta, eps, t, dp } = orientationUT(jd, lon);
 		return housesAt(theta, lat, system, eps, shift(t, mode, dp));
+	}
+	function equationOfTime(jd) {
+		const { theta, t } = orientationUT(jd);
+		const ra = positionTT(t, 0, true).ra;
+		return (norm(theta - ra - 360 * (jd % 1) + 180) - 180) * 240;
+	}
+	function meanToApparent(local, lon) {
+		if (!Number.isFinite(lon) || Math.abs(lon) > 180) throw RangeError('Invalid longitude');
+		return local + equationOfTime(local - lon / 360) / 86400;
+	}
+	function apparentToMean(local, lon) {
+		let estimate = local;
+		for (let i = 0; i < 5; i++) {
+			const delta = local - meanToApparent(estimate, lon);
+			if (!delta) break;
+			estimate += delta;
+		}
+		return estimate;
 	}
 	function siderealPositionTT(t, id, mode = 'lahiri') {
 		const p = positionTT(t, id);
@@ -155,6 +177,10 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
 		};
 	}
 	return {
+		equationOfTime,
+		meanToApparent,
+		apparentToMean,
+		siderealTimeUT: (jd, lon = 0) => orientationUT(jd, lon).theta,
 		housesUT,
 		ayanamshaTT,
 		siderealPositionTT,

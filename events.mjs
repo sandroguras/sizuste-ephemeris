@@ -187,3 +187,133 @@ export function searchMutualOccultations(state, a, b, start, end) {
 	}
 	return events;
 }
+
+// Monotone apparent solar/lunar and geometric heliocentric longitude.
+// Advance in steps shorter than half a revolution, even at perihelion.
+export function nextLongitude(at, start, target, period, direction = 1) {
+	if (
+		!Number.isFinite(start) ||
+		start < first ||
+		start >= last ||
+		!Number.isFinite(target) ||
+		![1, -1].includes(direction)
+	)
+		throw RangeError('Invalid crossing');
+	const goal = ((target % 360) + 360) % 360;
+	let t = start,
+		p = at(t),
+		remain = ((goal - p.lon) * direction + 360) % 360;
+	if (remain < 1e-8) remain = 360;
+	while (true) {
+		const next = direction > 0 ? Math.min(last - 1e-9, t + 0.2 * period) : Math.max(first, t - 0.2 * period);
+		if (t === next) return null;
+		const q = at(next);
+		const travel = direction * wrap(q.lon - p.lon);
+		if (travel >= remain) {
+			let a = t,
+				b = next,
+				x = a + ((b - a) * remain) / travel;
+			for (let j = 0; j < 48; j++) {
+				const v = at(x),
+					error = wrap(v.lon - goal);
+				if (Math.abs(error) < 1e-10 || Math.abs(b - a) < 1e-9) return x;
+				if (error * direction < 0) a = x;
+				else b = x;
+				const guess = x - error / v.speed;
+				if (guess === x) return x;
+				x = (guess - a) * (guess - b) < 0 ? guess : (a + b) / 2;
+			}
+			throw Error('Crossing failed to converge');
+		}
+		remain -= travel;
+		t = next;
+		p = q;
+	}
+}
+export function nextNode(state, start) {
+	if (!Number.isFinite(start) || start < first || start >= last) throw RangeError('Invalid node date');
+	let a = start,
+		p = state(a, 1);
+	if (Math.abs(p.lat) < 1e-8) {
+		a += 1e-6;
+		if (a >= last) return null;
+		p = state(a, 1);
+	}
+	while (a < last - 1e-9) {
+		let b = Math.min(a + 6, last - 1e-9);
+		const q = state(b, 1);
+		if (p.lat * q.lat <= 0) {
+			let t = a + ((b - a) * p.lat) / (p.lat - q.lat);
+			for (let j = 0; j < 48; j++) {
+				const v = state(t, 1),
+					guess = t - v.lat / v.latSpeed;
+				if (guess === t || Math.abs(v.lat) < 1e-10 || b - a < 1e-9)
+					return { jdTT: t, lon: v.lon, ascending: v.latSpeed > 0 };
+				if (p.lat * v.lat > 0) a = t;
+				else b = t;
+				t = guess > a && guess < b ? guess : (a + b) / 2;
+			}
+			throw Error('Node failed to converge');
+		}
+		a = b;
+		p = q;
+	}
+	return null;
+}
+export function phenomena(state, t, id) {
+	if (!Number.isInteger(id) || id < 1 || id > 9 || !Number.isFinite(t) || t < first || t >= last)
+		throw RangeError('Invalid planet or time');
+	const sun = state(t, 0),
+		p = state(t, id);
+	const a = sun.lat * rad,
+		b = p.lat * rad,
+		d = (sun.lon - p.lon) * rad;
+	const cos = Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos(d);
+	const sin = Math.hypot(
+		Math.cos(a) * Math.sin(d),
+		Math.sin(a) * Math.cos(b) - Math.cos(a) * Math.sin(b) * Math.cos(d)
+	);
+	const phase = Math.atan2(sun.distance * sin, p.distance - sun.distance * cos);
+	return {
+		elongation: Math.atan2(sin, cos) / rad,
+		phaseAngle: phase / rad,
+		illuminated: (1 + Math.cos(phase)) / 2,
+		diameter: (2 * Math.asin(radii[id] / (au * p.distance))) / rad
+	};
+}
+
+// Geocentric extrema of the apparent Earth–Moon distance, not the
+// instantaneous osculating ellipse. Bracket velocities, then refine.
+export function nextLunarApsis(state, start) {
+	if (!Number.isFinite(start) || start < first || start >= last) throw RangeError('Invalid apsis date');
+	let a = start + 1e-8;
+	if (a >= last) return null;
+	let left = state(a, 1).distanceSpeed;
+	while (a < last - 1e-9) {
+		let b = Math.min(last - 1e-9, a + 3),
+			right = state(b, 1).distanceSpeed;
+		if (left * right <= 0) {
+			const kind = left < 0 ? 'perigee' : 'apogee';
+			for (let i = 0; i < 40 && b - a > 1e-9; i++) {
+				const mid = i < 6 ? a + ((b - a) * left) / (left - right) : (a + b) / 2;
+				const speed = state(mid, 1).distanceSpeed;
+				if (mid === a || mid === b || speed === 0) {
+					a = b = mid;
+					break;
+				}
+				if (speed * left > 0) {
+					a = mid;
+					left = speed;
+				} else {
+					b = mid;
+					right = speed;
+				}
+			}
+			const jdTT = (a + b) / 2;
+			return { jdTT, kind, distance: state(jdTT, 1).distance };
+		}
+		a = b;
+		left = right;
+	}
+	return null;
+}

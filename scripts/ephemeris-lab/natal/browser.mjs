@@ -67,7 +67,7 @@ try {
 	for (const mobile of [false, true]) {
 		const profile = mobile ? 'throttled' : 'desktop';
 		const runs = { standalone: [], baseline: [] };
-		for (let round = 0; round < 6; round++)
+		for (let round = 0; round < 30; round++)
 			for (const key of round % 2 ? ['baseline', 'standalone'] : ['standalone', 'baseline']) {
 				active = key;
 				const page = await browser.newPage({
@@ -97,18 +97,32 @@ try {
 							}
 						};
 						const begin = performance.now();
-						const engine = await import('/' + key + '.mjs');
+						const moduleTask = import('/' + key + '.mjs');
+						let engine;
 						if (key === 'standalone') {
-							const [meta, data] = await Promise.all([
+							const [lib, meta, data] = await Promise.all([
+								moduleTask,
 								fetch('/natal.json').then((r) => r.json()),
 								fetch('/natal.bin').then((r) => r.arrayBuffer())
 							]);
+							engine = lib;
 							engine.initEphemeris(meta, new Uint8Array(data));
-						} else await engine.initEphemeris();
+						} else {
+							engine = await moduleTask;
+							await engine.initEphemeris();
+						}
 						const chart = engine.buildChart(sample);
 						if (chart.points.length !== 21 || chart.cusps.length !== 12 || !chart.aspects.length)
 							throw Error('Invalid natal chart');
 						const cold = performance.now() - begin;
+						// Chrome may enqueue the WASM data timing after the first chart resolves.
+						for (
+							let attempt = 0;
+							attempt < 100 &&
+							performance.getEntriesByType('resource').length < (key === 'baseline' ? 5 : 3);
+							attempt++
+						)
+							await new Promise((resolve) => setTimeout(resolve, 5));
 						const bytes = performance
 							.getEntriesByType('resource')
 							.reduce((s, e) => s + e.encodedBodySize, 0);
