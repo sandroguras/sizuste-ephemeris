@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import { stationFit } from './scripts/ephemeris-lab/station-fit.mjs';
 import { readFileSync } from 'node:fs';
 import { initEphemeris } from './data/standalone.mjs';
 import { makeMotion, makeHeliocentric, toTT } from './scripts/ephemeris-lab/longitude.mjs';
@@ -18,7 +19,7 @@ export const julianTT = (jdUT) => toTT(natal, jdUT);
 // Keep the larger state and orbit tables off the natal chart path.
 let state, orbit;
 export function positionTT(jdTT, id, equatorial = false) {
-	state ??= makeMotion(metadata('series'), read('series.bin'));
+	state ??= makeMotion(metadata('series'), read('series.bin'), stationFit(read('stations.bin')));
 	return state(jdTT, id, equatorial);
 }
 export function heliocentricTT(jdTT, id) {

@@ -116,25 +116,29 @@ Sizuste shares JPL models with the reference. Chiron and the asteroids use separ
 
 ### Retrograde stations and compatibility
 
-On 128 held-out reversals from Mercury through Pluto, median absolute timing differences were **6.60 s** for Sizuste, **35.41 s** for bundled Swiss and **9.83 s** for Swiss with centers. Changing reference sampling moved individual station estimates by up to 278 seconds. Swiss with centers had lower median errors for Mars and Jupiter. [Station methodology](scripts/ephemeris-lab/README.md) · [Raw results](benchmarks/states-final.json)
+The Node API loads a 113,460-byte station table with the full planetary state on the first call to `positionTT`. The standalone browser chart bundle is unchanged. All 3,660 Mercury–Pluto reversals over 1900–2100 matched the Phase 12 NatalView station times in a direct cross-check. Run `npm test` to check the direction, derivatives and [original 64-event fixture](tests/fixtures/stations.json).
+
+The table contains the last 113,460 bytes of the [Phase 12 common model](https://github.com/sandroguras/natalview/blob/744c514593a1a60f33fb25e4feebb3543e70bd8d/static/sky-1f2298541545e62a060c0e0c4e465e26f5b375b13481c93791efa3bb8f89518c.bin). To regenerate it, follow the [JPL sampling and packing instructions](https://github.com/sandroguras/natalview/tree/744c514593a1a60f33fb25e4feebb3543e70bd8d/scripts/phase12) and extract that suffix from `.cache/core12.bin`. Verify the digest against data/SHA256SUMS.
+
+Before this refinement, on 128 held-out reversals from Mercury through Pluto, median absolute timing differences were **6.60 s** for Sizuste, **35.41 s** for bundled Swiss and **9.83 s** for Swiss with centers. Changing reference sampling moved individual station estimates by up to 278 seconds. Swiss with centers had lower median errors for Mars and Jupiter. [Station methodology](scripts/ephemeris-lab/README.md) · [Raw results](benchmarks/states-final.json)
 
 Across 280 synthetic inputs, seven house systems and two zodiacs, all **82,320** point comparisons agreed on sign, house and retrograde status. Fourteen of 3,920 configurations disagreed on a Moon–Jupiter square at the 8° cutoff, all at the same instant. The largest cusp difference was 164.41″ in Koch. [Chart validation details](scripts/ephemeris-lab/natal/README.md)
 
 ## NatalView integration
 
-[NatalView Phase 11](https://github.com/sandroguras/natalview/pull/120) runs charts, the API and Time Explorer without a Swiss Ephemeris runtime dependency. Its app-specific tables load in two parts. Ordinary charts use the same download across birth dates. Maps and extended searches can fetch additional data. The standalone library above retains its 1900–2100 range.
+[NatalView Phase 12](https://github.com/sandroguras/natalview/pull/121) runs charts, the API and Time Explorer without a Swiss Ephemeris runtime dependency. Its app-specific tables load in two parts. Ordinary charts use the same download across birth dates. Maps and extended searches can fetch additional data. The standalone library above retains its 1900–2100 range.
 
 | NatalView benchmark | Sizuste | Swiss only |
 | --- | ---: | ---: |
-| Cold initialization | 16.85 ms | 39.60 ms |
-| Time through first complete chart | 26.25 ms | 41.60 ms |
-| 500 complete charts after warmup | 32.10 ms | 49.00 ms |
-| Full chart page transfer, Brotli | 1,765,012 B | 2,654,263 B |
+| Cold initialization | 17.05 ms | 38.75 ms |
+| Time through first complete chart | 27.05 ms | 40.75 ms |
+| 500 complete charts after warmup | 31.25 ms | 48.95 ms |
+| Full chart page transfer, Brotli | 1,807,242 B | 2,654,263 B |
 | Median longitude error against JPL, 9,030 samples | 0.00316″ | 0.42488″ |
 
-Timings are medians from Chrome 159 on one Mac over localhost. The transfer figures cover the ordinary chart page. The full model reproduces the Phase 9 data used for the longitude comparison. Both the model and reference use JPL Horizons, which limits conclusions about absolute accuracy.
+Timings are medians from Chrome 159 on one Mac over localhost. The transfer figures cover the ordinary chart page. The longitude comparison uses the updated station records. Both the model and reference use JPL Horizons, which limits conclusions about absolute accuracy.
 
-Station timing depends on the reference fit. Sizuste led on 192 densely sampled events (2.43 vs 18.16 seconds median error), while Swiss led on the earlier 64-event fit (11.35 vs 8.73 seconds, Sizuste first). All 1,484 Explorer checks passed. Lunar distance, eclipse timing and Sirius visibility met the original limits. The catalogue and solar checks use HYG and JPL DE440s references, respectively. See the [measurements and reproduction steps](https://github.com/sandroguras/natalview/tree/b827a64312abd3ea296f3d10eb309bdf4f05dc20/scripts/phase11).
+Station timing depends on the reference fit. Sizuste led on 192 densely sampled events (1.99 vs 18.16 seconds median error) and on the earlier 64-event fit (7.74 vs 8.73 seconds). The latter is sensitive to rounding. On 256 additional events the dense hourly-grid median was 2.59 vs 22.74 seconds. Phase 11 scored 2.26 seconds there but had a larger 95th percentile error. All 1,484 Explorer checks passed. Lunar distance, eclipse timing and Sirius visibility met the original limits. The catalogue and solar checks use HYG and JPL DE440s references, respectively. See the [measurements and reproduction steps](https://github.com/sandroguras/natalview/tree/744c514593a1a60f33fb25e4feebb3543e70bd8d/scripts/phase12).
 
 ## Reproduce the results
 
