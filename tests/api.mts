@@ -29,3 +29,9 @@ import { timedGauquelinUT } from 'sizuste-ephemeris';
 const sector: number | null = timedGauquelinUT(2451545, 1, site, 3);
 // @ts-expect-error Geometric methods use gauquelinUT.
 timedGauquelinUT(2451545, 1, site, 0);
+import { visibilityUT, heliacalVisibilityUT, type VisibilityOptions } from 'sizuste-ephemeris';
+const observing: VisibilityOptions = { extinction: 0.25 };
+const visible: boolean = visibilityUT(2451545, 'Sirius', site, observing).visible;
+const first: number | undefined = heliacalVisibilityUT(2451545, 3, site, 'dawn')?.jdUT;
+// @ts-expect-error A custom source needs its visual magnitude.
+visibilityUT(2451545, { ra: 1, dec: 1 }, site);

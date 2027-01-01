@@ -6,9 +6,9 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 
 | Swiss function | Coverage | Sizuste and differences |
 | --- | --- | --- |
-| `swe_heliacal_ut` | Partial | `heliacalUT` applies a geometric threshold to stars. No visual extinction model. |
-| `swe_heliacal_pheno_ut` | Absent | No public equivalent. |
-| `swe_vis_limit_mag` | Absent | No public equivalent. |
+| `swe_heliacal_ut` | Partial | `heliacalUT` retains geometric star thresholds. `heliacalVisibilityUT` estimates first dawn and last dusk visibility for stars and planets. |
+| `swe_heliacal_pheno_ut` | Partial | `visibilityUT` reports geometry, brightness and margin in twilight or darkness. |
+| `swe_vis_limit_mag` | Partial | `visibilityLimit` estimates a moonless naked-eye threshold. No optics or lunar scattering. |
 | `swe_heliacal_angle` | Absent | No public equivalent. |
 | `swe_topo_arcus_visionis` | Absent | No public equivalent. |
 | `swe_set_astro_models` | System | No mutable Swiss state, file selector or runtime model override. |

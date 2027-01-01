@@ -13,7 +13,7 @@ Evidence is limited to this checkout, its local build output and the installed d
 
 ## Other provenance risks
 
-- **Station table.** No script here writes `data/stations.bin`. The [README](../README.md#retrograde-stations-and-compatibility) says to extract it from a pinned NatalView binary. The chart code in [src/lib](../src/lib) also originated there. Both repositories are linked under the same GitHub owner, but NatalView's license and contributors are not recorded here. Record them, and import the generator or archive its inputs.
+- **Station table.** See the Phase 24 trace below for the pinned input, generator and verified digest. Confirm permissions for imported sources separately.
 - **Astro-Seek fixture.** [vedic.json](../tests/reference/vedic.json) holds five charts read from Astro-Seek screenshots. No terms are recorded, and nothing says whether the birth details are synthetic, which the contribution rules require. Packages exclude it, but the repository contains it. Only [check.mjs](../scripts/ephemeris-lab/natal/check.mjs) uses it, so computed synthetic cases could replace it.
 - **Star notice.** [local-reference.py](../scripts/local-reference.py) computes [local-occultations.json](../tests/fixtures/local-occultations.json) partly from HYG rows. STARS.md lists only two other derived fixtures. Packages exclude all three.
 - **Source headers.** Several shipped modules have no SPDX line, including `longitude.mjs`, `stations.mjs`, the natal engine and all of `src/lib`. [contracts.mjs](../contracts.mjs), [orbit-frame.mjs](../orbit-frame.mjs) and [station-fit.mjs](../scripts/ephemeris-lab/station-fit.mjs) lose theirs during compilation.
@@ -86,8 +86,17 @@ Keep the listed `scripts/ephemeris-lab/` modules in the package, because several
 
 1. Redistribution and attribution terms for Horizons, DE440s, USNO and the NASA catalogs.
 2. Terms for HYG's source catalogs, and the effect of combining CC BY-SA 4.0 data with GPL-3.0-only code.
-3. NatalView's license and contributor history.
+3. Confirm permission for each imported chart source and station asset against the contributor history below.
 4. Whether the Astro-Seek cases describe real people, and which site terms apply.
 5. Swiss Ephemeris upstream terms for the exact version in the wrapper.
 6. Horizons solution versions behind the planetary, limb, Chiron and natal asteroid data.
 7. Whether the tables can be rebuilt byte for byte from current upstream data.
+
+
+## Phase 24 evidence follow-up
+
+A second review with Claude identified missing source records. The following checks refer to the historical revision, without changing any licensing terms.
+
+- The [NatalView repository at 744c514](https://github.com/sandroguras/natalview/blob/744c514593a1a60f33fb25e4feebb3543e70bd8d/LICENSE) contains the GNU Affero General Public License v3 text. The history for scripts/phase12, src/lib/astro and src/lib/vedic combined has two author identities at that commit. This count does not establish ownership or permission for each file.
+- Extracting the final 113,460 bytes of the [original model](https://github.com/sandroguras/natalview/blob/744c514593a1a60f33fb25e4feebb3543e70bd8d/static/sky-1f2298541545e62a060c0e0c4e465e26f5b375b13481c93791efa3bb8f89518c.bin) reproduced SHA-256 `23bdd07cac9ac5b37bcf8d0e9daeedb3c24d57ffe393576792d59ad1ffc41011` in [the manifest](../data/SHA256SUMS). The [sampling and fitting code](https://github.com/sandroguras/natalview/tree/744c514593a1a60f33fb25e4feebb3543e70bd8d/scripts/phase12) describes a fit to six-hour Horizons longitudes. This confirms the extraction. A full independent rebuild from archived input responses remains open.
+- Before registry publication, the release maintainer should trace the individual chart files and contributions, confirm redistribution permissions, archive the catalog revision and upstream terms, distinguish stellar corrections from catalog data, and record input hashes and solution versions for the tables. An independent rights review remains outstanding.

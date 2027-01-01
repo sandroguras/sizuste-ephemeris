@@ -30,3 +30,20 @@ Use Julian days within 1900–2100. UT denotes Universal Time and TT denotes Ter
 | Sectors | Choose `semiArcSector` for geometry, `gauquelinUT` for instantaneous sectors or `timedGauquelinUT` for horizon timing (default method 2). |
 
 See the [compatibility matrix](COMPATIBILITY.md) before translating a Swiss call. Model agreement, supported dates and contact conventions vary by operation.
+
+## Naked-eye visibility
+
+```ts
+import { heliacalVisibilityUT, visibilityUT, visibilityLimit } from 'sizuste-ephemeris'
+const site = { lat: 40, lon: -75 }
+const options = { extinction: 0.2, nightSky: 21.6, observerGain: 0, minAltitude: 0 }
+const first = heliacalVisibilityUT(2460676.5, 'Sirius', site, 'dawn', options)
+const now = visibilityUT(2460759.65, 3, site, options)
+const limit = visibilityLimit(30, -10, options)
+```
+
+- `visibilityLimit` accepts geometric target altitude 0–90° and Sun altitude −90 to −5°. Its V-band sky brightness is in mag/arcsec². Loss is the additional extinction relative to zenith. Limiting magnitude includes this loss. The mask applies to visibility decisions only.
+- `visibilityUT` accepts planet IDs 2–9, a catalog name or a star with visual magnitude `mag`. A fluxRatio above 1 or a positive magnitude margin means the source is brighter than the estimated threshold. Below the horizon or with Sun higher than −5°, limit and margin are null and visible is false. This indicates unsupported conditions as well as non-detections.
+- `heliacalVisibilityUT` scans up to 370 days and returns the highest-margin sampled time on the first visible dawn or last visible dusk, or null. Each event requires an adjacent invisible day with comparable twilight. The grid spans 5–15° solar depression in 0.5° steps. Gaps break the sequence. Use start JD 2415022.5 inclusive to 2488060.5 exclusive. Keep the geometric `heliacalUT` for fixed altitude criteria.
+- The examples show defaults. Set site extinction in mag/air mass (0–2), dark sky in mag/arcsec² (10–23), observer gain in magnitudes (−3 to 3) and a horizon mask in degrees [0,90). A positive gain allows fainter objects. Height, refraction, clouds, sky gradients, glare and moonlight are not modeled. Supply local conditions directly.
+- Core users need motion and sky tables plus stars for stellar searches. The scalar threshold needs no optional tables. See [model and evidence](../README.md#phase-24-visibility).

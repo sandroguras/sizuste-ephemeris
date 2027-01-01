@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#browser-results) transferred **1.41 MB** with Brotli. Median cold startup took **26.05 ms** in desktop Chrome and 2,000 full charts took **81.70 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-24-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.55 ms** in desktop Chrome and 2,000 full charts took **79.70 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -83,9 +83,35 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
 
+## Phase 24 visibility
+
+The [visibility API](docs/API.md#naked-eye-visibility) estimates moonless, naked-eye visibility of catalog stars, custom stars and planets. `visibilityLimit` models the threshold, `visibilityUT` evaluates one instant and `heliacalVisibilityUT` searches for the first visible dawn or last visible dusk. The earlier geometric `heliacalUT` is unchanged. The [matrix](docs/COMPATIBILITY.md) now has 12 analogs, 51 partial matches, 31 missing operations and 13 infrastructure entries.
+
+### What the model measures
+
+The [implementation](engine/visibility.mts) uses the V-band zenith fit in [Patat et al., Table 1](https://www.eso.org/~fpatat/science/skybright/twilight.pdf) at solar depressions of 5–15°. It adds a user-supplied night background in flux and tapers the twilight component to zero by 18°. This taper and use of zenith brightness away from the zenith are approximations. The [Kasten–Young air mass](https://github.com/pvlib/pvlib-python/blob/main/pvlib/atmosphere.py) uses geometric altitude here. We subtract extinction beyond one air mass from the [SQM naked-eye estimate, equation 1](https://nightsky.physics.hku.hk/sites/default/files/2021-11/Benny_report.pdf). Applying a night-sky relation during twilight is experimental. Weather, sky direction and human sensitivity matter.
+
+[Sixteen paired searches](benchmarks/visibility24.json) cover Venus and Sirius, two events and four sites starting January 2025. Median warm time across 15 alternating rounds was **15.89 ms for Sizuste and 68.01 ms for Swiss WASM** per set. Both returned all 16 events. Local mean solar dates agreed in two cases and differed by one or two days in the others. The models use different visibility criteria. A separate [96-case test](tests/visibility.test.mjs) compares the accelerated search with exhaustive sampling of the same grid, including missing events.
+
+[Joe Stieber reported seeing Sirius](https://skyandtelescope.org/stargazing-and-observing/a-real-scorcher-sirius-at-heliacal-rising/) on August 13, 2016 at 05:38 EDT. Using approximate New Jersey coordinates, Sizuste selected August 13 and Swiss August 11. Sizuste predicted a favorable sample around 05:26 but missed the actual observation at 05:38 by 0.54 magnitude. The observer had a gap in attempts, so the first possible date is unknown. **This does not establish superior visibility accuracy.**
+
+### Phase 24 chart results
+
+All times are paired medians in milliseconds, Sizuste / Swiss. Warm columns cover 2,000 charts. Cold includes the first chart.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| [Chrome, 30 pairs](benchmarks/browser24.json) | 25.55 / 41.55 | 79.70 / 183.25 | 49.90 / 125.15 |
+| [Chrome 4× CPU slowdown, 30 pairs](benchmarks/browser24.json) | 44.05 / 73.60 | 328.25 / 750.25 | 201 / 521.45 |
+| [Android WebView emulator, 40 pairs](benchmarks/android-24.json) | 191.65 / 277.85 | 491.65 / 958.10 | 256.70 / 642.30 |
+
+Android cold p95 was **373.6 / 503 ms**. Both engines were slower than in the smaller Phase 23 sample. Compare within runs. Physical iOS and Android devices remain untested. The optional visibility code added **zero bytes** to the browser chart payload (1,411,282 Brotli bytes against 2,089,987). The offline JPL check reproduced median, p95 and maximum longitude errors of 0.00242″, 0.02078″ and 0.06372″ across 7,395 positions. The [recorded Swiss results](benchmarks/chart-check.json) were 0.10835″, 0.61455″ and 6.28856″.
+
+Run `npm run verify`, `node scripts/visibility-check.mjs` and `npm run bench:gate` after installing locked development dependencies. See [device instructions](#reproduce-the-release-checks) and set `SIZUSTE_TRIALS=40` for Android. Check the recorded results with `node scripts/performance.mjs benchmarks/browser24.json benchmarks/android-24.json`.
+
 ## Phase 23 · Compatibility and release testing
 
-The [Swiss compatibility matrix](docs/COMPATIBILITY.md) maps 107 declarations and 27 flags. There are 12 direct analogs, 49 partial matches, 33 absent operations and 13 infrastructure functions. Coverage describes functionality. It does not establish numerical equivalence. See the [TypeScript guide](docs/API.md) for inputs and conventions.
+The [Swiss compatibility matrix](docs/COMPATIBILITY.md) maps 107 declarations and 27 flags. At Phase 23 there were 12 direct analogs, 49 partial matches, 33 absent operations and 13 infrastructure functions. Coverage describes functionality. It does not establish numerical equivalence. See the [TypeScript guide](docs/API.md) for inputs and conventions.
 
 ### Browser results
 

@@ -35,6 +35,7 @@
     "fromHorizon",
     "gauquelinUT",
     "heliacalUT",
+    "heliacalVisibilityUT",
     "heliocentricCrossingTT",
     "heliocentricTT",
     "horizonEvents",
@@ -67,7 +68,9 @@
     "skyFrame",
     "starCatalog",
     "timedGauquelinUT",
-    "toHorizon"
+    "toHorizon",
+    "visibilityLimit",
+    "visibilityUT"
   ],
   "declarations": {
     "contracts.d.mts": "b2455c7796d4d7ee2c3de3689b8d96d0b7c994b1c49d18121aa54d885e3b7f20",
@@ -77,7 +80,7 @@
     "elements.d.mts": "e6ce8ac2e68cb0d7585d0b39fe67927ef0fce3afa2dbbe535abeb1a7223eac4a",
     "events.d.mts": "465b721307b2ad29c2c13219baf84cb3b0cf3e6f420579f68090c2c776a6e9c7",
     "geometry.d.mts": "09edd474c0b0a2da3b41a2e8e02d5e2a7892492c19fe44136345cec2e84a552e",
-    "index.d.mts": "091f8651596a85ab119436187b9ac1fb412b4ddb03d7d62cf8d0fb3268b8e7d3",
+    "index.d.mts": "457243efd7e828d41a0b57736b4565c193c86f141ba98be3ef9706d09f4a753b",
     "limbs.d.mts": "f89a793122e460692881f9fb598c4d5071e0a15440632b0381128e7e367a3aa2",
     "minimum.d.mts": "151081547d805084e9fb59923bfa5c501ef18f9d6336185c588f1a9ea0ca496c",
     "observer.d.mts": "7ca8cc3ceedae5b71b77693e6143bb43be3ce80038b072ec8d0e2becc123f114",
@@ -92,6 +95,7 @@
     "sidereal.d.mts": "eeb00f4820be7bca5971c626648555b3ba377cf760969bbde9a7aebba06ea883",
     "sky.d.mts": "5ac8517cda15738400899702a6dd95b856a52b499e7fa4c8c51c896e7403708c",
     "stellar.d.mts": "0b72f17338dc8d10ab11ff879c2bab39d6ea1f1d5c775e88c173a6f0f683b6ed",
-    "twilight.d.mts": "fbd29a843d3146841ba8652ff564a6cd85b285e2d91bd0ef078bfba5c2578d75"
+    "twilight.d.mts": "fbd29a843d3146841ba8652ff564a6cd85b285e2d91bd0ef078bfba5c2578d75",
+    "visibility.d.mts": "1cdf6191fdbfc9ccd6ba2ea049956ef0e3d35439e6c1bf3b35e826a2a4a53298"
   }
 }
