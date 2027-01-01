@@ -11,7 +11,9 @@ for (const standalone of [true, false]) {
 	const result = await build({
 		stdin: {
 			contents:
-				"export {buildChart} from './src/lib/astro/chart.ts';export {buildVedicChart} from './src/lib/vedic/chart.ts';export {initEphemeris,bodyPosition,houseData} from '$lib/astro/ephemeris';",
+				"export {buildChart} from './src/lib/astro/chart.ts';export {buildVedicChart} from './src/lib/vedic/chart.ts';export {initEphemeris,bodyPosition,houseData" +
+				(standalone ? ',skyFrame' : '') +
+				"} from '$lib/astro/ephemeris';",
 			resolveDir: process.cwd()
 		},
 		alias: { $lib: resolve('src/lib') },

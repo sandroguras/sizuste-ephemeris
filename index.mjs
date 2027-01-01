@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { stationFit } from './scripts/ephemeris-lab/station-fit.mjs';
 import { readFileSync } from 'node:fs';
-import { initEphemeris } from './data/standalone.mjs';
+import { initEphemeris, skyFrame } from './data/standalone.mjs';
 import { makeMotion, makeHeliocentric, toTT } from './scripts/ephemeris-lab/longitude.mjs';
 
-export { buildChart, buildVedicChart, bodyPosition, houseData } from './data/standalone.mjs';
+export { skyFrame, buildChart, buildVedicChart, bodyPosition, houseData } from './data/standalone.mjs';
 export { illumination } from './scripts/ephemeris-lab/longitude.mjs';
 export { findStations } from './scripts/ephemeris-lab/stations.mjs';
 
@@ -26,3 +26,6 @@ export function heliocentricTT(jdTT, id) {
 	orbit ??= makeHeliocentric(metadata('series'), metadata('orbits'), read('orbits.bin'));
 	return orbit(jdTT, id);
 }
+
+import { createObserver } from './observer.mjs';
+export const { horizontalPosition, horizonEvents } = createObserver(skyFrame, positionTT);
