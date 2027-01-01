@@ -1,0 +1,191 @@
+{
+  "family": "safari",
+  "mode": "fresh no-store pages, shared profile",
+  "sizes": {
+    "standalone": {
+      "raw": 2617012,
+      "gzip": 1654110,
+      "br": 1411282
+    },
+    "baseline": {
+      "raw": 2860923,
+      "gzip": 2217595,
+      "br": 2089987
+    }
+  },
+  "desktop": {
+    "standalone": [
+      {
+        "cold": 15,
+        "full": 79,
+        "standard": 76,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 11,
+        "full": 79,
+        "standard": 50,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 12,
+        "full": 82,
+        "standard": 52,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 12,
+        "full": 81,
+        "standard": 52,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 11,
+        "full": 81,
+        "standard": 51,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 14,
+        "full": 81,
+        "standard": 53,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 12,
+        "full": 82,
+        "standard": 53,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 11,
+        "full": 81,
+        "standard": 52,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 12,
+        "full": 79,
+        "standard": 50,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 12,
+        "full": 83,
+        "standard": 52,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 12,
+        "full": 80,
+        "standard": 52,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      },
+      {
+        "cold": 12,
+        "full": 81,
+        "standard": 51,
+        "bytes": 1654110,
+        "serverBytes": 1654110
+      }
+    ],
+    "baseline": [
+      {
+        "cold": 25,
+        "full": 181,
+        "standard": 150,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 22,
+        "full": 178,
+        "standard": 120,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 22,
+        "full": 178,
+        "standard": 119,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 21,
+        "full": 180,
+        "standard": 123,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 21,
+        "full": 175,
+        "standard": 123,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 20,
+        "full": 174,
+        "standard": 121,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 20,
+        "full": 175,
+        "standard": 124,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 20,
+        "full": 175,
+        "standard": 121,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 20,
+        "full": 175,
+        "standard": 124,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 20,
+        "full": 175,
+        "standard": 118,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 19,
+        "full": 182,
+        "standard": 121,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      },
+      {
+        "cold": 21,
+        "full": 175,
+        "standard": 123,
+        "bytes": 2217595,
+        "serverBytes": 2217595
+      }
+    ]
+  },
+  "version": "Version/27.2"
+}

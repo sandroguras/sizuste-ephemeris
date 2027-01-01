@@ -1,0 +1,93 @@
+# Provenance and release risks
+
+Repository audit, 2027-01-02, package version 0.1.0. This is an engineering inventory. **It is not legal advice or a license certification.**
+
+Evidence is limited to this checkout, its local build output and the installed dev dependencies. Upstream terms were not fetched, so a link identifies a source and does not confirm its license. Tests, checksums and packaging were not run for this audit. Packages omit some linked files, so follow the relative links in the full repository.
+
+## Release blockers
+
+| # | Blocker | Evidence | Needed to close |
+| --- | --- | --- | --- |
+| B1 | **The full package's license metadata omits the star data.** It says `GPL-3.0-only`, but the package includes `data/stars.json`, which the README and star notice put under CC BY-SA 4.0. The separate stars pack points to the notice, which does not say what covers `stellar.bin` in the same pack. | [package.json](../package.json), [STARS.md](../data/STARS.md), [release.mjs](../scripts/release.mjs) | Reflect both licenses in the metadata, state the license of each file, and review how the two licenses combine |
+| B2 | **License notices are incomplete.** No copyright holder is named outside the GPL text. The minified browser bundle has no license notice, and the README tells users to copy it with two data files but does not mention the license. | [standalone.mjs](../data/standalone.mjs), [README](../README.md#browser), [LICENSE](../LICENSE) | Name the holder, and add a bundle banner with the license and a source link |
+
+## Other provenance risks
+
+- **Station table.** No script here writes `data/stations.bin`. The [README](../README.md#retrograde-stations-and-compatibility) says to extract it from a pinned NatalView binary. The chart code in [src/lib](../src/lib) also originated there. Both repositories are linked under the same GitHub owner, but NatalView's license and contributors are not recorded here. Record them, and import the generator or archive its inputs.
+- **Astro-Seek fixture.** [vedic.json](../tests/reference/vedic.json) holds five charts read from Astro-Seek screenshots. No terms are recorded, and nothing says whether the birth details are synthetic, which the contribution rules require. Packages exclude it, but the repository contains it. Only [check.mjs](../scripts/ephemeris-lab/natal/check.mjs) uses it, so computed synthetic cases could replace it.
+- **Star notice.** [local-reference.py](../scripts/local-reference.py) computes [local-occultations.json](../tests/fixtures/local-occultations.json) partly from HYG rows. STARS.md lists only two other derived fixtures. Packages exclude all three.
+- **Source headers.** Several shipped modules have no SPDX line, including `longitude.mjs`, `stations.mjs`, the natal engine and all of `src/lib`. [contracts.mjs](../contracts.mjs), [orbit-frame.mjs](../orbit-frame.mjs) and [station-fit.mjs](../scripts/ephemeris-lab/station-fit.mjs) lose theirs during compilation.
+
+## Inputs
+
+| Input | Used for | Version evidence | Gap |
+| --- | --- | --- | --- |
+| [JPL DE440s](https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440s.bsp) | Planetary fits, stellar frame, reference calculations | SHA-256 in [STARS.md](../data/STARS.md) | Terms not recorded |
+| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Planet centers, Uranus and Neptune adjustments, minor bodies, eclipse limbs, GM constants, many fixtures | Orbit solutions recorded for six asteroids only | Terms not recorded. Other solution versions and raw responses are not committed |
+| [USNO finals.all](https://maia.usno.navy.mil/ser7/finals.all) | Nutation corrections | SHA-256 in [STARS.md](../data/STARS.md) | The file changes, no archived copy is identified, and terms are not recorded |
+| [HYG v4.1](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT) | Star catalog and stellar fixtures | SHA-256 and CC BY-SA 4.0 statement in [STARS.md](../data/STARS.md) | The download URL follows `main`. The catalog's own sources are not listed |
+| [NASA eclipse catalogs](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html) | Eclipse fixture | [eclipse-reference.py](../scripts/eclipse-reference.py) | No checksum, terms or requested attribution recorded |
+| Skyfield 1.55, PyERFA 2.0.1.5, NumPy 2.6.0, jplephem 2.24 | Offline generation, including time scale and orientation values | Pins in the [lab README](../scripts/ephemeris-lab/README.md) | No Python lockfile or license record. `certifi` is imported but not listed |
+| Published constants | Magnitudes, sidereal origins, GM values | Mallama & Hilton named in [photometry.mts](../engine/photometry.mts), DE440 in [elements.mts](../engine/elements.mts) | Anchors in [sidereal.mts](../engine/sidereal.mts) have no source comments |
+
+## Generated outputs that ship
+
+| Files | Generator | Origin |
+| --- | --- | --- |
+| `data/series.*` | [generate.py](../scripts/ephemeris-lab/generate.py), [fit_centers.py](../scripts/ephemeris-lab/fit_centers.py) | Fitted from DE440s, Horizons and USNO data |
+| `data/natal.*` | [pack.py](../scripts/ephemeris-lab/natal/pack.py) | Planetary fits plus Horizons samples for Chiron and four asteroids |
+| `data/orbits.*` | [fixed-orbits.py](../scripts/fixed-orbits.py) | Fitted from DE440s and Horizons |
+| `data/minor-*.bin` | [asteroid-source.mjs](../scripts/asteroid-source.mjs) | Quantized Horizons samples |
+| `data/limbs.bin`, `data/lunar.bin` | [pack-limbs.py](../scripts/pack-limbs.py) | Selected Horizons samples converted to vectors |
+| `data/orientation.bin` | [orientation.py](../scripts/orientation.py) | ERFA only |
+| `data/stellar.bin` | [stellar-source.py](../scripts/stellar-source.py) | DE440s, ERFA and USNO. No star rows |
+| `data/stars.json` | [stellar-source.py](../scripts/stellar-source.py) | Adapted HYG rows, CC BY-SA 4.0 per the notice |
+| `data/stations.bin` | **None here** | NatalView, see above |
+| `data/standalone.mjs` | [build.mjs](../scripts/ephemeris-lab/natal/build.mjs) | Bundled from `src/lib/` and the compiled engine |
+| Runtime `.mjs` files and declarations | [compile.mjs](../scripts/compile.mjs) | Compiled from `engine/` and `src/lib/` |
+
+- The `minor-*`, `limbs` and `lunar` tables stay close to Horizons output, so its redistribution terms matter most there.
+- The `series` and `natal` generators write to `.cache/lab`. Copying their tables into `data/` is not scripted. The lab's `generate.py` also writes an older, different `orbits` format under the same names.
+- [SHA256SUMS](../data/SHA256SUMS) covers the tables and browser bundle, but not other modules, declarations or fixtures. It detects changes and does not prove origin. CI is configured to check it.
+
+## Test and development dependencies
+
+There are no runtime npm dependencies. These license fields come from the lockfile and were not independently checked.
+
+| Package | Declared license | Use |
+| --- | --- | --- |
+| TypeScript, playwright-core | Apache-2.0 | Compilation, browser benchmarks |
+| esbuild, `@types/node`, undici-types | MIT | Bundling, types |
+| swisseph-wasm 0.1.0 | GPL-3.0-or-later | Comparisons only |
+
+- **Swiss Ephemeris.** The wrapper's license file adds commercial-use terms for the underlying library. Whether its GPL declaration matches upstream is **unknown**. Swiss binaries and data were found only in ignored directories. The [build](../scripts/ephemeris-lab/natal/build.mjs) rejects Swiss inputs in the browser bundle, and the release script rejects `.wasm` and `.se1` files. The package still includes [ephemeris.ts](../src/lib/astro/ephemeris.ts), source for an adapter that imports the wrapper.
+- **Swiss data downloads.** [stellar-check.mjs](../scripts/stellar-check.mjs) uses `ephe.scryr.io`, while STARS.md cites astro.com. [swiss-centers.mjs](../scripts/ephemeris-lab/swiss-centers.mjs) follows GitHub `master`. Neither verifies checksums.
+- **Station fixture.** No script here writes [stations.json](../tests/fixtures/stations.json). Its fields match the output of [motion-reference.mjs](../scripts/ephemeris-lab/motion-reference.mjs), which picks station dates with Swiss and takes longitudes from Horizons. That origin is an inference.
+- **Other fixtures.** They hold Horizons samples, NASA rows, or values computed from Horizons, DE440s and ERFA by the reference scripts.
+
+## Package compatibility
+
+The `files` list now excludes tests, benchmarks and data generators. The [release script](../scripts/release.mjs) builds a full package, a core package and five data packs. It tests the full and core packages in clean consumer projects. A local manifest records 18.3 MB packed for the full package and 1.6 MB for core. This audit did not rerun the script.
+
+| Risk | Evidence | Status |
+| --- | --- | --- |
+| Release checks are not enforced | Neither [CI](../.github/workflows/verify.yml) nor `npm run verify` runs `pack:release` | A packaging regression can pass CI |
+| Split packs are for local installs only | The script marks core and the data packs `private` | npm will refuse to publish them as built. Ownership of the `sizuste-data-*` names is unknown |
+| The root entry is Node-only | [packs.mjs](../packs.mjs) uses `node:fs` and `node:crypto`. There is no `browser` export condition | Browser users need `./browser` or another subpath |
+| Narrow platform coverage | `engines` allows Node 24 and newer. CI uses 24.18.0 on Ubuntu | Newer versions, Windows and macOS are not covered by CI |
+| Narrow type coverage | [api.mts](../tests/api.mts) imports 3 of 10 code entry points, using NodeNext | Other entries and resolution modes are untested |
+| Types point to a missing runtime file | [standalone.d.mts](../data/standalone.d.mts) re-exports from `charts.mjs`, which exists only as a declaration | Normal imports are unaffected. A direct import of `./data/charts.mjs` would fail at runtime |
+| Limited device coverage | Reports exist for Chrome, [Firefox](../benchmarks/firefox-23.json) and [WebKit](../benchmarks/webkit-23.json) | No physical phone report found. WebKit results do not establish Safari behavior |
+| Broad public surface | `./data/*` exports every file in `data/` | Renaming or reformatting a table can break consumers |
+
+Keep the listed `scripts/ephemeris-lab/` modules in the package, because several entry points load them. Packages also omit the Python data generators. Confirm whether they belong with the corresponding source, and link the exact source revision either way.
+
+## Actual unknowns
+
+1. Redistribution and attribution terms for Horizons, DE440s, USNO and the NASA catalogs.
+2. Terms for HYG's source catalogs, and the effect of combining CC BY-SA 4.0 data with GPL-3.0-only code.
+3. NatalView's license and contributor history.
+4. Whether the Astro-Seek cases describe real people, and which site terms apply.
+5. Swiss Ephemeris upstream terms for the exact version in the wrapper.
+6. Horizons solution versions behind the planetary, limb, Chiron and natal asteroid data.
+7. Whether the tables can be rebuilt byte for byte from current upstream data.

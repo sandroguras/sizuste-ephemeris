@@ -5,7 +5,7 @@ export type { Site, Star, MassOptions, TwilightOptions } from './contracts.mjs';
 import type { CatalogRow, Site, Star, MassOptions, TwilightOptions } from './contracts.mjs';
 // SPDX-License-Identifier: GPL-3.0-only
 import { stationFit } from './scripts/ephemeris-lab/station-fit.mjs';
-import { readFileSync } from 'node:fs';
+import { readTable as read } from './packs.mjs';
 import { initEphemeris, skyFrame } from './data/standalone.mjs';
 import { makeMotion, makeHeliocentric, toTT } from './scripts/ephemeris-lab/longitude.mjs';
 
@@ -13,7 +13,6 @@ export { skyFrame, buildChart, buildVedicChart, bodyPosition, houseData } from '
 export { illumination } from './scripts/ephemeris-lab/longitude.mjs';
 export { findStations } from './scripts/ephemeris-lab/stations.mjs';
 
-const read = (file: string) => readFileSync(new URL('./data/' + file, import.meta.url));
 type Tables = {
 	natal: NatalData;
 	series: SeriesMetadata;
@@ -37,7 +36,7 @@ export function positionTT(jdTT: number, id: number, equatorial = false) {
 	return state(jdTT, id, equatorial);
 }
 function orbitTable() {
-	orbit ??= makeHeliocentric(metadata('series'), metadata('orbits'), read('orbits.bin'));
+	orbit ??= makeHeliocentric(natal, metadata('orbits'), read('orbits.bin'));
 	return orbit;
 }
 export function heliocentricTT(jdTT: number, id: number) {

@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-22-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **26.05 ms** in desktop Chrome and 2,000 full charts took **80.65 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#browser-results) transferred **1.41 MB** with Brotli. Median cold startup took **26.05 ms** in desktop Chrome and 2,000 full charts took **81.70 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -82,6 +82,60 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 23 · Compatibility and release testing
+
+The [Swiss compatibility matrix](docs/COMPATIBILITY.md) maps 107 declarations and 27 flags. There are 12 direct analogs, 49 partial matches, 33 absent operations and 13 infrastructure functions. Coverage describes functionality. It does not establish numerical equivalence. See the [TypeScript guide](docs/API.md) for inputs and conventions.
+
+### Browser results
+
+Each cell shows **Sizuste / Swiss WASM** median milliseconds on one development Mac. Cold time covers loading, initialization and the first chart. Each warm column measures 2,000 charts after 500 warmups. Order alternates within pairs. The chart code and synthetic inputs are shared. Compare within rows because browser caching, compression and automation differ.
+
+| Raw trials | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| [Chrome](benchmarks/browser23.json) | 26.05 / 42.25 | 81.70 / 189.40 | 51.15 / 129.05 |
+| [Chrome 4× CPU slowdown](benchmarks/browser23.json) | 47.30 / 79.80 | 344 / 795.60 | 217.90 / 555 |
+| [Firefox](benchmarks/firefox-23.json) | 23.50 / 37 | 105 / 214 | 67 / 144 |
+| [WebKit](benchmarks/webkit-23.json) | 21 / 37 | 65 / 150 | 50 / 112.50 |
+| [Safari](benchmarks/safari-23.json) | 12 / 20.50 | 81 / 175 | 52 / 122 |
+| [iPhone Simulator Safari](benchmarks/simulator-23.json) | 15 / 26 | 84 / 180 | 52 / 125 |
+| [Android emulator WebView](benchmarks/android-23.json) | 40.45 / 57.15 | 108.95 / 227.80 | 62.25 / 153.70 |
+
+Playwright used 30 fresh contexts per engine per profile with Brotli. Safari, iOS Simulator and Android WebView used 12 no-store navigations per engine in a shared profile. Safari used gzip (1,654,110 / 2,217,595 bytes). The Android emulator used Brotli. **Android cold p95 was worse at 296.5 / 215.2 ms.** With 12 trials the nearest-rank p95 is the maximum. Physical phone results remain open. These measurements exclude optional feature data.
+
+The paged chart stays at **2,617,012 / 2,860,923 raw bytes** and **1,411,282 / 2,089,987 Brotli bytes**. The offline test reruns 7,395 held-out longitudes against JPL and compares with the [recorded Swiss result](benchmarks/chart-check.json). Median, p95 and maximum absolute errors in arcseconds are 0.00242 / 0.10835, 0.02078 / 0.61455 and 0.06372 / 6.28856. These figures apply to the tested chart longitudes only.
+
+### Reproduce the release checks
+
+```sh
+npm ci --ignore-scripts
+npm run verify
+npm run pack:release
+node scripts/performance.mjs benchmarks/*23.json
+npm run bench:gate
+```
+
+Verification checks the payload, reference errors, compatibility inventory and [public API snapshot](docs/api-snapshot.json). After reviewing intentional type changes, run `node scripts/gates.mjs --update` and inspect the snapshot diff. The weekly or manually triggered Chrome workflow checks fresh paired medians and reports p95. To repeat another browser after building, run `SIZUSTE_BROWSER=firefox node scripts/ephemeris-lab/natal/browser.mjs`. Choose firefox, webkit, safari or simulator. Install the appropriate Playwright browsers or use macOS with a booted iOS simulator. Set `SIZUSTE_TRIALS=12` for the native trials. For a disposable Android emulator, set ANDROID_HOME and ANDROID_SERIAL and run `sh scripts/android.sh` with JDK 17, Android SDK 36 and build tools 36.0.0.
+
+### Installation layouts under test
+
+Local packing creates seven archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
+
+```sh
+npm install --offline ./sizuste-ephemeris-core-0.1.0.tgz ./sizuste-data-motion-0.1.0.tgz
+```
+
+| Archive | Approximate packed MB | Contents |
+| --- | ---: | --- |
+| sizuste-ephemeris | 18.3 | All runtime tables |
+| sizuste-ephemeris-core | 1.6 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste-data-motion | 2.32 | Geocentric series and station corrections |
+| sizuste-data-orbits | 2.80 | Heliocentric vectors |
+| sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
+| sizuste-data-stars | 4.59 | Stellar catalog and stellar corrections |
+| sizuste-data-minor | 5.09 | Six additional minor planets |
+
+The core package resolves external tables on demand and verifies each against the bundled checksum manifest. It never fetches packages. Composite events may require several packs. The normal Git installation remains self-contained. The browser download is measured separately from npm archives.
 
 ## Phase 22 · TypeScript, local occultations and timed sectors
 

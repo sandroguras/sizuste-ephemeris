@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Build local npm tarballs and exercise them without network or lifecycle scripts.
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+import { packs } from '../packs.mjs';
+import pkg from '../package.json' with { type: 'json' };
+const output = resolve('.cache/release');
+mkdirSync(output, { recursive: true });
+const temp = mkdtempSync(resolve('.cache/check-release-'));
+const json = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
+const manifest = [];
+function copy(root, path) {
+	const file = resolve(root, path);
+	mkdirSync(dirname(file), { recursive: true });
+	copyFileSync(path, file);
+}
+function npm(cwd, ...args) {
+	return execFileSync(
+		process.execPath,
+		[process.env.npm_execpath, ...args, '--ignore-scripts', '--offline', '--no-audit', '--no-fund'],
+		{ cwd, encoding: 'utf8' }
+	);
+}
+function pack(cwd) {
+	const [p] = JSON.parse(npm(cwd, 'pack', '--json', '--pack-destination', output));
+	const paths = p.files.map((f) => f.path);
+	assert(!paths.some((x) => /^(tests|benchmarks|node_modules|\.cache)\/|\.(wasm|se1|bsp)$/.test(x)), p.name);
+	const archive = resolve(output, p.filename);
+	manifest.push({
+		name: p.name,
+		filename: p.filename,
+		bytes: p.size,
+		raw: p.unpackedSize,
+		sha256: createHash('sha256').update(readFileSync(archive)).digest('hex')
+	});
+	return { paths, archive };
+}
+const full = pack('.');
+const coreDir = resolve(temp, 'core');
+const optional = new Set(
+	Object.values(packs)
+		.flat()
+		.map((f) => 'data/' + f)
+);
+for (const file of optional) assert(full.paths.includes(file), file);
+for (const file of full.paths) if (file !== 'package.json' && !optional.has(file)) copy(coreDir, file);
+const coreName = 'sizuste-ephemeris-core';
+const { files, devDependencies, scripts, ...meta } = pkg;
+json(resolve(coreDir, 'package.json'), { ...meta, name: coreName, private: true });
+const core = pack(coreDir);
+assert(!core.paths.some((p) => optional.has(p)));
+const extras = [];
+for (const [group, files] of Object.entries(packs)) {
+	const dir = resolve(temp, group);
+	const name = 'sizuste-data-' + group;
+	for (const f of files) copy(dir, 'data/' + f);
+	for (const notice of ['LICENSE', 'data/STARS.md', 'docs/PROVENANCE.md']) copy(dir, notice);
+	json(resolve(dir, 'package.json'), {
+		name,
+		private: true,
+		version: pkg.version,
+		repository: pkg.repository,
+		license: group === 'stars' ? 'SEE LICENSE IN data/STARS.md' : pkg.license,
+		exports: { './data/*': './data/*' }
+	});
+	extras.push(pack(dir).archive);
+}
+const sample = `
+ import assert from 'node:assert/strict';
+ import * as s from 'PACKAGE';
+ const site={lat:35,lon:-90};
+ const c=s.buildChart({jdUT:2451545,...site,timeKnown:true,settings:{houseSystem:'placidus',node:'true',zodiac:'tropical'}});
+ assert.equal(c.cusps.length,12);
+ assert.equal(s.buildVedicChart({jdUT:2451545,...site,node:'true',day:null}).grahas.length,9);
+`;
+const extended = `
+ for(const sub of ['browser','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
+ assert(Number.isFinite(s.positionTT(2451545,1).lon));
+ assert(Number.isFinite(s.orbitalElementsTT(2451545,8).period));
+ assert.equal(s.localLunarEclipseUT(2459891.96,site).type,'total');
+ assert(Number.isFinite(s.fixedStarTT(2451545,'Spica').ra));
+ assert(Number.isFinite(s.asteroidTT(2451545,433).lon));
+`;
+for (const [name, archive] of [
+	[pkg.name, full.archive],
+	[coreName, core.archive]
+]) {
+	const dir = resolve(temp, 'consumer-' + name);
+	mkdirSync(dir);
+	json(resolve(dir, 'package.json'), { name: 'consumer', private: true, type: 'module' });
+	npm(dir, 'install', archive);
+	const run = (code) =>
+		execFileSync(process.execPath, ['--input-type=module', '-e', (sample + code).replaceAll('PACKAGE', name)], {
+			cwd: dir
+		});
+	if (name === coreName) {
+		run('assert.throws(()=>s.positionTT(2451545,1),/sizuste-data-motion/);');
+		npm(dir, 'install', ...extras);
+	}
+	run(extended);
+	const api = readFileSync('tests/api.mts', 'utf8').replaceAll(pkg.name, name);
+	writeFileSync(resolve(dir, 'api.mts'), api);
+	execFileSync(
+		process.execPath,
+		[
+			resolve('node_modules/typescript/bin/tsc'),
+			'--strict',
+			'--noEmit',
+			'--target',
+			'es2023',
+			'--module',
+			'nodenext',
+			'api.mts'
+		],
+		{ cwd: dir, stdio: 'inherit' }
+	);
+	if (name === coreName) {
+		writeFileSync(resolve(dir, 'node_modules/sizuste-data-minor/data/minor-433.bin'), 'corrupt');
+		run('assert.throws(()=>s.asteroidTT(2451545,433),/checksum mismatch/);');
+	}
+}
+assert(manifest[0].bytes < 19000000 && manifest[1].bytes < 1800000, 'Archive size budget exceeded');
+json(resolve(output, 'manifest.json'), manifest);
+console.table(manifest.map(({ name, bytes, raw }) => ({ name, bytes, raw })));

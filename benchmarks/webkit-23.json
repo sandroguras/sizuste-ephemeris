@@ -1,0 +1,442 @@
+{
+  "family": "webkit",
+  "version": "27.2",
+  "sizes": {
+    "standalone": {
+      "raw": 2617012,
+      "gzip": 1654110,
+      "br": 1411282
+    },
+    "baseline": {
+      "raw": 2860923,
+      "gzip": 2217595,
+      "br": 2089987
+    }
+  },
+  "desktop": {
+    "standalone": [
+      {
+        "cold": 27,
+        "full": 68,
+        "standard": 54,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 66,
+        "standard": 52,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 22,
+        "full": 65,
+        "standard": 51,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 23,
+        "full": 62,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 22,
+        "full": 67,
+        "standard": 52,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 63,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 66,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 23,
+        "full": 65,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 66,
+        "standard": 51,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 68,
+        "standard": 51,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 23,
+        "full": 65,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 22,
+        "full": 66,
+        "standard": 51,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 22,
+        "full": 67,
+        "standard": 51,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 22,
+        "full": 65,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 22,
+        "full": 63,
+        "standard": 51,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 65,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 20,
+        "full": 66,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 63,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 63,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 66,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 63,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 66,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 63,
+        "standard": 54,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 63,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 63,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 20,
+        "full": 65,
+        "standard": 52,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 66,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 62,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 62,
+        "standard": 49,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      },
+      {
+        "cold": 21,
+        "full": 64,
+        "standard": 50,
+        "bytes": 1411282,
+        "serverBytes": 1411282
+      }
+    ],
+    "baseline": [
+      {
+        "cold": 43,
+        "full": 160,
+        "standard": 120,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 41,
+        "full": 159,
+        "standard": 118,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 39,
+        "full": 160,
+        "standard": 114,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 149,
+        "standard": 113,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 39,
+        "full": 153,
+        "standard": 113,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 38,
+        "full": 152,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 152,
+        "standard": 116,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 153,
+        "standard": 115,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 149,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 150,
+        "standard": 115,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 38,
+        "full": 154,
+        "standard": 114,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 154,
+        "standard": 115,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 150,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 187,
+        "standard": 125,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 149,
+        "standard": 111,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 150,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 35,
+        "full": 154,
+        "standard": 114,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 151,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 149,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 150,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 35,
+        "full": 149,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 35,
+        "full": 150,
+        "standard": 113,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 150,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 150,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 37,
+        "full": 155,
+        "standard": 113,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 35,
+        "full": 151,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 38,
+        "full": 150,
+        "standard": 113,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 150,
+        "standard": 112,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 149,
+        "standard": 111,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      },
+      {
+        "cold": 36,
+        "full": 149,
+        "standard": 111,
+        "bytes": 2089987,
+        "serverBytes": 2089987
+      }
+    ]
+  }
+}

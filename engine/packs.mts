@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+// The compact distribution includes the same checksum manifest as the full build.
+export const packs: Record<string, readonly string[]> = {
+	motion: ['series.json', 'series.bin', 'stations.bin'],
+	orbits: ['orbits.bin', 'orbits.json'],
+	sky: ['orientation.bin', 'limbs.bin', 'lunar.bin'],
+	stars: ['stars.json', 'stellar.bin'],
+	minor: [5, 6, 7, 10, 16, 433].map((id) => 'minor-' + id + '.bin')
+};
+export function readTable(file: string): Buffer {
+	try {
+		return readFileSync(new URL('./data/' + file, import.meta.url));
+	} catch (error) {
+		if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
+		const group = Object.keys(packs).find((k) => packs[k].includes(file));
+		if (!group) throw error;
+		const name = 'sizuste-data-' + group;
+		// Resolve data only. Never import third-party package code.
+		const spec = name + '/data/' + file;
+		let bytes: Buffer;
+		try {
+			bytes = readFileSync(new URL(import.meta.resolve(spec)));
+		} catch (cause) {
+			throw new Error('Missing ' + file + '. Install the matching ' + name + ' tarball.', { cause });
+		}
+		const sum = createHash('sha256').update(bytes).digest('hex');
+		const manifest = readFileSync(new URL('./data/SHA256SUMS', import.meta.url), 'utf8');
+		if (!manifest.split(/\r?\n/).includes(sum + '  data/' + file))
+			throw Error('Data checksum mismatch for ' + spec);
+		return bytes;
+	}
+}

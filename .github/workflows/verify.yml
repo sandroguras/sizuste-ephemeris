@@ -14,3 +14,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run verify
       - run: sha256sum -c data/SHA256SUMS
+      - run: npm run pack:release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-measurements
+          path: .cache/release/manifest.json
+          if-no-files-found: error
