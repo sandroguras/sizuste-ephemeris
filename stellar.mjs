@@ -15,7 +15,7 @@ function check(t, pad = 0) {
 	if (!Number.isFinite(t) || t < 2415020.5 - pad || t >= 2488434.5 + pad) throw RangeError('Unsupported TT date');
 }
 // Local degree-11 Lagrange interpolation, unwrapping angles around the center node.
-function interpolate(data, x, n, angles = false) {
+export function interpolate(data, x, n, angles = false) {
 	const offset = Math.floor(x) - 5;
 	const result = Array(n).fill(0);
 	for (let i = 0; i < 12; i++) {

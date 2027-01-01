@@ -78,8 +78,53 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 
 - **IDs** follow the exported `bodies` array from 0 to 9 in the order Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto. Heliocentric IDs are 2–9 and 14 for Earth.
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
-- **Houses** support `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
-- **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. Lahiri uses a precession approximation.
+- **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
+- **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 17 · Houses, sidereal positions and panchanga
+
+```js
+import { julianTT, housesUT, ayanamshaTT, siderealPositionTT,
+  panchangaTT, panchangaDay, panchangaTransitions } from 'sizuste-ephemeris';
+
+const ut = 2460310.5;
+const tt = julianTT(ut);
+const site = { lat: 28.61, lon: 77.21 };
+const houses = housesUT(ut, site.lat, site.lon, 'sripati', 'lahiri');
+const offset = ayanamshaTT(tt);
+const moon = siderealPositionTT(tt, 1);
+const instant = panchangaTT(tt);
+const day = panchangaDay(2460310.5, 5.5, site);
+const changes = panchangaTransitions(tt, tt + 1);
+```
+
+- The compact chart and `housesUT` add `vehlow`, `equal-mc`, `aries`, `meridian`, `morinus`, `topocentric` (Polich–Page), `alcabitius` and `sripati` for **15 systems**. The precision API defaults to tropical Placidus. Longitude is positive east. Supply UT1 for Earth rotation. We approximate TT using the existing UT conversion, ignoring subsecond UT1−UTC. Sidereal houses use longitude subtraction with whole signs taken from the shifted ascendant and Aries starting at 0°.
+- The new APIs other than houses default to `lahiri`. Angles are degrees modulo 360. `siderealPositionTT` adjusts longitude and speed for the moving origin. `ayanamshas` lists the seven modes. The position functions also accept `tropical`.
+- Our P03 convention advances a mean origin by general precession in longitude and adds IAU 2006/2000A nutation. At JD 2435553.5 TT the true offsets are 23°15′00.658″ for `lahiri` and 23°15′ for `icrc`. Mean anchors are 24°02′31.36″ at B1950 for `fagan-bradley`, 22.363889° at JD 2415020.5 for `krishnamurti`, and zero at the named epoch for `j2000` and `b1950`. These are scalar longitude shifts. `true-chitra` instead keeps apparent Spica at 180°. See [conventions and variants](https://www.astro.com/swisseph/swisseph.htm).
+- `panchangaTT` returns one-based tithi (1–30), karana (1–60) with name, nakshatra (1–27), pada (1–4), yoga (1–27) and paksha. `panchangaTransitions(startTT, endTT, mode)` returns tithi, karana, nakshatra and yoga boundaries, ordered by TT, with the incoming index. Searches include the start and exclude the end. Both endpoints must fall in 1900–2100.
+- `panchangaDay(localMidnightJD, utcOffsetHours, site, mode)` takes the civil date expressed as a midnight JD ending in .5 before applying the fixed offset. It samples at geometric sunrise (topocentric Sun center, zero refraction), with Sunday = 0 for vara. No rise returns null. This implementation covers astronomical limbs. Regional sunrise rules, DST changes within the day, festivals and intercalary month rules are outside this API. See the [Indian national panchang](https://packolkata.imd.gov.in/panchang/en/explanation).
+- Node reads the **881,172-byte** orientation table on the first precision call. Planetary states and Spica load their own tables on demand. For a browser bundler, use `createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horizonEvents })` from `sizuste-ephemeris/sidereal` with orientation bytes and the callbacks needed by the selected methods. The standalone chart retains its compact orientation model. Its JS grew by 737 raw bytes and its natal data is unchanged.
+
+### Phase 17 comparison
+
+Median absolute deviations from the specified references and median warm batch times on Node 24.18.0 arm64. Each speed test alternated engines for nine measured rounds after a warmup. The comparator was swisseph-wasm 0.1.0. Startup, file reads and native Swiss C performance are outside this test.
+
+| Batch | Sizuste deviation | Swiss deviation | Sizuste ms | Swiss ms |
+| --- | ---: | ---: | ---: | ---: |
+| 792 house calls, 9,504 cusps | 0.000000071″ | 0.000267″ | 0.968 | 3.174 |
+| 500 Lahiri offsets | 0.000000050″ | 0.140″ | 0.113 | 1.926 |
+| 500 Sun + 500 Moon positions with speed, longitude scored | 0.000488″ / 0.00160″ | 0.0927″ / 0.0953″ | 0.829 | 4.103 |
+| 1,865 transitions in 2024 TT | 0.00282 s | 0.00809 s | 18.95 | 220.38 |
+
+The house checks use ERFA sidereal time and independent vector geometry at 72 nonpolar sites and epochs. They cover the eight additions plus equal, whole-sign and Porphyry. Aries and whole-sign tied exactly. The remaining four systems were outside this comparison. The orientation table and reference both use ERFA. Very small residuals measure numerical agreement with that model. Real observations also depend on time and location accuracy.
+
+Offset differences include **convention differences**. Six origins are checked against our stated anchors with ERFA precession, with True Chitra tested separately. The 2020–2029 longitude reference uses geocentric apparent JPL Horizons directions and our Lahiri convention. Applying the same reference offset to both engines gives median Sun/Moon deviations of 0.000488″ / 0.00160″ for Sizuste and 0.0469″ / 0.0442″ for Swiss. Shared underlying ephemerides and frame choices limit what these results imply about absolute accuracy.
+
+The same crossing search runs on each engine. The separate reference solves ten-point interpolated Horizons longitudes with Newton iteration. Median timing deviations in milliseconds (Sizuste / Swiss) were tithi 2.33 / 4.75, karana 2.37 / 4.75, nakshatra 3.34 / 175 and yoga 4.18 / 321. Tithi and karana cancel the offset and overlap at every tithi boundary. Nakshatra and yoga depend on the offset. No claim about observed sunrise or agreement with every regional calendar follows from these tests.
+
+[Full results with p95 and maxima](benchmarks/indic.json) · [Benchmark](scripts/indic-check.mjs) · [Reference generator](scripts/indic-reference.py)
+
+After `npm ci`, run `node scripts/indic-check.mjs` against the committed fixtures. To regenerate the inputs use `node scripts/events-source.mjs` (Horizons access), then `python3 scripts/indic-reference.py` and `python3 scripts/orientation.py` with NumPy and pyerfa installed.
 
 ## Fixed stars, proper motion and minor planets
 

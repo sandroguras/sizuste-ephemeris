@@ -45,7 +45,15 @@ const HOUSE_LETTER: Record<HouseSystem, string> = {
 	equal: 'E',
 	porphyry: 'O',
 	regiomontanus: 'R',
-	campanus: 'C'
+	campanus: 'C',
+	aries: 'N',
+	vehlow: 'V',
+	'equal-mc': 'D',
+	meridian: 'X',
+	morinus: 'M',
+	sripati: 'S',
+	alcabitius: 'B',
+	topocentric: 'T'
 };
 const SEFLG_SWIEPH = 2;
 const SEFLG_SPEED = 256;

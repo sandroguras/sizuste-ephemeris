@@ -46,7 +46,22 @@ export const ROW_ORDER: BodyId[] = [
 /** Every body a chart can hold, in chart order: ROW_ORDER with the asteroids after Chiron. */
 export const ALL_BODIES: BodyId[] = ROW_ORDER.flatMap((id) => (id === 'chiron' ? [id, ...ASTEROIDS] : [id]));
 
-export type HouseSystem = 'placidus' | 'whole-sign' | 'koch' | 'equal' | 'porphyry' | 'regiomontanus' | 'campanus';
+export type HouseSystem =
+	| 'placidus'
+	| 'whole-sign'
+	| 'koch'
+	| 'equal'
+	| 'porphyry'
+	| 'regiomontanus'
+	| 'campanus'
+	| 'aries'
+	| 'vehlow'
+	| 'equal-mc'
+	| 'meridian'
+	| 'morinus'
+	| 'sripati'
+	| 'alcabitius'
+	| 'topocentric';
 export type Zodiac = 'tropical' | 'sidereal-lahiri';
 export type NodeType = 'true' | 'mean';
 

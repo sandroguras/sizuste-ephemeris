@@ -5,7 +5,23 @@ const cos = (x) => Math.cos(x * rad);
 const tan = (x) => Math.tan(x * rad);
 const angle = (y, x) => norm(Math.atan2(y, x) / rad);
 const asin = (x) => Math.asin(Math.max(-1, Math.min(1, x))) / rad;
-export const systems = ['placidus', 'whole-sign', 'koch', 'equal', 'porphyry', 'regiomontanus', 'campanus'];
+export const systems = [
+	'placidus',
+	'whole-sign',
+	'koch',
+	'equal',
+	'porphyry',
+	'regiomontanus',
+	'campanus',
+	'aries',
+	'vehlow',
+	'equal-mc',
+	'meridian',
+	'morinus',
+	'sripati',
+	'alcabitius',
+	'topocentric'
+];
 
 export function siderealDegrees(jd, lon, epsilon, nutation) {
 	const t = (jd - 2451545) / 36525;
@@ -22,6 +38,11 @@ export function houses(jd, lat, lon, system, epsilon, nutation, shift) {
 	if (!(Math.abs(lat) < 90 && Math.abs(lon) <= 180 && systems.includes(system)))
 		throw RangeError('Invalid house input');
 	const theta = siderealDegrees(jd, lon, epsilon, nutation);
+	return housesAt(theta, lat, system, epsilon, shift);
+}
+export function housesAt(theta, lat, system, epsilon, shift = 0) {
+	if (![theta, lat, epsilon, shift].every(Number.isFinite) || Math.abs(lat) >= 90 || !systems.includes(system))
+		throw RangeError('Invalid house input');
 	const ce = cos(epsilon),
 		se = sin(epsilon),
 		pole = tan(lat) * se;
@@ -37,8 +58,17 @@ export function houses(jd, lat, lon, system, epsilon, nutation, shift) {
 	if (Math.abs(lat) < epsilon && norm(vertex - mc) < 180) vertex = norm(vertex + 180);
 	const used = Math.abs(lat) >= 66.5 && ['placidus', 'koch'].includes(system) ? 'porphyry' : system;
 	const cusps = Array(12);
-	if (used === 'equal' || used === 'whole-sign') {
-		const first = used === 'equal' ? norm(asc - shift) : 30 * Math.floor(norm(asc - shift) / 30);
+	if (used === 'meridian' || used === 'morinus') {
+		for (let i = 0; i < 12; i++) {
+			const h = theta + (i + 3) * 30;
+			cusps[i] = norm((used === 'meridian' ? meridian(h) : angle(sin(h) * ce, cos(h))) - shift);
+		}
+	} else if (['equal', 'whole-sign', 'aries', 'equal-mc', 'vehlow'].includes(used)) {
+		let first = norm(asc - shift);
+		if (used === 'whole-sign') first = 30 * Math.floor(first / 30);
+		if (used === 'aries') first = 0;
+		if (used === 'equal-mc') first = mc + 90 - shift;
+		if (used === 'vehlow') first -= 15;
 		for (let i = 0; i < 12; i++) cusps[i] = norm(first + 30 * i);
 	} else {
 		const circles = used === 'campanus' || used === 'regiomontanus';
@@ -47,7 +77,14 @@ export function houses(jd, lat, lon, system, epsilon, nutation, shift) {
 		const ad = asin(tan(lat) * tan(epsilon) * sin(theta));
 		function intermediate(k) {
 			const d = 30 * k;
-			if (used === 'porphyry') return k < 3 ? mc + (span * k) / 3 : asc + ((180 - span) * (k - 3)) / 3;
+			if (used === 'topocentric')
+				return angle(sin(theta + d), ce * cos(theta + d) - (pole * Math.min(k, 6 - k)) / 3);
+			if (used === 'alcabitius') {
+				const arc = norm(angle(sin(asc) * ce, cos(asc)) - theta);
+				return meridian(theta + (k < 3 ? (arc * k) / 3 : arc + ((180 - arc) * (k - 3)) / 3));
+			}
+			if (used === 'porphyry' || used === 'sripati')
+				return k < 3 ? mc + (span * k) / 3 : asc + ((180 - span) * (k - 3)) / 3;
 			if (used === 'koch') return rising(theta + ((k - 3) * (90 + ad)) / 3);
 			if (circles) {
 				// The house plane contains the local north axis. Its second vector
@@ -74,6 +111,10 @@ export function houses(jd, lat, lon, system, epsilon, nutation, shift) {
 			cusps[i] = norm((k === 0 ? mc : k === 3 ? asc : intermediate(k)) - shift);
 			cusps[(i + 6) % 12] = norm(cusps[i] + 180);
 		}
+	}
+	if (used === 'sripati') {
+		const centers = cusps.slice();
+		for (let i = 0; i < 12; i++) cusps[i] = norm(centers[i] - norm(centers[i] - centers[(i + 11) % 12]) / 2);
 	}
 	return { asc: norm(asc - shift), mc: norm(mc - shift), vertex: norm(vertex - shift), cusps, systemUsed: used };
 }

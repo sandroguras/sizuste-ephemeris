@@ -86,3 +86,19 @@ export function findStarOccultations(key, start, end) {
 	apparent ??= stellarModel(read('stellar.bin'));
 	return searchStarOccultations(positionTT, (t) => apparent(t, row, true), start, end);
 }
+
+import { createSidereal } from './sidereal.mjs';
+export { ayanamshas } from './sidereal.mjs';
+let indic;
+const optionalMethod =
+	(name) =>
+	(...args) => {
+		indic ??= createSidereal(read('orientation.bin'), { positionTT, julianTT, fixedStarTT, horizonEvents });
+		return indic[name](...args);
+	};
+export const housesUT = optionalMethod('housesUT');
+export const ayanamshaTT = optionalMethod('ayanamshaTT');
+export const siderealPositionTT = optionalMethod('siderealPositionTT');
+export const panchangaTT = optionalMethod('panchangaTT');
+export const panchangaDay = optionalMethod('panchangaDay');
+export const panchangaTransitions = optionalMethod('panchangaTransitions');
