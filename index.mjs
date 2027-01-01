@@ -44,3 +44,45 @@ export function findOccultations(id, startTT, endTT) {
 export function findMutualOccultations(a, b, startTT, endTT) {
 	return searchMutualOccultations(positionTT, a, b, startTT, endTT);
 }
+
+import { asteroidModel, asteroids, stellarModel, propagateStar } from './stellar.mjs';
+import { searchStarOccultations } from './events.mjs';
+export { asteroids, propagateStar };
+const minor = new Map();
+export function asteroidTT(t, id) {
+	if (!Number.isInteger(id) || !Object.hasOwn(asteroids, id)) throw RangeError('Unsupported asteroid number');
+	if (!minor.has(id)) minor.set(id, asteroidModel(id, read('minor-' + id + '.bin')));
+	return minor.get(id)(t);
+}
+let catalog, apparent;
+const byName = new Map();
+export function starCatalog() {
+	if (!catalog)
+		catalog = Object.freeze(
+			Object.fromEntries(Object.entries(metadata('stars')).map(([k, v]) => [k, Object.freeze(v)]))
+		);
+	return catalog;
+}
+function resolveStar(key) {
+	if (typeof key === 'object' && key !== null) return key;
+	if (typeof key !== 'string') throw RangeError('Unknown star');
+	const rows = starCatalog();
+	if (Object.hasOwn(rows, key)) return rows[key];
+	if (!byName.size)
+		for (const row of Object.values(rows)) {
+			const name = row.name.toLowerCase();
+			byName.set(name, byName.has(name) ? null : row);
+		}
+	const found = byName.get(key.toLowerCase());
+	if (!found) throw RangeError('Unknown or ambiguous star');
+	return found;
+}
+export function fixedStarTT(t, key) {
+	apparent ??= stellarModel(read('stellar.bin'));
+	return apparent(t, resolveStar(key));
+}
+export function findStarOccultations(key, start, end) {
+	const row = resolveStar(key);
+	apparent ??= stellarModel(read('stellar.bin'));
+	return searchStarOccultations(positionTT, (t) => apparent(t, row, true), start, end);
+}

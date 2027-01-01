@@ -11,6 +11,7 @@
     "./browser": "./data/standalone.mjs",
     "./eclipses": "./eclipses.mjs",
     "./events": "./events.mjs",
+    "./stellar": "./stellar.mjs",
     "./observer": "./observer.mjs",
     "./motion": "./scripts/ephemeris-lab/longitude.mjs",
     "./stations": "./scripts/ephemeris-lab/stations.mjs",
