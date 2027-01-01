@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The browser chart bundle transferred **1.32 MB** with Brotli. In our Chrome rerun, 2,000 full charts took **78.3 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-18-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **25 ms** in desktop Chrome and 2,000 full charts took **79.05 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -47,12 +47,14 @@ console.log(events.length); // 6
 
 ## Browser
 
-Serve only [standalone.mjs](data/standalone.mjs), [natal.json](data/natal.json) and [natal.bin](data/natal.bin) from the same directory. Serve the module with a JavaScript MIME type. Enable Brotli or gzip for all three files. Initialize once, then reuse the engine synchronously. Cache the files locally for disconnected use.
+For faster cold startup run `npm ci --ignore-scripts` and `npm run build:browser`. Copy **standalone.mjs, natal.json and natal.bin** from `.cache/lab/` together to your served data directory. Plain `npm run build` and `npm run verify` reset that directory to the compact tables. Keep each pair of metadata and binary together.
+
+For the compact option serve [standalone.mjs](data/standalone.mjs), [natal.json](data/natal.json) and [natal.bin](data/natal.bin) from the same directory. Serve the module with a JavaScript MIME type. Enable Brotli or gzip for all three files. Initialize once, then reuse the engine synchronously. Cache the files locally for disconnected use.
 
 ```js
-import { initEphemeris, bodyPosition } from './data/standalone.mjs';
-
-const [meta, binary] = await Promise.all([fetch('./data/natal.json'), fetch('./data/natal.bin')]);
+const [{ initEphemeris, bodyPosition }, meta, binary] = await Promise.all([
+  import('./data/standalone.mjs'), fetch('./data/natal.json'), fetch('./data/natal.bin')
+]);
 if (!meta.ok || !binary.ok) throw new Error('Could not load ephemeris tables');
 initEphemeris(await meta.json(), new Uint8Array(await binary.arrayBuffer()));
 const moon = bodyPosition(2451545, 'moon', 'tropical');
@@ -80,6 +82,84 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 18 · Solar time, sky coordinates and crossings
+
+```js
+import {
+  julianTT, siderealTimeUT, equationOfTime, meanToApparent, apparentToMean,
+  rotateSky, toHorizon, fromHorizon, atmosphere, phenomenaTT,
+  nextLongitudeTT, nextMoonNodeTT, nextLunarApsisTT, heliocentricCrossingTT
+} from 'sizuste-ephemeris';
+
+const ut = 2460310.5, lon = 44.8, lat = 41.7;
+const tt = julianTT(ut);
+const seconds = equationOfTime(ut);
+const localMean = ut + lon / 360;
+const apparent = meanToApparent(localMean, lon);
+const recovered = apparentToMean(apparent, lon);
+const meridian = siderealTimeUT(ut, lon);
+const [az, alt] = toHorizon(101, -16, meridian, lat);
+const [ra, dec] = fromHorizon(az, alt, meridian, lat);
+const ecliptic = rotateSky([ra, dec, 1, 0.2, 0.3, 0], 23.44);
+const air = atmosphere({ pressure: 970, celsius: 18, height: 400 });
+const observedAltitude = air.apparent(alt);
+const mars = phenomenaTT(tt, 4);
+const equinox = nextLongitudeTT(tt, 0, 0);
+const node = nextMoonNodeTT(tt);
+const apsis = nextLunarApsisTT(tt);
+const venus = heliocentricCrossingTT(tt, 3, 90);
+```
+
+- Sidereal time is an apparent angle in degrees, Greenwich by default. The equation of time is apparent minus mean solar time in **seconds**. Local time conversions take Julian dates and longitude in degrees east. Supply UT1 for Earth rotation. The existing TT approximation and civil-time uncertainties still apply.
+- The browser export `sizuste-ephemeris/sky` provides the coordinate and atmosphere functions without tables. Positive rotation takes equatorial to ecliptic coordinates. A three-value position can include three more values for its rates at fixed obliquity. Longitude is undefined at a rotated pole. Horizon azimuth runs north through east. The horizon transformation alone adds neither parallax nor refraction.
+- The dry spherical atmosphere takes station pressure in hPa, temperature in °C, height in metres and optional lapse in K/m. `bending` and `geometric` take apparent altitudes of 0–90°. `apparent` inverts the model and returns null below its visible range. Real near-horizon bending depends on local weather. This helper leaves existing rise/set defaults unchanged.
+- `phenomenaTT` returns apparent elongation, phase angle, illuminated fraction and angular diameter for IDs 1–9. It uses apparent center directions, distances and mean spherical radii. Ring brightness, magnitudes and retarded illumination are outside this calculation.
+- `nextLongitudeTT` searches for the next geocentric Sun (0) or Moon (1) crossing. Heliocentric crossings use geometric longitude for 2–9 and Earth (14), with an optional fourth argument of −1 for previous. Both return a TT Julian date. A lunar node has `jdTT`, `lon` and `ascending`. A lunar apsis has `jdTT`, `kind` and `distance` at an extremum of apparent range. Searches return null at the ephemeris boundary when no event is found.
+
+### Phase 18 comparison
+
+**Median absolute deviations** against [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and [ERFA](https://github.com/liberfa/erfa). The [complete report](benchmarks/sky.json) includes maxima, p95 and batch times for all 15 measurements.
+
+| Quantity | Samples | Sizuste | Swiss WASM |
+| --- | ---: | ---: | ---: |
+| Apparent Greenwich sidereal angle | 1,044 | 0.000000027″ | 0.000286″ |
+| Equation of time | 1,044 | 0.0625 ms | 2.961 ms |
+| Local mean ↔ apparent, each direction | 1,044 | 0.0805 ms | 2.937 ms |
+| Geometric horizon direction | 720 | 0.000000014″ | 0.000147″ |
+| Dry refraction | 225 | 0.0392″ | 0.399″ |
+| Solar longitude crossings | 120 | 0.0116 s | 1.130 s |
+| Lunar longitude crossings | 1,602 | 0.00302 s | 0.0788 s |
+| Lunar node crossings | 268 | 0.0565 s | 0.603 s |
+| Lunar perigee and apogee | 264 | 0.756 s | 30.78 s |
+| Elongation | 900 | 0.000413″ | 0.00735″ |
+
+The [reference generator](scripts/sky-reference.py) interpolates apparent longitudes, latitudes and lunar range rates from 2020–2029 with a separate ten-point polynomial. Crossing targets are 30° apart and searches start shortly before each event. Both engines use the same apsis search on their respective range rates. Heliocentric crossings have forward and reverse consistency tests only. Solar time uses Horizons apparent right ascension, ERFA GAST and a fixed 69.184 s TT offset. The ERFA orientation reference shares the model behind Sizuste’s orientation table.
+
+Equatorial rotations and angular rates agree at floating-point precision. Swiss had a slightly smaller maximum angular-rate residual. Dry refraction compares three precomputed atmospheres against ERFA optical coefficients at 15–89° and 0.57 µm. The Swiss horizon call also computes apparent altitude, while only geometric altitude and azimuth are scored. Disk reference values use the same spherical radii and apparent triangle convention as Sizuste. Phase angle and diameter differences include model choices. These comparisons measure agreement with defined models and do not establish universal observational superiority.
+
+[Benchmark code](scripts/sky-check.mjs) times 15 alternating warm rounds after warmup on Node 24.18.0 arm64 against swisseph-wasm 0.1.0. The Swiss disk comparison calls the WASM function with 20 result slots and a separate error buffer. Run `node scripts/sky-check.mjs` to refresh the report. To rebuild the fixtures first run `node scripts/events-source.mjs` and `python3 scripts/sky-reference.py` with NumPy and pyerfa.
+
+### Phase 18 browser performance
+
+| Chrome 159, 30 samples per engine and profile | Sizuste paged | Swiss WASM |
+| --- | ---: | ---: |
+| Desktop cold median / p95 | 25.00 / 28.90 ms | 39.75 / 42.60 ms |
+| 4× CPU throttled cold median / p95 | 44.70 / 54.70 ms | 78.05 / 82.50 ms |
+| Desktop 2,000 full charts | 79.05 ms | 181.40 ms |
+| Desktop 2,000 standard charts | 49.10 ms | 124.35 ms |
+| 4× CPU throttled 2,000 full charts | 334.00 ms | 771.85 ms |
+| Raw chart runtime | 2,616,989 B | 2,860,923 B |
+| gzip | 1,654,093 B | 2,217,595 B |
+| Brotli | 1,411,279 B | 2,089,987 B |
+
+[Raw trials](benchmarks/browser18.json) · [Harness](scripts/ephemeris-lab/natal/browser.mjs). Cold includes module and table loading over localhost through the first validated 21-point chart. Each run uses a fresh browser context in one Chrome process, with no-store responses and alternating order. Sizuste starts imports and table requests together. Swiss uses its package initializer. Warm timings follow 500 warmups. CPU throttling simulates slower processing. Measurements exclude browser launch, WAN latency, optional features and the rest of NatalView. They compare browser packages, not native Swiss C or full installation sizes.
+
+The paged build transfers about 91 KB more than the historical compact benchmark. It downloads one binary and decodes 255-block sections as needed. A regression checks exact compact/paged results across 4,590 sampled block indices and all 16 channels. No additional astronomical data is required.
+
+### Coverage limits
+
+This release targets selected [Swiss Ephemeris functions](https://www.astro.com/swisseph/swephprg.htm). Full API compatibility remains open, including additional house and sidereal conventions, Gauquelin sectors, general osculating orbital elements, planetary magnitudes, heliacal visibility, expanded catalogs, local eclipse and occultation paths, and dates outside 1900–2100. NatalView has separate application-specific calculations in some of these areas.
 
 ## Phase 17 · Houses, sidereal positions and panchanga
 

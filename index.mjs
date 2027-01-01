@@ -102,3 +102,37 @@ export const siderealPositionTT = optionalMethod('siderealPositionTT');
 export const panchangaTT = optionalMethod('panchangaTT');
 export const panchangaDay = optionalMethod('panchangaDay');
 export const panchangaTransitions = optionalMethod('panchangaTransitions');
+export { rotateSky, toHorizon, fromHorizon, atmosphere } from './sky.mjs';
+export const equationOfTime = optionalMethod('equationOfTime');
+export const siderealTimeUT = optionalMethod('siderealTimeUT');
+export const meanToApparent = optionalMethod('meanToApparent');
+export const apparentToMean = optionalMethod('apparentToMean');
+import { nextLongitude, nextNode, phenomena } from './events.mjs';
+export function nextLongitudeTT(start, id, target) {
+	if (id !== 0 && id !== 1) throw RangeError('Expected Sun or Moon');
+	return nextLongitude((t) => positionTT(t, id), start, target, id === 0 ? 365.25 : 27.32);
+}
+export const nextMoonNodeTT = (t) => nextNode(positionTT, t);
+export const phenomenaTT = (t, id) => phenomena(positionTT, t, id);
+const periods = { 2: 88, 3: 225, 4: 687, 5: 4333, 6: 10759, 7: 30687, 8: 60190, 9: 90560, 14: 365.25 };
+export function heliocentricCrossingTT(start, id, target, direction = 1) {
+	if (!Number.isInteger(id) || !Object.hasOwn(periods, id)) throw RangeError('Invalid orbit');
+	return nextLongitude(
+		(t) => {
+			const {
+				position: [x, y],
+				velocity: [dx, dy]
+			} = heliocentricTT(t, id);
+			return {
+				lon: ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360,
+				speed: (((x * dy - y * dx) / (x * x + y * y)) * 180) / Math.PI
+			};
+		},
+		start,
+		target,
+		periods[id],
+		direction
+	);
+}
+import { nextLunarApsis } from './events.mjs';
+export const nextLunarApsisTT = (t) => nextLunarApsis(positionTT, t);
