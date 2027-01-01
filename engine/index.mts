@@ -79,6 +79,8 @@ export function starCatalog() {
 		);
 	return catalog;
 }
+function resolveStar(key: string): Readonly<CatalogRow>;
+function resolveStar(key: Star | string): Star;
 function resolveStar(key: Star | string) {
 	if (typeof key === 'object' && key !== null) return key;
 	if (typeof key !== 'string') throw RangeError('Unknown star');
@@ -266,4 +268,39 @@ export function localLunarEclipseUT(seed: number, site: Site) {
 import { timedSector, type TimedMethod } from './observer.mjs';
 export function timedGauquelinUT(jd: number, id: number, site: Site, method: TimedMethod = 2, refraction?: number) {
 	return timedSector(precisionObserver, jd, id, site, method, refraction);
+}
+
+import { visibilityModel, type VisibilityOptions, type VisibilityTarget } from './visibility.mjs';
+export { visibilityLimit, type VisibilityOptions, type VisibilityTarget } from './visibility.mjs';
+function observing(target: VisibilityTarget, site: Site, options: VisibilityOptions) {
+	const row = typeof target === 'string' ? resolveStar(target) : target;
+	if (
+		typeof row === 'number'
+			? !Number.isInteger(row) || row < 2 || row > 9
+			: !row || !('mag' in row) || !Number.isFinite(row.mag)
+	)
+		throw RangeError('Expected a planet or star with a visual magnitude');
+	return visibilityModel(
+		site,
+		options,
+		(t) => positionTT(julianTT(t), 0, true),
+		(t) => {
+			const tt = julianTT(t);
+			if (typeof row === 'number') return { ...positionTT(tt, row, true), mag: magnitudeTT(tt, row) };
+			return { ...fixedStarTT(tt, row), mag: Number(row.mag) };
+		},
+		siderealTimeUT
+	);
+}
+export function visibilityUT(jdUT: number, target: VisibilityTarget, site: Site, options: VisibilityOptions = {}) {
+	return observing(target, site, options).sample(jdUT);
+}
+export function heliacalVisibilityUT(
+	start: number,
+	target: VisibilityTarget,
+	site: Site,
+	event: 'dawn' | 'dusk',
+	options: VisibilityOptions = {}
+) {
+	return observing(target, site, options).search(start, event, typeof target === 'object');
 }

@@ -222,3 +222,24 @@ import { timedSector } from './observer.mjs';
 export function timedGauquelinUT(jd, id, site, method = 2, refraction) {
     return timedSector(precisionObserver, jd, id, site, method, refraction);
 }
+import { visibilityModel } from './visibility.mjs';
+export { visibilityLimit } from './visibility.mjs';
+function observing(target, site, options) {
+    const row = typeof target === 'string' ? resolveStar(target) : target;
+    if (typeof row === 'number'
+        ? !Number.isInteger(row) || row < 2 || row > 9
+        : !row || !('mag' in row) || !Number.isFinite(row.mag))
+        throw RangeError('Expected a planet or star with a visual magnitude');
+    return visibilityModel(site, options, (t) => positionTT(julianTT(t), 0, true), (t) => {
+        const tt = julianTT(t);
+        if (typeof row === 'number')
+            return { ...positionTT(tt, row, true), mag: magnitudeTT(tt, row) };
+        return { ...fixedStarTT(tt, row), mag: Number(row.mag) };
+    }, siderealTimeUT);
+}
+export function visibilityUT(jdUT, target, site, options = {}) {
+    return observing(target, site, options).sample(jdUT);
+}
+export function heliacalVisibilityUT(start, target, site, event, options = {}) {
+    return observing(target, site, options).search(start, event, typeof target === 'object');
+}

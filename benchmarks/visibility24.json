@@ -1,0 +1,248 @@
+{
+  "node": "v24.18.0",
+  "arch": "arm64",
+  "comparator": "swisseph-wasm 0.1.0, Moshier",
+  "comparison": [
+    {
+      "lat": 30,
+      "lon": 31,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460892.610486741,
+      "swiss": 2460890.61710596,
+      "days": 2
+    },
+    {
+      "lat": 30,
+      "lon": 31,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460823.229166283,
+      "swiss": 2460825.2219910263,
+      "days": -2
+    },
+    {
+      "lat": 30,
+      "lon": 31,
+      "key": 3,
+      "name": "venus",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460759.642500946,
+      "swiss": 2460758.646483019,
+      "days": 1
+    },
+    {
+      "lat": 30,
+      "lon": 31,
+      "key": 3,
+      "name": "venus",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460753.189157595,
+      "swiss": 2460753.1874496564,
+      "days": 0
+    },
+    {
+      "lat": 40,
+      "lon": -75,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460900.8953166544,
+      "swiss": 2460899.8995890673,
+      "days": 1
+    },
+    {
+      "lat": 40,
+      "lon": -75,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460812.5389816575,
+      "swiss": 2460814.5309808482,
+      "days": -2
+    },
+    {
+      "lat": 40,
+      "lon": -75,
+      "key": 3,
+      "name": "venus",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460758.9334018365,
+      "swiss": 2460756.9418724477,
+      "days": 2
+    },
+    {
+      "lat": 40,
+      "lon": -75,
+      "key": 3,
+      "name": "venus",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460753.4878884912,
+      "swiss": 2460754.483381083,
+      "days": -1
+    },
+    {
+      "lat": -30,
+      "lon": 20,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460847.707660858,
+      "swiss": 2460846.712425336,
+      "days": 1
+    },
+    {
+      "lat": -30,
+      "lon": 20,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460869.1891055293,
+      "swiss": 2460870.1844552723,
+      "days": -1
+    },
+    {
+      "lat": -30,
+      "lon": 20,
+      "key": 3,
+      "name": "venus",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460763.6808340824,
+      "swiss": 2460762.6856217096,
+      "days": 1
+    },
+    {
+      "lat": -30,
+      "lon": 20,
+      "key": 3,
+      "name": "venus",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460741.2318651327,
+      "swiss": 2460743.2237512493,
+      "days": -2
+    },
+    {
+      "lat": 0,
+      "lon": 0,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460869.728578486,
+      "swiss": 2460868.7331581083,
+      "days": 1
+    },
+    {
+      "lat": 0,
+      "lon": 0,
+      "key": "Sirius",
+      "name": "sirius",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460847.2769322824,
+      "swiss": 2460849.2709284434,
+      "days": -2
+    },
+    {
+      "lat": 0,
+      "lon": 0,
+      "key": 3,
+      "name": "venus",
+      "event": "dawn",
+      "start": 2460676.5,
+      "sizuste": 2460760.7358466014,
+      "swiss": 2460760.7370031686,
+      "days": 0
+    },
+    {
+      "lat": 0,
+      "lon": 0,
+      "key": 3,
+      "name": "venus",
+      "event": "dusk",
+      "start": 2460676.5,
+      "sizuste": 2460749.2757215323,
+      "swiss": 2460750.271157932,
+      "days": -1
+    }
+  ],
+  "timings": {
+    "sizuste": [
+      16.85133300000001,
+      16.11733399999997,
+      16.137333000000012,
+      17.12233299999997,
+      15.891540999999961,
+      15.903042000000028,
+      15.776292000000012,
+      15.89162500000009,
+      16.40224999999998,
+      15.515708000000018,
+      15.511499999999955,
+      15.456250000000182,
+      15.900750000000016,
+      15.826749999999947,
+      15.396792000000005
+    ],
+    "swiss": [
+      68.81566700000002,
+      68.47837499999997,
+      68.44320899999997,
+      68.15162499999997,
+      68.52833400000009,
+      67.88033300000006,
+      68.15374999999995,
+      67.83633299999997,
+      67.82099999999991,
+      68.006708,
+      67.85495800000012,
+      67.81579199999987,
+      68.15170799999987,
+      67.75629200000003,
+      67.78883399999995
+    ]
+  },
+  "unit": "ms per 16 searches",
+  "observation": {
+    "source": "https://skyandtelescope.org/stargazing-and-observing/a-real-scorcher-sirius-at-heliacal-rising/",
+    "start": 2457568.9013888887,
+    "name": "sirius",
+    "key": "Sirius",
+    "lat": 40,
+    "lon": -75,
+    "event": "dawn",
+    "jd": 2457613.9013888887,
+    "sizuste": 2457613.893386964,
+    "swiss": 2457611.900870356,
+    "atReport": {
+      "jdUT": 2457613.9013888887,
+      "sunAltitude": -6.519739225876253,
+      "altitude": 3.9715615346571806,
+      "azimuth": 115.79485439342471,
+      "magnitude": -1.44,
+      "limit": {
+        "skyBrightness": 14.014312721095706,
+        "airMass": 12.369297713464109,
+        "loss": 2.2738595426928216,
+        "limitingMagnitude": -1.9751671355075762
+      },
+      "margin": -0.5351671355075762,
+      "fluxRatio": 0.6108479852612262,
+      "visible": false
+    }
+  }
+}

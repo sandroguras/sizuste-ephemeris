@@ -324,3 +324,57 @@ export declare function localLunarEclipseUT(seed: number, site: Site): {
 } | null;
 import { type TimedMethod } from './observer.mjs';
 export declare function timedGauquelinUT(jd: number, id: number, site: Site, method?: TimedMethod, refraction?: number): number | null;
+import { type VisibilityOptions, type VisibilityTarget } from './visibility.mjs';
+export { visibilityLimit, type VisibilityOptions, type VisibilityTarget } from './visibility.mjs';
+export declare function visibilityUT(jdUT: number, target: VisibilityTarget, site: Site, options?: VisibilityOptions): {
+    visible: boolean;
+    limit: null;
+    margin: null;
+    fluxRatio: null;
+    jdUT: number;
+    sunAltitude: number;
+    altitude: number;
+    azimuth: number;
+    magnitude: number;
+} | {
+    limit: {
+        skyBrightness: number;
+        airMass: number;
+        loss: number;
+        limitingMagnitude: number;
+    };
+    margin: number;
+    fluxRatio: number;
+    visible: boolean;
+    jdUT: number;
+    sunAltitude: number;
+    altitude: number;
+    azimuth: number;
+    magnitude: number;
+};
+export declare function heliacalVisibilityUT(start: number, target: VisibilityTarget, site: Site, event: 'dawn' | 'dusk', options?: VisibilityOptions): {
+    visible: boolean;
+    limit: null;
+    margin: null;
+    fluxRatio: null;
+    jdUT: number;
+    sunAltitude: number;
+    altitude: number;
+    azimuth: number;
+    magnitude: number;
+} | {
+    limit: {
+        skyBrightness: number;
+        airMass: number;
+        loss: number;
+        limitingMagnitude: number;
+    };
+    margin: number;
+    fluxRatio: number;
+    visible: boolean;
+    jdUT: number;
+    sunAltitude: number;
+    altitude: number;
+    azimuth: number;
+    magnitude: number;
+} | null;

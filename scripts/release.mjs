@@ -72,12 +72,14 @@ const sample = `
  import assert from 'node:assert/strict';
  import * as s from 'PACKAGE';
  const site={lat:35,lon:-90};
+ assert.equal(s.visibilityLimit(90,-18).loss,0);
  const c=s.buildChart({jdUT:2451545,...site,timeKnown:true,settings:{houseSystem:'placidus',node:'true',zodiac:'tropical'}});
  assert.equal(c.cusps.length,12);
  assert.equal(s.buildVedicChart({jdUT:2451545,...site,node:'true',day:null}).grahas.length,9);
 `;
 const extended = `
  for(const sub of ['browser','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
+ assert(Number.isFinite(s.visibilityUT(2451545,"Sirius",site).altitude));
  assert(Number.isFinite(s.positionTT(2451545,1).lon));
  assert(Number.isFinite(s.orbitalElementsTT(2451545,8).period));
  assert.equal(s.localLunarEclipseUT(2459891.96,site).type,'total');
