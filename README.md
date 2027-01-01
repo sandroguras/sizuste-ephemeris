@@ -122,19 +122,19 @@ Across 280 synthetic inputs, seven house systems and two zodiacs, all **82,320**
 
 ## NatalView integration
 
-[NatalView Phase 10](https://github.com/sandroguras/natalview/pull/120) runs charts, the API and Time Explorer without a Swiss Ephemeris runtime dependency. Its app-specific tables load in two parts. Ordinary charts use the same download across birth dates. Maps and extended searches can fetch additional data. The standalone library above retains its 1900–2100 range.
+[NatalView Phase 11](https://github.com/sandroguras/natalview/pull/120) runs charts, the API and Time Explorer without a Swiss Ephemeris runtime dependency. Its app-specific tables load in two parts. Ordinary charts use the same download across birth dates. Maps and extended searches can fetch additional data. The standalone library above retains its 1900–2100 range.
 
 | NatalView benchmark | Sizuste | Swiss only |
 | --- | ---: | ---: |
-| Cold initialization | 16.75 ms | 38.05 ms |
-| Time through first complete chart | 26.15 ms | 40.10 ms |
-| 500 complete charts after warmup | 32.10 ms | 49.10 ms |
-| Full chart page transfer, Brotli | 1,764,915 B | 2,654,263 B |
+| Cold initialization | 16.85 ms | 39.60 ms |
+| Time through first complete chart | 26.25 ms | 41.60 ms |
+| 500 complete charts after warmup | 32.10 ms | 49.00 ms |
+| Full chart page transfer, Brotli | 1,765,012 B | 2,654,263 B |
 | Median longitude error against JPL, 9,030 samples | 0.00316″ | 0.42488″ |
 
 Timings are medians from Chrome 159 on one Mac over localhost. The transfer figures cover the ordinary chart page. The full model reproduces the Phase 9 data used for the longitude comparison. Both the model and reference use JPL Horizons, which limits conclusions about absolute accuracy.
 
-Station timing depends on the reference fit. Sizuste led on 192 densely sampled events (2.43 vs 18.16 seconds median error), while Swiss led on the earlier 64-event fit (11.35 vs 8.73 seconds, Sizuste first). Six of 1,484 Explorer checks still differ, covering stars, lunar distance, eclipse timing, barycentric crossings and Sirius visibility. See the [measurements and reproduction steps](https://github.com/sandroguras/natalview/tree/d2e0354f99ed0cc74eb11017b3a505f2893abd58/scripts/phase10).
+Station timing depends on the reference fit. Sizuste led on 192 densely sampled events (2.43 vs 18.16 seconds median error), while Swiss led on the earlier 64-event fit (11.35 vs 8.73 seconds, Sizuste first). All 1,484 Explorer checks passed. Lunar distance, eclipse timing and Sirius visibility met the original limits. The catalogue and solar checks use HYG and JPL DE440s references, respectively. See the [measurements and reproduction steps](https://github.com/sandroguras/natalview/tree/b827a64312abd3ea296f3d10eb309bdf4f05dc20/scripts/phase11).
 
 ## Reproduce the results
 
