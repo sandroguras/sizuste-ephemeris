@@ -3,7 +3,7 @@
 [![Verify](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml/badge.svg)](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 
-Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary positions, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
+Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
 The browser chart bundle transferred **1.32 MB** with Brotli. In our Chrome rerun, 2,000 full charts took **78.3 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
@@ -80,6 +80,46 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Houses** support `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. Lahiri uses a precession approximation.
+
+## Fixed stars, proper motion and minor planets
+
+```js
+import { starCatalog, propagateStar, fixedStarTT, findStarOccultations, asteroidTT } from 'sizuste-ephemeris';
+
+const sirius = starCatalog().HYG32263;
+const mean = propagateStar(sirius, 2460310.5);
+const apparent = fixedStarTT(2460310.5, 'Sirius');
+const spica = findStarOccultations('Spica', 2451544.5, 2462502.5);
+const eros = asteroidTT(2460310.5, 433);
+```
+
+Use TT Julian days from 2415020.5 inclusive to 2488434.5 exclusive. The 566-entry [HYG catalog](data/STARS.md) accepts exact HYG IDs or unique names ignoring case. Supply a custom J2000 ICRS row with `ra` and `dec` in degrees, optional `pmRa` (including cos δ) and `pmDec` in milliarcseconds per Julian year, `parallax` in milliarcseconds and `radialVelocity` in km/s. Omitted motion terms default to zero.
+
+- `propagateStar(row, jdTT)` advances the barycentric direction in fixed ICRS axes, including perspective from radial velocity. It assumes rectilinear motion.
+- `fixedStarTT(jdTT, keyOrRow)` returns apparent geocentric RA, declination, longitude and latitude in degrees of date. It includes parallax, solar deflection, aberration and IAU 2006/2000A orientation.
+- `findStarOccultations(keyOrRow, startTT, endTT)` finds global lunar occultations of a point source, including the start and excluding the end. Results include maximum `jdTT`, signed `gamma`, `beginTT` and `endTT`. A frame correction aligns the star with the lunar model. Contacts use a spherical 1,737.4 km Moon and projected WGS84 Earth. Local visibility, lunar terrain, binaries and finite stellar diameters are outside this model.
+- `asteroidTT(jdTT, number)` uses numbered minor planets in a separate namespace. It returns apparent RA, declination, ecliptic longitude, latitude and distance in AU. Supported numbers are **5 Astraea, 6 Hebe, 7 Iris, 10 Hygiea, 16 Psyche and 433 Eros**.
+
+The optional data adds 9,936,759 bytes to a complete installation. Node loads the catalog (95,835 bytes), stellar frame (4,699,584 bytes) and individual asteroid files (734,480 bytes each, Eros 1,468,940) on demand. Browser callers can pass Uint8Array data to `stellarModel(bytes)` and `asteroidModel(id, bytes)` from `sizuste-ephemeris/stellar`. The standalone natal chart bundle remains unchanged.
+
+### Phase 16 comparison
+
+Absolute differences from the reference, in milliarcseconds (mas) or seconds. [Full measurements and raw timing runs](benchmarks/stellar.json) · [Inputs, attribution and reproduction](data/STARS.md)
+
+| Measure | Samples | Sizuste median | Swiss median | Sizuste worst | Swiss worst |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apparent star direction, mas | 368 | 0.00157 | 0.568 | 0.00404 | 1.585 |
+| Motion displacement, mas | 368 | <0.000001 | 0.00262 | 0.000013 | 0.151 |
+| Global stellar occultation maximum, s | 305 | 0.000845 | 0.369 | 0.00861 | 7.770 |
+| Additional asteroid direction, mas | 1,584 | 0.251 | 76.04 | 72.41 | 1,121.53 |
+
+Both engines received identical star rows. For 16 stars at 23 epochs, we compared apparent directions to ERFA and measured the error in the vector displacement between each moving star and a stationary twin with the same parallax. This isolates motion propagation from most frame differences. Both engines matched all 305 reference occultations of Aldebaran, Regulus, Spica and Antares in 2000–2029. Swiss native global maxima were converted from UT with Swiss ΔT. Peak definitions and adopted frames can differ.
+
+The six asteroid models interpolate JPL Horizons at one-day spacing for Eros and two-day spacing for the others. Validation used 266 off-grid samples each. The common comparison includes 264 per asteroid, excluding two epochs per object beyond the shared short-file cutoff. Near the Sun, rapidly changing light deflection can increase interpolation error.
+
+Warm median batches took **0.46 vs 3.48 ms** for 368 apparent star positions, **0.64 vs 14.99 ms** for 1,584 asteroid positions and **142.29 vs 576.71 ms** for the four occultation searches. Six alternating runs on one Mac with Node 24.18.0 followed a warmup. Timings exclude initialization and include the swisseph-wasm 0.1.0 bridge.
+
+These comparisons measure numerical agreement. Sizuste shares ERFA rotation models and JPL inputs with the references. Catalog errors, different asteroid orbit solutions and physical limb effects can dominate the differences. The tests cannot establish observed timing or sky accuracy at these precisions.
 
 ## Conjunctions and occultations
 
@@ -275,4 +315,4 @@ Include a minimal synthetic example, the time scale, reference source, expected 
 
 ## License
 
-Sizuste Ephemeris is released under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`), without warranty. The chart code originated in NatalView. Third-party tools and upstream data retain their own terms. Swiss Ephemeris binaries and data are excluded from this repository.
+Sizuste Ephemeris is released under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`), without warranty. The chart code originated in NatalView. The [adapted HYG star catalog and derived fixtures](data/STARS.md) retain CC BY-SA 4.0. Third-party tools and upstream data retain their own terms. Swiss Ephemeris binaries and data are excluded from this repository.

@@ -41,6 +41,9 @@ function root(f, a, b, x = f(a), y = f(b)) {
 }
 export function searchConjunctions(state, a, b, start, end) {
 	validate(a, b, start, end);
+	return crossings(state, a, b, start, end);
+}
+function crossings(state, a, b, start, end) {
 	const lunar = a === 1 || b === 1;
 	const sample = (t) => {
 		const p = state(t, a),
@@ -59,9 +62,9 @@ export function searchConjunctions(state, a, b, start, end) {
 	// Anchor the grid so splitting a window at a returned root retains
 	// exactly the same bracket in each search.
 	const step = lunar ? 5 : 1;
-	let left = sample(first + Math.floor((start - first) / step) * step);
+	let left = sample(start < first ? start : first + Math.floor((start - first) / step) * step);
 	while (left.t < end) {
-		const right = sample(Math.min(last, left.t + step));
+		const right = sample(Math.min(Math.max(last, end), left.t + step));
 		// Split at a relative station to retain two crossings inside one step.
 		if (!lunar && left.v * right.v < 0) {
 			const middle = sample(root((t) => sample(t).v, left.t, right.t, left.v, right.v));
@@ -78,7 +81,7 @@ function vector(p) {
 		r = p.distance * au;
 	return [r * Math.cos(b) * Math.cos(a), r * Math.cos(b) * Math.sin(a), r * Math.sin(b)];
 }
-function shadow(state, id, t) {
+function shadow(state, id, t, radius) {
 	const m = vector(state(t, 1, true)),
 		p = vector(state(t, id, true));
 	const axis = m.map((v, i) => v - p[i]),
@@ -92,15 +95,28 @@ function shadow(state, id, t) {
 	const projected = Math.sqrt(d * d + (e * off[2] ** 2) / (1 + e * u[2] ** 2));
 	const gap = projected ? d * (1 - 6378.137 / projected) : -6378.137;
 	const limb = radii[1] * (1 + s / length),
-		disk = (radii[id] * s) / length;
+		disk = (radius * s) / length;
 	return { d, margin: gap - limb - disk, inner: gap - limb + disk, gamma: ((off[2] < 0 ? -1 : 1) * d) / 6378.137 };
 }
 export function searchOccultations(state, id, start, end) {
 	validate(1, id, start, end);
 	if (id < 2) throw RangeError('Expected a planet');
+	return passes(state, id, radii[id], start, end);
+}
+// A distant point source uses the same projected lunar limb. The secondary
+// slot only dispatches the star callback and carries no planetary radius.
+export function searchStarOccultations(moon, star, start, end) {
+	validate(1, 2, start, end);
+	const state = (t, id, eq) => (id === 1 ? moon(t, 1, eq) : { ...star(t), distance: 1e15, speed: 0 });
+	return passes(state, 2, 0, start, end);
+}
+function passes(state, id, radius, start, end) {
 	const events = [];
-	const at = (t) => shadow(state, id, t);
-	for (const c of searchConjunctions(state, 1, id, Math.max(first, start - 0.3), Math.min(last, end + 0.3))) {
+	const at = (t) => shadow(state, id, t, radius);
+	// Point-source conjunctions can fall just outside the date bounds even
+	// when maximum lies inside. Stellar and lunar tables include guard samples.
+	const pad = radius === 0 ? 0.3 : 0;
+	for (const c of crossings(state, 1, id, Math.max(first - pad, start - 0.3), Math.min(last + pad, end + 0.3))) {
 		if (c.separation > 2) continue;
 		const t = c.jdTT;
 		const jdTT = minimum((x) => at(x).d, t - 0.25, t + 0.25);
