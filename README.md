@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-24-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.55 ms** in desktop Chrome and 2,000 full charts took **79.70 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-25-chart-checks) transferred **1.41 MB** with Brotli. Median cold startup took **24.90 ms** in desktop Chrome and 2,000 full charts took **77.05 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -83,9 +83,43 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
 
+## Phase 25 solar eclipse paths
+
+The [TypeScript path and map API](docs/API.md#solar-eclipse-paths-and-maps) computes a WGS84 centerline, two moving shadow limits, central phase duration and cross-track width. Batch maps include obscuration and horizon-clipped durations. The path follows the axis of the smooth solar and lunar discs. It cannot resolve mountains on the Moon, local terrain or weather.
+
+[April 2024 obscuration map](examples/maps/obscuration.svg) · [Totality duration map](examples/maps/duration.svg) · [Reproduce the maps](scripts/path-map.mjs)
+
+### Path accuracy and timing
+
+[Eclipse Predictions by Fred Espenak, NASA's GSFC](https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2024Apr08Tpath.html) supply the reference values. The [offline fixture](tests/fixtures/path25.json) links all six tables, covering 2017, Antarctica in 2021, the hybrid and annular events of 2023, 2024 and 2026. Distances are great-circle estimates between geodetic coordinates at the same UT. The tables are rounded predictions. Differences measure agreement with a particular model.
+
+| Default centerline difference | Median | p95 | Maximum |
+| --- | ---: | ---: | ---: |
+| Sizuste | 2.11 km | 5.94 km | 32.38 km |
+| Swiss WASM with Moshier | 3.92 km | 17.11 km | 153.06 km |
+
+Both engines found a central intersection at 477 of 478 timestamps. Both missed the first April 2024 row. On the default settings Sizuste also lacked two published limits and returned one extra. Median absolute differences were 4.02 seconds for duration and 3.25 km for width. The north and south labels differ from the NASA convention on portions of the hybrid path. The [full report](benchmarks/path25.json) retains signed-side comparisons, including errors as large as 79.52 km near the polar limb.
+
+With the **catalog ΔT and traditional limbs** selected separately, Sizuste covered all 478 rows and 950 published limits. Median differences were 0.71 km for the center, 0.70 km for the nearest edge, 0.063 s for duration and 0.29 km for width. The maximum center difference was 28.16 km close to a tangent. These settings use the [traditional solar semidiameter](https://www.besselianelements.com/solar-radius/) and [umbral lunar radius convention](https://eclipse.gsfc.nasa.gov/SEbeselm/SEbeselm2001/SE2024Apr08Tbeselm.html). This separate replay uses extra reference information and is excluded from the head-to-head comparison.
+
+The 454-event test found 291 central tracks, 155 partial events and eight noncentral eclipses without an axis intersection. Three catalog annular eclipses have a brief total segment with mean radii. The traditional model reproduces all 291 central classifications. Smooth-disc predictions near the limits are sensitive to radius conventions.
+
+Across 21 alternating warm rounds on Node 24 arm64, six complete Sizuste paths took **10.72 ms** at the median. Swiss took **11.93 ms** for 478 location calls. The APIs do different work. Swiss returns center data and attributes for supplied times, while Sizuste also builds limits, width and durations. Use `node scripts/path-check.mjs` after `npm ci --ignore-scripts`. The [reference importer](scripts/path-reference.mjs) downloads tables only when refreshing missing cache files. Run `node scripts/path-map.mjs` to write the two SVGs under `.cache/maps25`.
+
+### Phase 25 chart checks
+
+[Thirty fresh Chrome contexts per engine per profile](benchmarks/browser25.json) gave these medians in milliseconds. Cold includes the first full chart. Each warm run computes 2,000 charts.
+
+| Profile | Cold, Sizuste / Swiss | Full, Sizuste / Swiss | Standard, Sizuste / Swiss |
+| --- | ---: | ---: | ---: |
+| Desktop | 24.90 / 39.10 | 77.05 / 179.25 | 47.00 / 122.90 |
+| 4× CPU slowdown | 43.30 / 72.60 | 314.35 / 722.80 | 192.05 / 498.55 |
+
+The chart payload remains **1,411,282 Brotli bytes** against 2,089,987. The new APIs reuse existing optional tables. Offline validation reproduced median longitude error **0.00242″** across 7,395 held-out JPL positions against the [recorded Swiss result](benchmarks/chart-check.json) of **0.10835″**. The browser chart uses the same generated code and tables as Phase 24.
+
 ## Phase 24 visibility
 
-The [visibility API](docs/API.md#naked-eye-visibility) estimates moonless, naked-eye visibility of catalog stars, custom stars and planets. `visibilityLimit` models the threshold, `visibilityUT` evaluates one instant and `heliacalVisibilityUT` searches for the first visible dawn or last visible dusk. The earlier geometric `heliacalUT` is unchanged. The [matrix](docs/COMPATIBILITY.md) now has 12 analogs, 51 partial matches, 31 missing operations and 13 infrastructure entries.
+The [visibility API](docs/API.md#naked-eye-visibility) estimates moonless, naked-eye visibility of catalog stars, custom stars and planets. `visibilityLimit` models the threshold, `visibilityUT` evaluates one instant and `heliacalVisibilityUT` searches for the first visible dawn or last visible dusk. The earlier geometric `heliacalUT` is unchanged. The [matrix](docs/COMPATIBILITY.md) at Phase 24 had 12 analogs, 51 partial matches, 31 missing operations and 13 infrastructure entries.
 
 ### What the model measures
 

@@ -79,6 +79,8 @@ const sample = `
 `;
 const extended = `
  for(const sub of ['browser','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
+ assert.equal(s.solarPathUT(2460409.26,10).kind,"total");
+ assert.equal(s.solarMapUT(2460409.26,[{lat:32.78,lon:-96.8}])[0].maximumVisible.obscuration,1);
  assert(Number.isFinite(s.visibilityUT(2451545,"Sirius",site).altitude));
  assert(Number.isFinite(s.positionTT(2451545,1).lon));
  assert(Number.isFinite(s.orbitalElementsTT(2451545,8).period));

@@ -245,6 +245,29 @@ export declare function localEclipseUT(seed: number, site: Site, target?: number
         larger: boolean;
     };
 } | null;
+import { type PathOptions } from './path.mjs';
+export type { GroundPoint, PathSample, SolarPath, PathOptions } from './path.mjs';
+export declare function solarPathUT(seedUT: number, stepMinutes?: number, options?: PathOptions): import("./path.mjs").SolarPath | null;
+export declare function solarMapUT(seedUT: number, sites: readonly Site[]): ({
+    site: Site;
+    kind: "total" | "partial" | "annular";
+    peak: {
+        jdUT: number;
+        altitude: number;
+        obscuration: number;
+        visible: boolean;
+    };
+    maximumVisible: {
+        jdUT: number;
+        obscuration: number;
+    } | null;
+    durationSeconds: number;
+    visibleSeconds: number;
+    centralSeconds: number;
+    visibleCentralSeconds: number;
+    grazing: boolean;
+    horizon: "hidden" | "visible" | "partial";
+} | null)[];
 export declare function orbitalElementsTT(t: number, id: number, options?: MassOptions): {
     a: number;
     e: number;
