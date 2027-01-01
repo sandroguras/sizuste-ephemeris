@@ -1,8 +1,10 @@
+import { trial } from './trial.mjs';
+import { nativeRun } from './native.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 const cache = '.cache/lab/';
 const bundles = {
 	standalone: ['standalone.mjs', 'natal.json', 'natal.bin'],
@@ -21,6 +23,7 @@ for (const [name, files] of Object.entries(bundles)) {
 		assets.set('/' + file, {
 			name,
 			encoded,
+			gz: gzipSync(data, { level: 9 }),
 			type: file.endsWith('js')
 				? 'text/javascript'
 				: file.endsWith('wasm')
@@ -31,8 +34,17 @@ for (const [name, files] of Object.entries(bundles)) {
 	sizes[name] = size;
 }
 const denied = [];
+const family = process.env.SIZUSTE_BROWSER ?? 'chrome';
+const trials = Number(process.env.SIZUSTE_TRIALS ?? 30);
+assert(Number.isInteger(trials) && trials > 0);
+const transferred = new Set();
 let active;
+const native = ['safari', 'simulator', 'android'].includes(family) ? nativeRun(family, trials, bundles, sizes) : null;
 const server = createServer((req, res) => {
+	if (native) {
+		if (native.serve(req, res)) return;
+		active = native.active;
+	}
 	if (req.url === '/') {
 		res.writeHead(200, { 'Content-Type': 'text/html' });
 		res.end(
@@ -50,117 +62,68 @@ const server = createServer((req, res) => {
 		res.end();
 		return;
 	}
+	transferred.add(req.url);
+	const br = !native || req.headers['accept-encoding']?.includes('br');
+	const body = br ? item.encoded : item.gz;
+	native?.record(req.url, body.length);
 	res.writeHead(200, {
 		'Content-Type': item.type,
-		'Content-Length': item.encoded.length,
-		'Content-Encoding': 'br',
+		'Content-Length': body.length,
+		'Content-Encoding': br ? 'br' : 'gzip',
 		'Cache-Control': 'no-store'
 	});
-	res.end(item.encoded);
+	res.end(body);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 try {
-	browser = await chromium.launch({ channel: 'chrome', headless: true });
-	const results = { version: browser.version(), sizes };
-	for (const mobile of [false, true]) {
-		const profile = mobile ? 'throttled' : 'desktop';
-		const runs = { standalone: [], baseline: [] };
-		for (let round = 0; round < 30; round++)
-			for (const key of round % 2 ? ['baseline', 'standalone'] : ['standalone', 'baseline']) {
-				active = key;
-				const page = await browser.newPage({
-					isMobile: mobile,
-					viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 }
-				});
-				await page.route('**/*', (route) =>
-					new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
-				);
-				if (mobile)
-					await (
-						await page.context().newCDPSession(page)
-					).send('Emulation.setCPUThrottlingRate', { rate: 4 });
-				await page.goto(origin);
-				const run = await page.evaluate(
-					async ({ key, round }) => {
-						const sample = {
-							jdUT: 2451545,
-							lat: 37,
-							lon: -33,
-							timeKnown: true,
-							settings: {
-								zodiac: 'tropical',
-								node: 'true',
-								houseSystem: 'placidus',
-								advanced: { asteroids: ['ceres', 'pallas', 'juno', 'vesta'], disabled: [], orbs: {} }
-							}
-						};
-						const begin = performance.now();
-						const moduleTask = import('/' + key + '.mjs');
-						let engine;
-						if (key === 'standalone') {
-							const [lib, meta, data] = await Promise.all([
-								moduleTask,
-								fetch('/natal.json').then((r) => r.json()),
-								fetch('/natal.bin').then((r) => r.arrayBuffer())
-							]);
-							engine = lib;
-							engine.initEphemeris(meta, new Uint8Array(data));
-						} else {
-							engine = await moduleTask;
-							await engine.initEphemeris();
-						}
-						const chart = engine.buildChart(sample);
-						if (chart.points.length !== 21 || chart.cusps.length !== 12 || !chart.aspects.length)
-							throw Error('Invalid natal chart');
-						const cold = performance.now() - begin;
-						// Chrome may enqueue the WASM data timing after the first chart resolves.
-						for (
-							let attempt = 0;
-							attempt < 100 &&
-							performance.getEntriesByType('resource').length < (key === 'baseline' ? 5 : 3);
-							attempt++
-						)
-							await new Promise((resolve) => setTimeout(resolve, 5));
-						const bytes = performance
-							.getEntriesByType('resource')
-							.reduce((s, e) => s + e.encodedBodySize, 0);
-						const inputs = Array.from({ length: 2000 }, (_, i) => ({
-							...sample,
-							jdUT: 2415020.5 + ((i * 137 + round * 713) % 73413) + 0.375,
-							lat: ((i * 31) % 129) - 64,
-							lon: ((i * 59) % 360) - 180
-						}));
-						let sink = 0;
-						function timed(count) {
-							const start = performance.now();
-							for (let i = 0; i < count; i++) {
-								const c = engine.buildChart(inputs[i]);
-								sink += c.points[12].lon + c.cusps[5] + c.aspects.length + c.points.at(-1).speed;
-							}
-							return performance.now() - start;
-						}
-						timed(500);
-						const full = timed(inputs.length);
-						for (const input of inputs)
-							input.settings = { zodiac: 'tropical', node: 'mean', houseSystem: 'placidus' };
-						timed(500);
-						const standard = timed(inputs.length);
-						if (!Number.isFinite(sink)) throw Error('Invalid result');
-						return { cold, full, standard, bytes };
-					},
-					{ key, round }
-				);
-				assert.equal(run.bytes, sizes[key].br);
-				runs[key].push(run);
-				await page.close();
-			}
-		results[profile] = runs;
-		console.log(profile, runs);
+	if (native) {
+		const results = await native.run(origin);
+		assert.deepEqual(denied, []);
+		writeFileSync(cache + 'natal-' + family + '.json', JSON.stringify(results, null, 2) + '\n');
+	} else {
+		browser =
+			family === 'chrome'
+				? await chromium.launch({ channel: 'chrome', headless: true })
+				: await { firefox, webkit }[family].launch();
+		const results = { family, version: browser.version(), sizes };
+		for (const mobile of family === 'chrome' ? [false, true] : [false]) {
+			const profile = mobile ? 'throttled' : 'desktop';
+			const runs = { standalone: [], baseline: [] };
+			for (let round = 0; round < trials; round++)
+				for (const key of round % 2 ? ['baseline', 'standalone'] : ['standalone', 'baseline']) {
+					active = key;
+					transferred.clear();
+					const page = await browser.newPage({
+						isMobile: family === 'firefox' ? undefined : mobile,
+						viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 }
+					});
+					await page.route('**/*', (route) =>
+						new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
+					);
+					if (mobile)
+						await (
+							await page.context().newCDPSession(page)
+						).send('Emulation.setCPUThrottlingRate', { rate: 4 });
+					await page.goto(origin);
+					const run = await page.evaluate(trial, { key, round });
+					assert.deepEqual(transferred, new Set(bundles[key].map((file) => '/' + file)));
+					if (family === 'chrome') assert.equal(run.bytes, sizes[key].br);
+					run.serverBytes = [...transferred].reduce((n, path) => n + assets.get(path).encoded.length, 0);
+					assert.equal(run.serverBytes, sizes[key].br);
+					runs[key].push(run);
+					await page.close();
+				}
+			results[profile] = runs;
+			console.log(profile, runs);
+		}
+		assert.deepEqual(denied, []);
+		writeFileSync(
+			cache + (family === 'chrome' ? 'natal-browser.json' : 'natal-' + family + '.json'),
+			JSON.stringify(results, null, 2) + '\n'
+		);
 	}
-	assert.deepEqual(denied, []);
-	writeFileSync(cache + 'natal-browser.json', JSON.stringify(results, null, 2) + '\n');
 } finally {
 	await browser?.close();
 	server.close();
