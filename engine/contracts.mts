@@ -17,6 +17,8 @@ export interface Star extends Direction {
 export interface CatalogRow extends Star {
 	name: string;
 	mag: number;
+	/** Unambiguous HIP, HD, HR, Bayer and Flamsteed designations. */
+	aliases?: readonly string[];
 }
 export interface Equatorial extends Direction {
 	distance: number;

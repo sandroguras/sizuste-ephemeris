@@ -24,11 +24,12 @@
   "scripts": {
     "build": "npm run compile && node scripts/ephemeris-lab/natal/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "node scripts/compile.mjs --check && npm run test:types && npm run build && npm test && git diff --exit-code -- data/standalone.mjs && node scripts/ephemeris-lab/natal/pages.mjs && node scripts/gates.mjs",
+    "verify": "node scripts/compile.mjs --check && npm run test:types && npm run test:catalog-types && npm run build && npm test && git diff --exit-code -- data/standalone.mjs && node scripts/ephemeris-lab/natal/pages.mjs && node scripts/gates.mjs",
     "build:browser": "npm run build && node scripts/ephemeris-lab/natal/pages.mjs",
     "bench": "npm run build:browser && node scripts/ephemeris-lab/natal/browser.mjs",
     "accuracy": "npm run build && node scripts/ephemeris-lab/swiss-centers.mjs && node scripts/ephemeris-lab/natal/reference.mjs && node scripts/ephemeris-lab/natal/check.mjs",
     "compile": "node scripts/compile.mjs",
+    "test:catalog-types": "tsc --noEmit --strict --allowImportingTsExtensions --target es2023 --module nodenext scripts/catalog26.mts scripts/check26.mts scripts/horizons26.mts scripts/minor26.mts",
     "test:types": "tsc --noEmit --strict --target es2023 --module nodenext tests/api.mts",
     "pack:release": "node scripts/release.mjs",
     "bench:gate": "npm run bench && node scripts/performance.mjs .cache/lab/natal-browser.json"
@@ -44,7 +45,12 @@
   "files": [
     "/*.mjs",
     "/*.d.mts",
-    "/data",
+    "/data/astro",
+    "/data/vedic",
+    "/data/SHA256SUMS",
+    "/data/*.{json,md,mjs,mts}",
+    "/data/{series,natal,stations,stellar,orientation,orbits,limbs,lunar}.bin",
+    "/data/minor-{5,6,7,10,16,433}.bin",
     "/engine",
     "/src/lib",
     "/tsconfig*.json",

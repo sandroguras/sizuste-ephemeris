@@ -37,11 +37,11 @@ Evidence is limited to this checkout, its local build output and the installed d
 | `data/series.*` | [generate.py](../scripts/ephemeris-lab/generate.py), [fit_centers.py](../scripts/ephemeris-lab/fit_centers.py) | Fitted from DE440s, Horizons and USNO data |
 | `data/natal.*` | [pack.py](../scripts/ephemeris-lab/natal/pack.py) | Planetary fits plus Horizons samples for Chiron and four asteroids |
 | `data/orbits.*` | [fixed-orbits.py](../scripts/fixed-orbits.py) | Fitted from DE440s and Horizons |
-| `data/minor-*.bin` | [asteroid-source.mjs](../scripts/asteroid-source.mjs) | Quantized Horizons samples |
+| `data/minor-*.bin` | [asteroid-source.mjs](../scripts/asteroid-source.mjs) and [minor26.mts](../scripts/minor26.mts) | Quantized Horizons samples |
 | `data/limbs.bin`, `data/lunar.bin` | [pack-limbs.py](../scripts/pack-limbs.py) | Selected Horizons samples converted to vectors |
 | `data/orientation.bin` | [orientation.py](../scripts/orientation.py) | ERFA only |
 | `data/stellar.bin` | [stellar-source.py](../scripts/stellar-source.py) | DE440s, ERFA and USNO. No star rows |
-| `data/stars.json` | [stellar-source.py](../scripts/stellar-source.py) | Adapted HYG rows, CC BY-SA 4.0 per the notice |
+| `data/stars.json` | [stellar-source.py](../scripts/stellar-source.py) and [catalog26.mts](../scripts/catalog26.mts) | Adapted HYG rows, CC BY-SA 4.0 per the notice |
 | `data/stations.bin` | **None here** | NatalView, see above |
 | `data/standalone.mjs` | [build.mjs](../scripts/ephemeris-lab/natal/build.mjs) | Bundled from `src/lib/` and the compiled engine |
 | Runtime `.mjs` files and declarations | [compile.mjs](../scripts/compile.mjs) | Compiled from `engine/` and `src/lib/` |
@@ -67,7 +67,7 @@ There are no runtime npm dependencies. These license fields come from the lockfi
 
 ## Package compatibility
 
-The `files` list now excludes tests, benchmarks and data generators. The [release script](../scripts/release.mjs) builds a full package, a core package and five data packs. It tests the full and core packages in clean consumer projects. A local manifest records 18.3 MB packed for the full package and 1.6 MB for core. This audit did not rerun the script.
+The `files` list now excludes tests, benchmarks and data generators. The [release script](../scripts/release.mjs) builds a full package, a core package and six data packs. It tests the full and core packages in clean consumer projects. A local manifest records 18.3 MB packed for the full package and 1.6 MB for core. This audit did not rerun the script.
 
 | Risk | Evidence | Status |
 | --- | --- | --- |

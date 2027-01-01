@@ -27,12 +27,12 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_mooncross_node_ut` | Analog | `nextMoonNodeTT` returns the next crossing and direction. |
 | `swe_helio_cross` | Partial | `heliocentricCrossingTT` with direction and supported planetary IDs. |
 | `swe_helio_cross_ut` | Partial | `heliocentricCrossingTT` with direction and supported planetary IDs. |
-| `swe_fixstar` | Partial | `fixedStarTT` with catalog name, key or caller-provided star. |
-| `swe_fixstar_ut` | Partial | `fixedStarTT` with catalog name, key or caller-provided star. |
-| `swe_fixstar_mag` | Partial | `starCatalog` provides stored magnitudes for included rows. |
-| `swe_fixstar2` | Partial | `fixedStarTT` with catalog name, key or caller-provided star. |
-| `swe_fixstar2_ut` | Partial | `fixedStarTT` with catalog name, key or caller-provided star. |
-| `swe_fixstar2_mag` | Partial | `starCatalog` provides stored magnitudes for included rows. |
+| `swe_fixstar` | Partial | `fixedStarTT` with catalog name, key, unique alias or caller-provided star. |
+| `swe_fixstar_ut` | Partial | `fixedStarTT` with catalog name, key, unique alias or caller-provided star. |
+| `swe_fixstar_mag` | Partial | `lookupStar` and `starCatalog` provide stored magnitudes for included rows. |
+| `swe_fixstar2` | Partial | `fixedStarTT` with catalog name, key, unique alias or caller-provided star. |
+| `swe_fixstar2_ut` | Partial | `fixedStarTT` with catalog name, key, unique alias or caller-provided star. |
+| `swe_fixstar2_mag` | Partial | `lookupStar` and `starCatalog` provide stored magnitudes for included rows. |
 | `swe_close` | System | No mutable Swiss state, file selector or runtime model override. |
 | `swe_set_ephe_path` | System | No mutable Swiss state, file selector or runtime model override. |
 | `swe_set_jpl_file` | System | No mutable Swiss state, file selector or runtime model override. |

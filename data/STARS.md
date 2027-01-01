@@ -4,7 +4,7 @@
 
 [David Nash’s HYG Database v4.1](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT) is available under [Creative Commons Attribution–ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The adapted catalog `data/stars.json` and HYG-derived reference fixtures `tests/fixtures/stellar.json` and `tests/fixtures/stellar-occultations.json` are distributed under the same license. Retain this notice when redistributing those files.
 
-The generator selects named stars or those of visual magnitude 3.5 or brighter, excludes the Sun, and converts the original coordinate columns from radians to degrees. It derives parallax from parsecs and treats the catalog’s 100,000 pc sentinel as zero parallax. Unknown velocities default to zero. It preserves HYG IDs. The fixture calculations project selected rows into apparent positions, stationary twins and global lunar occultations.
+The original generator selects named stars or those of visual magnitude 3.5 or brighter, excludes the Sun, and converts the original coordinate columns from radians to degrees. It derives parallax from parsecs and treats the catalog’s 100,000 pc sentinel as zero parallax. Unknown velocities default to zero. It preserves HYG IDs. The fixture calculations project selected rows into apparent positions, stationary twins and global lunar occultations.
 
 ## Sources
 
@@ -27,3 +27,24 @@ node scripts/stellar-check.mjs
 ```
 
 The committed offline fixtures suffice for `npm test`. Regeneration requires the listed dependencies and upstream inputs. Inspect data and benchmark differences before updating the checksums.
+
+## Phase 26 inputs and reproduction
+
+The TypeScript extension uses the same David Nash HYG v4.1 source and preserves the original 566 rows. It includes 1,218 more stars through visual magnitude 5.0. It derives 7,293 HIP, HD, HR, Bayer and Flamsteed aliases, dropping 54 colliding candidates. The HYG-derived reference `tests/fixtures/stars26.json` uses PyERFA 2.0.1.5 and NumPy 2.6.0 to generate moving and static directions for the 16 fastest-moving additions and 16 further stars distributed across right ascension.
+
+[Horizons](https://ssd.jpl.nasa.gov/horizons/) solution numbers were Flora 152, Metis 148, Parthenope 143, Victoria 160, Eunomia 109, Fortuna 170, Amphitrite 175 and Europa 143. Each table has 36,724 samples every two days and 266 separate off-grid TT reference epochs. The new tables store signed angles at 10⁻⁷ degree resolution and distances at 10⁻⁸ AU. The original six retain their earlier encoding.
+
+After the original source build or in a checkout, save the checksum-matched CSV linked above at `.cache/hyg26.csv`. Install the Python versions above for reference generation. The importer checks the orbit solution of each new download. Preserve cached responses in `.cache/minor` to reproduce a given solution.
+
+```sh
+npm ci --ignore-scripts
+npm run compile
+node scripts/catalog26.mts
+python3 scripts/stars26-reference.py
+node scripts/horizons26.mts
+node scripts/minor26.mts
+shasum -a 256 -c data/SHA256SUMS
+npm run verify
+```
+
+For the optional paired benchmark put the corresponding Swiss short files in `.cache/swiss16/`, named se00008s.se1, se00009s.se1, se00011s.se1, se00012s.se1, se00015s.se1, se00019s.se1, se00029s.se1 and se00052s.se1. Run `node scripts/check26.mts`. No Swiss files are bundled. The benchmark reports unavailable dates separately.

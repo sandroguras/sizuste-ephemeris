@@ -66,6 +66,11 @@ export declare function asteroidTT(t: number, id: number): {
     dec: number;
 };
 export declare function starCatalog(): Readonly<Record<string, Readonly<CatalogRow>>>;
+/** Resolve a name, HYG/HIP/HD/HR number, Bayer or Flamsteed designation. */
+export declare function lookupStar(query: string): Readonly<{
+    key: string;
+    row: Readonly<CatalogRow>;
+}>;
 export declare function fixedStarTT(t: number, key: Star | string): {
     ra: number;
     dec: number;

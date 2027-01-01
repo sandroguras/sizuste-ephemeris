@@ -8,7 +8,9 @@ export const packs = {
     orbits: ['orbits.bin', 'orbits.json'],
     sky: ['orientation.bin', 'limbs.bin', 'lunar.bin'],
     stars: ['stars.json', 'stellar.bin'],
-    minor: [5, 6, 7, 10, 16, 433].map((id) => 'minor-' + id + '.bin')
+    minor: [5, 6, 7, 10, 16, 433].map((id) => 'minor-' + id + '.bin'),
+    // Kept in git, but optional for both the full and core packages.
+    minor26: [8, 9, 11, 12, 15, 19, 29, 52].map((id) => 'minor-' + id + '.bin')
 };
 export function readTable(file) {
     try {
