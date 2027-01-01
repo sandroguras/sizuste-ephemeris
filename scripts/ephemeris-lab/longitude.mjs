@@ -23,7 +23,8 @@ function decode({ blocks, n, scale, orders }, bytes) {
 // Byte planes ordered by polynomial degree, coordinate, byte and interval.
 export function makeMotion(
 	{ overlap, start, end, width, blocks, n, names, scale, special, centers, orders, precise },
-	bytes
+	bytes,
+	refine
 ) {
 	const coeff = decode({ blocks, n, scale, orders }, bytes);
 	for (const row of precise) for (let k = 1; k < n; k++) coeff[row * n + k] /= 16;
@@ -96,6 +97,7 @@ export function makeMotion(
 		}
 		const state = { lon, speed, lat, latSpeed, distance, distanceSpeed, retrograde: false };
 		if (centers[id]) applyCenter(state, centers[id], jd);
+		refine?.(state, jd, id);
 		state.lon = (state.lon + 360) % 360;
 		state.retrograde = state.speed < 0;
 		if (equatorial) return { ...state, ...toEquatorial(state, epsilon) };
