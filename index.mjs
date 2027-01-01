@@ -154,10 +154,10 @@ export function localEclipseUT(seed, site, target = 0) {
 	return localOverlap(solar, seed, site);
 }
 import { elementsFromFixed } from './elements.mjs';
-export function orbitalElementsTT(t, id) {
+export function orbitalElementsTT(t, id, options) {
 	if (t >= 2488434.5) throw RangeError('Unsupported orbit');
 	const { position, velocity } = orbitTable().fixed(t, id);
-	return elementsFromFixed(position, velocity, id);
+	return elementsFromFixed(position, velocity, id, options);
 }
 import { visualMagnitude } from './photometry.mjs';
 export const magnitudeTT = (t, id) => visualMagnitude(positionTT, t, id);
@@ -187,4 +187,33 @@ export function localStarOccultationUT(seed, site, key) {
 	};
 	const event = localOverlap(at, seed, site);
 	return event ? { disappearance: event.c1, closest: event.peak, reappearance: event.c4 } : null;
+}
+
+import { lunarContacts } from './eclipses.mjs';
+let lunarState;
+export function lunarContactsTT(seed) {
+	lunarState ??= solarDirections(read('lunar.bin'), positionTT);
+	return lunarContacts(lunarState, seed);
+}
+function universalTime(tt) {
+	let jd = tt;
+	for (let i = 0; i < 4; i++) jd += tt - julianTT(jd);
+	return jd;
+}
+export function localLunarEclipseUT(seed, site) {
+	if (!Number.isFinite(seed)) throw RangeError('Invalid lunar eclipse seed');
+	const event = lunarContactsTT(julianTT(seed));
+	if (!event) return null;
+	const observer = createObserver((jd, lon) => ({ tt: julianTT(jd), sidereal: siderealTimeUT(jd, lon) }), lunarState);
+	const contacts = Object.entries(event.times)
+		.sort((a, b) => a[1] - b[1])
+		.map(([phase, jdTT]) => {
+			const jdUT = universalTime(jdTT);
+			const { altitude, azimuth, semidiameter } = observer.horizontalPosition(jdUT, 1, site);
+			return { phase, jdTT, jdUT, altitude, azimuth, visible: altitude + semidiameter + 34 / 60 >= 0 };
+		});
+	const crossings = observer
+		.horizonEvents(contacts[0].jdUT, contacts.at(-1).jdUT, 1, site)
+		.filter((e) => e.type === 'rise' || e.type === 'set');
+	return { type: event.type, contacts, crossings, visible: contacts.some((c) => c.visible) || crossings.length > 0 };
 }
