@@ -7,17 +7,21 @@ const angle = (y, x) => norm(Math.atan2(y, x) / rad);
 const asin = (x) => Math.asin(Math.max(-1, Math.min(1, x))) / rad;
 export const systems = ['placidus', 'whole-sign', 'koch', 'equal', 'porphyry', 'regiomontanus', 'campanus'];
 
-export function houses(jd, lat, lon, system, epsilon, nutation, shift) {
-	if (!(Math.abs(lat) < 90 && Math.abs(lon) <= 180 && systems.includes(system)))
-		throw RangeError('Invalid house input');
+export function siderealDegrees(jd, lon, epsilon, nutation) {
 	const t = (jd - 2451545) / 36525;
-	const theta = norm(
+	return norm(
 		280.46061837 +
 			360.98564736629 * (jd - 2451545) +
 			t * t * (0.000387933 - t / 38710000) +
 			nutation * cos(epsilon) +
 			lon
 	);
+}
+
+export function houses(jd, lat, lon, system, epsilon, nutation, shift) {
+	if (!(Math.abs(lat) < 90 && Math.abs(lon) <= 180 && systems.includes(system)))
+		throw RangeError('Invalid house input');
+	const theta = siderealDegrees(jd, lon, epsilon, nutation);
 	const ce = cos(epsilon),
 		se = sin(epsilon),
 		pole = tan(lat) * se;

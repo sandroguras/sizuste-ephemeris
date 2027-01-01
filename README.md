@@ -81,9 +81,45 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Houses** support `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. Lahiri uses a precession approximation. Eclipse prediction is outside this release.
 
+## Observer positions and events
+
+```js
+import { skyFrame, horizontalPosition, horizonEvents } from 'sizuste-ephemeris';
+
+const site = { lat: 51.5, lon: 0, height: 0 };
+const midnight = 2451544.5; // 2000-01-01 00:00 UT
+const frame = skyFrame(midnight, site.lon);
+const moon = horizontalPosition(midnight, 1, site);
+const sunEvents = horizonEvents(midnight, midnight + 1, 0, site);
+const mars = horizonEvents(midnight, midnight + 1, 4, site, {
+  horizon: 2, limb: 'center', refraction: 0
+});
+```
+
+- `skyFrame(jdUT, lon = 0)` returns the TT Julian day, true obliquity, nutation in longitude and local apparent sidereal angle in degrees.
+- `horizontalPosition` uses geodetic latitude, east longitude and optional WGS84 height in meters (−500 to 10,000). It returns topocentric RA, declination, distance in AU, hour angle, angular semidiameter, geometric altitude and azimuth clockwise from north. Azimuth is null directly overhead or underfoot.
+- `horizonEvents` searches up to 32 days. Both endpoints must be in range. Results include the start and exclude the end. Each record has `jd` in UT, `type`, `altitude` and `azimuth`. Types include `rise`, `set`, `transit` (upper meridian) and `lowerTransit`. A circumpolar object can transit without rising or setting.
+- Solar searches also report civil, nautical and astronomical dawn and dusk at geometric center altitudes of −6°, −12° and −18° ([USNO definitions](https://aa.usno.navy.mil/faq/RST_defs)). Set `twilight: false` to omit them.
+- Rise and set use a level horizon, fixed 34′ refraction and the upper limb for Sun and Moon or center for planets. Override `horizon` and `refraction` in degrees and select `upper`, `center` or `lower` for `limb`. Height affects parallax. Apply horizon dip or local obstructions separately. Weather, diurnal aberration and measured Earth rotation corrections are omitted. Grazing contacts without a crossing may be absent.
+
+The Node API loads the existing motion tables on demand. Browser clients can pass an initialized `skyFrame` and an equatorial-capable `positionTT` to `createObserver` from `sizuste-ephemeris/observer`.
+
+### Observer validation
+
+The largest angular separation from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) was **0.745 arcseconds** rounded, over 130 airless directions sampled every two hours on April 8–9, 2024 UT. Each of ten bodies used one of four sites. Run `npm test` offline or refresh the fixture online with `node scripts/observer-reference.mjs`.
+
+After `npm ci`, run `node scripts/observer-check.mjs` to compare with Swiss using center crossings and zero refraction. This measures agreement across ten bodies, three dates and three sites. It does not establish which engine is more accurate.
+
+| Event | Samples | Median absolute difference | Largest difference |
+| --- | ---: | ---: | ---: |
+| Rise | 90 | 0.002 s | 0.054 s |
+| Set | 90 | 0.002 s | 0.070 s |
+| Upper transit | 90 | 0.018 s | 0.101 s |
+| Lower transit | 90 | 0.019 s | 0.699 s |
+
 ## Benchmarks
 
-### Full chart performance
+### Full chart performance (before observer support)
 
 The comparator is the bundled `swisseph-wasm@0.1.0` (Swiss 2.10.03). Both builds run the same chart and aspect code. Only the ephemeris changes. These are medians of six alternating runs on an Apple M3 Max in headless Chrome 159. A warm batch uses 2,000 distinct inputs after 500 warmups. Cold includes loopback transfer, initialization and the first full chart.
 

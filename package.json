@@ -9,6 +9,7 @@
   "exports": {
     ".": "./index.mjs",
     "./browser": "./data/standalone.mjs",
+    "./observer": "./observer.mjs",
     "./motion": "./scripts/ephemeris-lab/longitude.mjs",
     "./stations": "./scripts/ephemeris-lab/stations.mjs",
     "./data/*": "./data/*"

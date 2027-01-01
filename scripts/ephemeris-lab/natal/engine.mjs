@@ -1,5 +1,5 @@
 import { series, applyCenter, toTT } from '../longitude.mjs';
-import { houses, norm } from './houses.mjs';
+import { houses, norm, siderealDegrees } from './houses.mjs';
 const rad = Math.PI / 180;
 
 // Expand only populated byte planes and undo the finite differences.
@@ -153,7 +153,19 @@ export function createNatal(meta, bytes) {
 			zodiac === 'sidereal-lahiri' ? f.ayan + f.nutation.lon : 0
 		);
 	}
-	return { bodyTT, bodyPosition: (jd, body, zodiac) => bodyTT(toTT(meta, jd), body, zodiac), houseData };
+	function skyFrame(jd, lon = 0) {
+		if (!Number.isFinite(jd) || !Number.isFinite(lon) || Math.abs(lon) > 180)
+			throw RangeError('Invalid time or longitude');
+		const tt = toTT(meta, jd);
+		const f = frame(tt);
+		return {
+			tt,
+			obliquity: f.epsilon,
+			nutation: f.nutation.lon,
+			sidereal: siderealDegrees(jd, lon, f.epsilon, f.nutation.lon)
+		};
+	}
+	return { skyFrame, bodyTT, bodyPosition: (jd, body, zodiac) => bodyTT(toTT(meta, jd), body, zodiac), houseData };
 }
 
 let engine;
@@ -165,4 +177,7 @@ export function bodyPosition(jd, body, zodiac) {
 }
 export function houseData(jd, lat, lon, system, zodiac) {
 	return engine.houseData(jd, lat, lon, system, zodiac);
+}
+export function skyFrame(jd, longitude = 0) {
+	return engine.skyFrame(jd, longitude);
 }
