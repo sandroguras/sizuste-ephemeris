@@ -30,11 +30,16 @@ function shadow(state, t, solar) {
 	const gamma = ((offset[2] < 0 ? -1 : 1) * distance) / earth;
 	return { unit, offset, length, along, distance, gamma };
 }
-function lunarType({ distance, along, length }) {
+function shadowRadii({ along, length }) {
 	// Danjon enlargement of the mean projected terrestrial radius.
 	const radius = earth * ((1 + polar) / 2 + 1 / 85);
 	const outer = radius + (along * (sun + radius)) / length;
 	const inner = radius - (along * (sun - radius)) / length;
+	return { inner, outer };
+}
+function lunarType(q) {
+	const { distance } = q;
+	const { inner, outer } = shadowRadii(q);
 	if (distance > outer + moon) return null;
 	return distance > inner + moon ? 'penumbral' : distance + moon > inner ? 'partial' : 'total';
 }
@@ -106,4 +111,38 @@ export function searchEclipses(state, start, end, kind = 'both') {
 		if (type) events.push({ kind: name, type, jdTT, gamma: q.gamma });
 	}
 	return events;
+}
+
+// Seed within six hours of greatest eclipse. Contact times are global TT.
+// Local visibility is evaluated separately, even when the peak is hidden.
+export function lunarContacts(state, seed) {
+	if (!Number.isFinite(seed) || seed < 2415021 || seed > 2488434) throw RangeError('Invalid lunar eclipse seed');
+	const at = (t) => shadow(state, t, false);
+	const peak = minimum((t) => at(t).distance, seed - 0.3, seed + 0.3);
+	const q = at(peak);
+	if (q.along <= 0 || Math.abs(peak - seed) > 0.25) return null;
+	const type = lunarType(q);
+	if (!type) return null;
+	const times = { peak };
+	for (const [label, limb, edge, sign] of [
+		['p1', 'outer', moon, -1],
+		['p4', 'outer', moon, 1],
+		['u1', 'inner', moon, -1],
+		['u4', 'inner', moon, 1],
+		['u2', 'inner', -moon, -1],
+		['u3', 'inner', -moon, 1]
+	]) {
+		const gap = (s) => s.distance - shadowRadii(s)[limb] - edge;
+		if (gap(q) > 0) continue;
+		let a = peak,
+			b = peak + sign * 0.22;
+		if (gap(at(b)) <= 0) throw RangeError('Unbracketed lunar contact');
+		for (let i = 0; i < 30; i++) {
+			const mid = (a + b) / 2;
+			if (gap(at(mid)) <= 0) a = mid;
+			else b = mid;
+		}
+		times[label] = (a + b) / 2;
+	}
+	return { type, times };
 }

@@ -1,15 +1,16 @@
 // Sample at different times of day from the satellite-center fits.
 import { writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+const angles = process.argv.includes('--angles');
 for (const target of [199, 299, 399, 499, 599, 699, 799, 899, 999]) {
 	const params = new URLSearchParams({
 		format: 'json',
 		COMMAND: "'" + target + "'",
 		CENTER: "'500@10'",
-		EPHEM_TYPE: 'VECTORS',
+		EPHEM_TYPE: angles ? 'ELEMENTS' : 'VECTORS',
 		VEC_TABLE: '2',
 		VEC_CORR: 'NONE',
-		REF_PLANE: 'FRAME',
+		REF_PLANE: angles ? 'ECLIPTIC' : 'FRAME',
 		OUT_UNITS: 'AU-D',
 		VEC_LABELS: 'NO',
 		OBJ_DATA: 'NO',
@@ -29,7 +30,10 @@ for (const target of [199, 299, 399, 499, 599, 699, 799, 899, 999]) {
 					(line, i) => Math.abs(Number(line.split(',')[0]) - (2415023.875 + (i * 1963331) / 1440)) < 1e-7
 				)
 			);
-			writeFileSync('.cache/lab/offgrid-' + target + '.txt', lines.join('\n') + '\n');
+			writeFileSync(
+				(angles ? '.cache/lab/angles-' : '.cache/lab/offgrid-') + target + '.txt',
+				lines.join('\n') + '\n'
+			);
 			console.log(target);
 			break;
 		} catch (e) {

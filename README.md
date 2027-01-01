@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-20-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **25.5 ms** in desktop Chrome and 2,000 full charts took **79.1 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-21-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **25.7 ms** in desktop Chrome and 2,000 full charts took **79.6 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -83,9 +83,82 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
 
+## Phase 21 · Lunar contacts and orbital elements
+
+[NatalView production](https://github.com/sandroguras/natalview/pull/130) uses Phase 20. Phase 21 adds global and local lunar circumstances, plus an optional mass convention for matching JPL Horizons.
+
+```js
+import { lunarContactsTT, localLunarEclipseUT, orbitalElementsTT, julianTT } from 'sizuste-ephemeris';
+
+const ut = 2459891.96;
+const eclipse = lunarContactsTT(julianTT(ut));
+const local = localLunarEclipseUT(ut, { lat: 35, lon: -90 });
+const neptune = orbitalElementsTT(2451545, 8, { mass: 'horizons' });
+```
+
+Use a seed within six hours of greatest eclipse, between JD 2415021 and 2488434 TT. A miss returns null. For a wider search, take the TT seeds from `findEclipses(startTT, endTT, 'lunar')`. Global `times` includes penumbral P1/P4 and greatest eclipse, plus partial U1/U4 and total U2/U3 when present. Keys are lowercase, with `peak` for greatest eclipse. Local `contacts` retains every phase in time order with TT, UT, geometric altitude and azimuth in degrees and a visibility flag. The event includes `visible` and `crossings` for moonrise and moonset in UT. Visibility uses the upper limb with fixed 34 arcminute refraction and a level horizon. The site changes visibility, while the shadow times remain global.
+
+### Lunar comparison
+
+[Reproducible report](benchmarks/phase21.json) on Node 24.18.0 arm64 against swisseph-wasm 0.1.0. We seeded 459 known lunar eclipses in 1900–2100 at the nearest six hours. Both engines recovered all 1,826 reference contacts without extra phases on these seeds. The comparison uses identical Danjon shadow geometry and TT for both engines. The report separately includes native Swiss times under its own conventions. The reference solves the limb equations in Python using Skyfield and DE440s. Sizuste interpolates separate 12-hour JPL Horizons samples, with general planetary states outside the table windows.
+
+| Absolute error | Sizuste | Swiss matched |
+| --- | ---: | ---: |
+| Contact median | 2.17 ms | 2.49 ms |
+| Contact p95 | 9.41 ms | 11.59 ms |
+| Contact maximum | 11.75 ms | 42.33 ms |
+| Greatest eclipse median | 2.21 ms | 5.19 ms |
+| Local altitude median | 0.00763″ | 0.01200″ |
+| Visibility mismatches | 0 / 600 | 0 / 600 |
+
+The last two rows cover contacts and peaks for 24 eclipses in 2020–29 at five sites, using ERFA observer projections and a fixed TT minus UT of 69.184 seconds. The benchmark tests numerical agreement with shared JPL models. Atmospheric shadow edges, terrain, clock uncertainty and weather limit real observations. Rise and set crossings have regression tests only.
+
+### Orbital comparison
+
+Median absolute errors across 486 off-grid JPL Horizons ELEMENTS records. Both engines use the same two-body conversion with the Keplerian GM from the Horizons headers for each body. Swiss uses the Phase 20 satellite files. Sizuste uses its own fixed-frame states. All seven pooled p95 and maximum errors were also lower. The report includes per-body results and vector checks to handle poorly conditioned angles close to circular and coplanar orbits.
+
+| Element | Sizuste | Swiss matched |
+| --- | ---: | ---: |
+| Ascending node | 0.00366″ | 0.916″ |
+| Argument of perihelion | 0.00871″ | 1.135″ |
+| True anomaly | 0.00642″ | 0.269″ |
+| Mean anomaly | 0.00639″ | 0.272″ |
+| Perihelion | 1.48e-8 AU | 2.04e-7 AU |
+| Aphelion | 2.58e-8 AU | 2.04e-7 AU |
+| Period | 0.0000411 days | 0.000446 days |
+
+Use `{ mass: 'horizons' }` to reproduce this table. The default `system` retains the Phase 20 constants including satellite masses for the outer planets. With that default applied to both engines, Swiss had a smaller median period deviation against Horizons (0.000756 vs 0.000785 days). Different mass conventions change the reference orbit.
+
+### Phase 21 browser performance
+
+[Raw measurements](benchmarks/browser21.json) cover 120 fresh Chrome 159 contexts over localhost, 30 per engine and profile. Cold includes transfer through first validated chart. The optional lunar file adds 572,680 bytes on disk and loads on first lunar contact request. The chart runtime and transfer sizes are unchanged.
+
+| Measurement | Sizuste | Swiss WASM |
+| --- | ---: | ---: |
+| Desktop cold median / p95 | 25.70 / 28.50 ms | 40.50 / 43.70 ms |
+| 4× CPU cold median / p95 | 46.70 / 51.00 ms | 80.15 / 91.10 ms |
+| Desktop 2,000 full charts | 79.60 ms | 182.25 ms |
+| Desktop 2,000 standard charts | 49.65 ms | 125.15 ms |
+| 4× CPU 2,000 full charts | 341.85 ms | 790.85 ms |
+| Chart transfer (Brotli) | 1,411,282 B | 2,089,987 B |
+| Raw chart runtime | 2,617,012 B | 2,860,923 B |
+
+Warm Node batch medians over seven alternating rounds were 1.31 vs 3.33 ms for 486 orbits and 47.69 vs 327.15 ms for 459 matched lunar searches. The chart startup measurements exclude optional feature initialization. Heliacal visibility, local stellar and planetary contacts, and the wider Swiss catalog remain open comparison areas.
+
+### Reproduce Phase 21
+
+Run `npm ci --ignore-scripts`, `npm run verify`, `node scripts/ephemeris-lab/swiss-centers.mjs` and `node scripts/phase21-check.mjs`. Use `npm run bench` for browser measurements. The offline tests use committed fixtures. To rebuild with the Phase 20 Python dependencies and DE440s kernel, run the following commands. Keep the Phase 14 eclipse fixture as the source of reference peak times.
+
+```sh
+node scripts/limb-source.mjs
+python3 scripts/pack-limbs.py
+node scripts/orbit-source.mjs --angles
+python3 scripts/phase21-reference.py .cache/lab/de440s.bsp
+```
+
 ## Phase 20 · Orbital elements and local solar contacts
 
-The Node APIs keep the [Phase 19 signatures](#phase-19--local-geometry-orbital-elements-and-visual-magnitudes). [NatalView production](https://github.com/sandroguras/natalview/pull/129) uses Phase 19 with its own compact Explorer data. The following results apply to the library.
+The Node APIs keep the [Phase 19 signatures](#phase-19--local-geometry-orbital-elements-and-visual-magnitudes). [NatalView PR #129](https://github.com/sandroguras/natalview/pull/129) introduced Phase 19 with its own compact Explorer data. The following results apply to the library.
 
 ### Matched comparisons
 

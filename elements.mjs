@@ -15,9 +15,22 @@ const deg = Math.PI / 180;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const angle = (y, x) => (Math.atan2(y, x) / deg + 360) % 360;
+// Keplerian GM (AU³/day²) from Horizons ELEMENTS headers, center 500@10.
+const horizonsGM = {
+	2: 2.9591225740912142e-4,
+	3: 2.9591293262935277e-4,
+	14: 2.9591309705336418e-4,
+	4: 2.9591230377960565e-4,
+	5: 2.9619468437605811e-4,
+	6: 2.959967844323404e-4,
+	7: 2.9592512719902496e-4,
+	8: 2.9592744867548655e-4,
+	9: 2.9591221022247746e-4
+};
 // State in the fixed J2000 ecliptic, AU and AU/day.
-export function elementsFromFixed(r, velocity, id) {
-	const mu = ((132712440041.279419 + gm[id]) * 86400 ** 2) / 149597870.7 ** 3;
+export function elementsFromFixed(r, velocity, id, { mass = 'system' } = {}) {
+	if (mass !== 'system' && mass !== 'horizons') throw RangeError('Unknown mass convention');
+	const mu = mass === 'horizons' ? horizonsGM[id] : ((132712440041.279419 + gm[id]) * 86400 ** 2) / 149597870.7 ** 3;
 	const R = Math.hypot(...r),
 		h = cross(r, velocity),
 		H = Math.hypot(...h);
