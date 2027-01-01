@@ -79,7 +79,40 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **IDs** follow the exported `bodies` array from 0 to 9 in the order Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto. Heliocentric IDs are 2–9 and 14 for Earth.
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Houses** support `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
-- **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. Lahiri uses a precession approximation. Eclipse prediction is outside this release.
+- **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. Lahiri uses a precession approximation.
+
+## Global eclipses
+
+```js
+import { findEclipses } from 'sizuste-ephemeris';
+
+const events = findEclipses(2460310.5, 2460676.5); // calendar year 2024 in TT
+const solar = findEclipses(2460310.5, 2460676.5, 'solar');
+```
+
+`findEclipses(startTT, endTT, kind = 'both')` searches from 1900 through 2100. Both arguments are Julian days in **Terrestrial Time** (2415020.5 ≤ start < end ≤ 2488434.5). The start is inclusive and the end exclusive. Browser users can pass a compatible state function to `searchEclipses(positionTT, startTT, endTT, kind)` from `sizuste-ephemeris/eclipses`.
+
+Each result has `kind` (solar or lunar), `type`, `jdTT` at greatest eclipse and `gamma`, the signed axis offset in equatorial Earth radii, positive north. Solar types are partial, total, annular and hybrid. Lunar types are penumbral, partial and total. These predictions describe global events. Local visibility, path maps and contact times are outside this API.
+
+The solver refines each new or full Moon and minimizes the perpendicular distance from Earth's center to the solar shadow axis or from the Moon's center to Earth's shadow axis. Solar classification uses the projected WGS84 ellipsoid and tests changes of cone sign along borderline central paths. Lunar classification uses an approximate enlarged shadow. Limb topography and atmospheric variability can affect borderline classifications. The solver uses existing state tables and reads no event catalog at runtime.
+
+### Eclipse results for 1900–2100
+
+Both engines independently found all 454 solar and 459 lunar events in the [NASA solar](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html) and [lunar](https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html) catalogs without extra events. Sizuste matched all 913 broad types. Swiss classified two NASA annular events as hybrid. These are regression results on the development set, including the grazing partial solar eclipse of January 5, 1935.
+
+| Absolute timing difference | Sizuste median | Swiss median | Sizuste p95 | Swiss p95 | Sizuste max | Swiss max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Solar vs NASA, s | 0.241 | 0.643 | 0.485 | 6.155 | 0.541 | 9.710 |
+| Lunar vs NASA, s | 1.291 | 2.117 | 7.021 | 5.888 | 15.375 | 10.874 |
+| Solar vs DE440s geometry, s | 0.0011 | 0.610 | 0.0032 | 6.193 | 0.0049 | 9.605 |
+| Lunar vs DE440s geometry, s | 0.0012 | 0.483 | 0.0035 | 1.630 | 0.0059 | 4.665 |
+
+Swiss led on lunar p95, maximum and RMS differences against NASA. NASA publishes whole seconds. The separate Skyfield calculation uses DE440s apparent vectors and a quadratic minimum seeded by the NASA date. It shares Sizuste’s underlying JPL model and geometric definition. Millisecond agreement measures implementation consistency. Neither comparison establishes observed timing accuracy. Definitions of maximum, adopted radii and lunar motion models can differ.
+
+Median warm searches over the full interval took **27.24 vs 283.22 ms** for solar and **24.37 vs 152.69 ms** for lunar on one Mac running Node 24.18.0. Eight alternating runs followed one warmup per engine. Initialization and file loading are excluded. The comparator was swisseph-wasm 0.1.0 with Swiss DE431 planet and Moon files, flag 2, global searches and Swiss ΔT converted to TT. Events were paired within half a day.
+
+- Run `npm test` for offline regression checks. After `npm ci`, run `node scripts/eclipse-check.mjs` to regenerate [the comparison](benchmarks/eclipses.json).
+- To refresh the test fixture, install Skyfield 1.55 and NumPy, then run `LC_ALL=C python3 scripts/eclipse-reference.py /path/to/de440s.bsp` with [JPL DE440s](https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440s.bsp). The script caches NASA catalog pages in `.cache`. Each row stores NASA TT, type, gamma and the Skyfield TT minimum.
 
 ## Observer positions and events
 
