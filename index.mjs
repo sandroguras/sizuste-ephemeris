@@ -136,3 +136,40 @@ export function heliocentricCrossingTT(start, id, target, direction = 1) {
 }
 import { nextLunarApsis } from './events.mjs';
 export const nextLunarApsisTT = (t) => nextLunarApsis(positionTT, t);
+
+import { localOverlap } from './geometry.mjs';
+export { semiArcSector } from './geometry.mjs';
+export const gauquelinUT = optionalMethod('gauquelinUT');
+export const localEclipseUT = (seed, site, target = 0) => localOverlap(horizontalPosition, seed, site, target);
+import { elementsAt } from './elements.mjs';
+const nutationLongitudeTT = optionalMethod('nutationLongitudeTT');
+export const orbitalElementsTT = (t, id) => elementsAt(heliocentricTT, nutationLongitudeTT, t, id);
+import { visualMagnitude } from './photometry.mjs';
+export const magnitudeTT = (t, id) => visualMagnitude(positionTT, t, id);
+import { heliacalSearch } from './twilight.mjs';
+import { toHorizon } from './sky.mjs';
+export function heliacalUT(start, key, site, event, options) {
+	const row = resolveStar(key);
+	return heliacalSearch(
+		{
+			sun: (t) => positionTT(julianTT(t), 0, true),
+			star: (t) => fixedStarTT(julianTT(t), row),
+			gast: siderealTimeUT
+		},
+		start,
+		site,
+		event,
+		options
+	);
+}
+export function localStarOccultationUT(seed, site, key) {
+	const row = resolveStar(key);
+	const at = (jd, id, where) => {
+		if (id === 1) return horizontalPosition(jd, id, where);
+		const { ra, dec } = fixedStarTT(julianTT(jd), row);
+		const altitude = toHorizon(ra, dec, siderealTimeUT(jd, where.lon), where.lat)[1];
+		return { ra, dec, altitude, semidiameter: 0 };
+	};
+	const event = localOverlap(at, seed, site);
+	return event ? { disappearance: event.c1, closest: event.peak, reappearance: event.c4 } : null;
+}

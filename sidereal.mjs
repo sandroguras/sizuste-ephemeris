@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { housesAt, norm } from './scripts/ephemeris-lab/natal/houses.mjs';
+import { precisionHouses, sectorAt } from './geometry.mjs';
+import { norm } from './scripts/ephemeris-lab/natal/houses.mjs';
 import { interpolate } from './stellar.mjs';
 const start = 2415020.5,
 	end = 2488434.5;
@@ -17,7 +18,13 @@ const anchors = {
 	j2000: [2451545, 0],
 	b1950: [2433282.42345905, 0]
 };
-export const ayanamshas = Object.freeze([...Object.keys(anchors), 'true-chitra']);
+const starOrigins = {
+	'true-chitra': ['Spica', 180],
+	'true-revati': ['Revati', 359 + 50 / 60],
+	'true-pushya': ['Asellus Australis', 106],
+	'true-aldebaran': ['Aldebaran', 45]
+};
+export const ayanamshas = Object.freeze([...Object.keys(anchors), ...Object.keys(starOrigins)]);
 const names = ['tithi', 'karana', 'nakshatra', 'yoga'];
 const karanas = ['Bava', 'Balava', 'Kaulava', 'Taitila', 'Gara', 'Vanija', 'Vishti'];
 function phases(s, m) {
@@ -80,7 +87,10 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
 	);
 	function shift(t, mode, dpsi) {
 		if (mode === 'tropical') return 0;
-		if (mode === 'true-chitra') return norm(fixedStarTT(t, 'Spica').lon - 180);
+		if (typeof mode === 'string' && Object.hasOwn(starOrigins, mode)) {
+			const [star, origin] = starOrigins[mode];
+			return norm(fixedStarTT(t, star).lon - origin);
+		}
 		if (!offsets.has(mode)) throw RangeError('Unknown ayanamsha');
 		return norm(offsets.get(mode) + precession(t) + dpsi);
 	}
@@ -111,7 +121,13 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
 	}
 	function housesUT(jd, lat, lon, system = 'placidus', mode = 'tropical') {
 		const { theta, eps, t, dp } = orientationUT(jd, lon);
-		return housesAt(theta, lat, system, eps, shift(t, mode, dp));
+		return precisionHouses(theta, lat, system, eps, shift(t, mode, dp));
+	}
+	function gauquelinUT(jd, body, site, method = 0) {
+		if (!Number.isFinite(site?.lon)) throw RangeError('Invalid sector site');
+		const { theta, eps, t } = orientationUT(jd, site.lon);
+		const point = typeof body === 'string' ? fixedStarTT(t, body) : positionTT(t, body);
+		return sectorAt(theta, eps, site.lat, point, method);
 	}
 	function equationOfTime(jd) {
 		const { theta, t } = orientationUT(jd);
@@ -177,6 +193,8 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
 		};
 	}
 	return {
+		nutationLongitudeTT: (t) => orientation(t)[0],
+		gauquelinUT,
 		equationOfTime,
 		meanToApparent,
 		apparentToMean,

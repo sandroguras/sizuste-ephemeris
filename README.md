@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-18-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **25 ms** in desktop Chrome and 2,000 full charts took **79.05 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-19-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **26.6 ms** in desktop Chrome and 2,000 full charts took **80.4 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -83,6 +83,75 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
 
+## Phase 19 · Local geometry, orbital elements and visual magnitudes
+
+```js
+import {
+  julianTT, housesUT, gauquelinUT, orbitalElementsTT, magnitudeTT,
+  localEclipseUT, localStarOccultationUT, heliacalUT
+} from 'sizuste-ephemeris';
+
+const site = { lat: 32.78, lon: -96.8, height: 0 };
+const ut = 2460409.25;
+const houses = housesUT(ut, site.lat, site.lon, 'pullen-sr', 'true-pushya');
+const sector = gauquelinUT(ut, 1, site);
+const mars = orbitalElementsTT(julianTT(ut), 4);
+const brightness = magnitudeTT(julianTT(ut), 4);
+const eclipse = localEclipseUT(ut, site);
+const spica = localStarOccultationUT(2460505.5, { lat: 30, lon: -120 }, 'Spica');
+const dawn = heliacalUT(2460310.5, 'Sirius', { lat: 30, lon: 31.2 }, 'dawn');
+```
+
+- **Houses and sidereal origins.** The precision `housesUT` API supports **18 systems** with `carter`, `pullen-sd` and `pullen-sr`. The compact chart keeps its 15 systems. The ten ayanamshas include `true-revati`, `true-pushya` and `true-aldebaran`, which hold apparent Revati at 359°50′, Asellus Australis at 106° and Aldebaran at 45° respectively. These are live star anchors. A custom browser star callback must resolve the supplied name. See [Astrodienst’s discussion of the conventions](https://www.astro.com/swisseph/swisseph.htm).
+- **Gauquelin sectors.** Pass a body ID or catalog name. Method 0 uses ecliptic latitude and method 1 sets it to zero. Results are continuous from 1 up to 37 exclusive, with rising, culmination, setting and lower culmination at 1, 10, 19 and 28. Circumpolar directions return null. No refraction, parallax or actual rise-time calculation enters this geometric definition.
+- **Osculating elements.** IDs 2–9 and 14 use heliocentric geometric states, AU, days and the fixed J2000 ecliptic. The inverse frame rotation includes its time derivative. The model approximates the legacy IAU 1980 nutation in the stored orbits with the existing IAU 2006/2000A table. `a` and `e` denote semimajor axis and eccentricity. The result includes inclination, ascending node, argument of perihelion, true and mean anomaly, perihelion and aphelion distances and period. The node of a nearly coplanar orbit is poorly conditioned. See [JPL mass parameters](https://ssd.jpl.nasa.gov/astro_par.html).
+- **Visual magnitude.** Mercury through Neptune use approximations to [Mallama and Hilton’s visual phase laws](https://www.sciencedirect.com/science/article/pii/S221313371830009X), including an approximate Saturn ring tilt. Pluto uses a linear phase correction. The estimate omits Mars surface rotation and seasonal corrections. Atmospheric extinction is excluded.
+- **Local contacts.** Supply a UT seed near a known conjunction, with at least half a day of ephemeris coverage on either side. The search spans ±0.4 day and requires both exterior contacts in the window. A miss returns null. The default target is the Sun. IDs 2–9 select a lunar occultation of a planet. `c1` and `c4` are exterior contacts, `c2` and `c3` are interior contacts where applicable, and `peak` minimizes center separation. Each sample includes `jdUT`, altitude and a geometric `aboveHorizon` flag. For a catalog star the output contains disappearance, closest approach and reappearance. The model uses smooth spherical limbs, a WGS84 site and no terrain or atmosphere. Below-horizon events are retained.
+- **Experimental twilight criterion.** `heliacalUT(startUT, star, site, 'dawn' | 'dusk', options)` searches up to 370 days for the first morning or last evening meeting the chosen altitude threshold. Options default to `{ depression: 10, minAltitude: 3 }` in degrees. A missing crossing returns null. The start requires a margin for the preceding date and the full search. This geometric proxy omits contrast, moonlight, observer acuity and weather. The eight example dates in the report differ by about 1–10 days from Swiss atmospheric estimates. No visibility accuracy claim follows.
+
+### Phase 19 browser performance
+
+The optional calculations reuse existing tables. The standalone natal module and its data are unchanged. These measurements cover the paged chart build, excluding optional modules and test fixtures.
+
+| Chrome 159 on localhost, 30 trials per engine and profile | Sizuste | Swiss WASM |
+| --- | ---: | ---: |
+| Desktop cold median / p95 | 26.60 / 32.70 ms | 43.35 / 46.30 ms |
+| 4× CPU throttled cold median / p95 | 46.15 / 50.20 ms | 78.95 / 85.10 ms |
+| Desktop 2,000 full charts | 80.40 ms | 184.15 ms |
+| Desktop 2,000 standard charts | 49.95 ms | 126.00 ms |
+| 4× CPU throttled 2,000 full charts | 339.85 ms | 784.10 ms |
+| Brotli transfer | 1,411,279 B | 2,089,987 B |
+| Raw runtime | 2,616,989 B | 2,860,923 B |
+
+[Raw trials](benchmarks/browser19.json) use the [Phase 18 browser protocol](#phase-18-browser-performance). Cold includes transfer through the first validated full chart in a fresh context. The measurements apply to this machine and the browser packages. NatalView uses a separate chart loader.
+
+### Phase 19 accuracy and timing
+
+Median absolute deviations and warm batch times on Node 24.18.0 arm64. Each batch ran nine measured rounds in alternating order after warmup. The comparator is swisseph-wasm 0.1.0. [Full report including per-body errors, p95 and maxima](benchmarks/geometry.json) · [Benchmark code](scripts/geometry-check.mjs) · [Reference generator](scripts/geometry-reference.py).
+
+| Quantity | Values | Sizuste deviation | Swiss deviation | Sizuste ms | Swiss ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gauquelin sectors | 1,462 | 0.0000000334 | 0.00000128 | 1.73 | 25.88 |
+| Carter cusps | 864 | 0.0000000884″ | 0.000368″ | 0.149 | 0.403 |
+| Pullen SD cusps | 864 | 0.0000000798″ | 0.000338″ | 0.091 | 0.343 |
+| Pullen SR cusps | 864 | 0.0000000808″ | 0.000338″ | 0.178 | 0.321 |
+| Visual magnitude | 1,008 | 0.000438 mag | 0.000598 mag | 0.945 | 12.69 |
+| Local solar contacts, package defaults | 48 | 4.51 ms | 2.20 s | 3.79 | 11.97 |
+| Local solar contacts, shared solver | 48 | 4.51 ms | 4.43 ms | 3.70 | 29.54 |
+| Semimajor axis, matched centers | 477 | 0.00000358 AU | 0.000000264 AU | 0.823 | 3.086 |
+| Eccentricity, matched centers | 477 | 0.000000343 | 0.0000000565 | 0.782 | 3.037 |
+| Inclination, matched centers | 477 | 0.00512″ | 0.0172″ | 0.786 | 2.971 |
+
+**What the comparisons establish**
+
+- Houses use 72 nonpolar cases, ERFA orientation and independent equator projection or polynomial roots. Sector tests use the Sun, Moon and planets in both geometric modes. Very small residuals measure agreement with shared conventions and orientation models. The V magnitudes are [Horizons](https://ssd.jpl.nasa.gov/horizons/) estimates at 29-day intervals during 2020–2029. Swiss had lower median deviations for Mercury and Jupiter and a slightly smaller worst magnitude deviation overall.
+- Contact references interpolate Horizons directions and distances, subtract a WGS84 observer at ERFA sidereal time and solve for spherical radii of 695,700 and 1,737.4 km. The 18 sites cover October 2022, October 2023 and April 2024. The native Swiss search finds the next visible eclipse from a day earlier, while Sizuste refines a supplied seed. Different radii and search responsibilities affect both timing and residuals. With identical solver, radii and TT conversion, **Swiss wins median and worst contact error**. This test does not predict observed limb effects or validate stellar contacts.
+- Orbit references use Horizons Sun-centered vectors sampled from 1900–2100. The default Swiss elements and planet-center elements differ substantially, especially for Pluto. The table gives the more comparable result using Swiss satellite files, physical centers and the same two-body conversion. Swiss wins semimajor axis and eccentricity. Sizuste has a smaller median inclination deviation and a larger maximum. The full report retains the default API results. Other orbital angles, star anchors and stellar occultations have consistency tests only.
+
+**Reproduction.** Run `npm ci --ignore-scripts`, `npm run verify`, `node scripts/ephemeris-lab/swiss-centers.mjs` and `node scripts/geometry-check.mjs`. Run `npm run bench` separately for Chrome. To regenerate fixtures use `node scripts/events-source.mjs`, `node scripts/magnitude-source.mjs`, `python3 scripts/ephemeris-lab/orbit-reference.py` and `python3 scripts/geometry-reference.py` with NumPy, pyerfa, Skyfield and certifi. Keep the committed Phase 17 house fixtures in place.
+
+**Remaining gaps.** Full [Swiss function coverage](https://www.astro.com/swisseph/swephprg.htm) remains open, including further house conventions, atmospheric heliacal visibility, timed Gauquelin methods, extended catalogs, continuous geographic eclipse paths, local lunar eclipse circumstances and dates outside 1900–2100.
+
 ## Phase 18 · Solar time, sky coordinates and crossings
 
 ```js
@@ -157,10 +226,6 @@ Equatorial rotations and angular rates agree at floating-point precision. Swiss 
 
 The paged build transfers about 91 KB more than the historical compact benchmark. It downloads one binary and decodes 255-block sections as needed. A regression checks exact compact/paged results across 4,590 sampled block indices and all 16 channels. No additional astronomical data is required.
 
-### Coverage limits
-
-This release targets selected [Swiss Ephemeris functions](https://www.astro.com/swisseph/swephprg.htm). Full API compatibility remains open, including additional house and sidereal conventions, Gauquelin sectors, general osculating orbital elements, planetary magnitudes, heliacal visibility, expanded catalogs, local eclipse and occultation paths, and dates outside 1900–2100. NatalView has separate application-specific calculations in some of these areas.
-
 ## Phase 17 · Houses, sidereal positions and panchanga
 
 ```js
@@ -178,8 +243,8 @@ const day = panchangaDay(2460310.5, 5.5, site);
 const changes = panchangaTransitions(tt, tt + 1);
 ```
 
-- The compact chart and `housesUT` add `vehlow`, `equal-mc`, `aries`, `meridian`, `morinus`, `topocentric` (Polich–Page), `alcabitius` and `sripati` for **15 systems**. The precision API defaults to tropical Placidus. Longitude is positive east. Supply UT1 for Earth rotation. We approximate TT using the existing UT conversion, ignoring subsecond UT1−UTC. Sidereal houses use longitude subtraction with whole signs taken from the shifted ascendant and Aries starting at 0°.
-- The new APIs other than houses default to `lahiri`. Angles are degrees modulo 360. `siderealPositionTT` adjusts longitude and speed for the moving origin. `ayanamshas` lists the seven modes. The position functions also accept `tropical`.
+- Phase 17 added `vehlow`, `equal-mc`, `aries`, `meridian`, `morinus`, `topocentric` (Polich–Page), `alcabitius` and `sripati` for **15 compact systems**. The precision API defaults to tropical Placidus. Longitude is positive east. Supply UT1 for Earth rotation. We approximate TT using the existing UT conversion, ignoring subsecond UT1−UTC. Sidereal houses use longitude subtraction with whole signs taken from the shifted ascendant and Aries starting at 0°.
+- The new APIs other than houses default to `lahiri`. Angles are degrees modulo 360. `siderealPositionTT` adjusts longitude and speed for the moving origin. `ayanamshas` lists the available modes. The position functions also accept `tropical`.
 - Our P03 convention advances a mean origin by general precession in longitude and adds IAU 2006/2000A nutation. At JD 2435553.5 TT the true offsets are 23°15′00.658″ for `lahiri` and 23°15′ for `icrc`. Mean anchors are 24°02′31.36″ at B1950 for `fagan-bradley`, 22.363889° at JD 2415020.5 for `krishnamurti`, and zero at the named epoch for `j2000` and `b1950`. These are scalar longitude shifts. `true-chitra` instead keeps apparent Spica at 180°. See [conventions and variants](https://www.astro.com/swisseph/swisseph.htm).
 - `panchangaTT` returns one-based tithi (1–30), karana (1–60) with name, nakshatra (1–27), pada (1–4), yoga (1–27) and paksha. `panchangaTransitions(startTT, endTT, mode)` returns tithi, karana, nakshatra and yoga boundaries, ordered by TT, with the incoming index. Searches include the start and exclude the end. Both endpoints must fall in 1900–2100.
 - `panchangaDay(localMidnightJD, utcOffsetHours, site, mode)` takes the civil date expressed as a midnight JD ending in .5 before applying the fixed offset. It samples at geometric sunrise (topocentric Sun center, zero refraction), with Sunday = 0 for vara. No rise returns null. This implementation covers astronomical limbs. Regional sunrise rules, DST changes within the day, festivals and intercalary month rules are outside this API. See the [Indian national panchang](https://packolkata.imd.gov.in/panchang/en/explanation).
