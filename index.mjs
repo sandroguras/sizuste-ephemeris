@@ -29,3 +29,8 @@ export function heliocentricTT(jdTT, id) {
 
 import { createObserver } from './observer.mjs';
 export const { horizontalPosition, horizonEvents } = createObserver(skyFrame, positionTT);
+
+import { searchEclipses } from './eclipses.mjs';
+export function findEclipses(startTT, endTT, kind) {
+	return searchEclipses(positionTT, startTT, endTT, kind);
+}
