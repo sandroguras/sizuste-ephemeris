@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Fixed J2000 ecliptic positions and velocities. Only the moving-frame
+// public API projects these back into the true ecliptic of date.
+export type Vector3 = [x: number, y: number, z: number];
+
+/** Inclusive TT Julian day range. */
+export interface DateRange {
+	start: number;
+	end: number;
+}
+
+/** Angular frequency (rad/day), then cosine and sine amplitudes per axis (km). */
+export type CenterTerm = readonly [
+	frequency: number,
+	cosX: number,
+	cosY: number,
+	cosZ: number,
+	sinX: number,
+	sinY: number,
+	sinZ: number
+];
+
+/** Planet center relative to its system barycenter, J2000 ecliptic, km. */
+export interface CenterModel {
+	mean: Readonly<Vector3>;
+	terms: readonly CenterTerm[];
+}
+
+/** Center models by body ID. Bodies without a correction are absent. */
+export type CenterModels = Readonly<Record<number, CenterModel | undefined>>;
+
+/** One body's byte-plane Chebyshev table in orbits.bin. */
+export interface OrbitTrack {
+	/** Segment length in days. */
+	width: number;
+	/** Coefficients per segment. */
+	n: number;
+	blocks: number;
+	/** Bytes per coefficient, by degree. */
+	sizes: readonly number[];
+	/** Byte offset of the track. */
+	offset: number;
+}
+
+/** Contents of orbits.json. */
+export interface FixedOrbitMetadata {
+	frame: 'J2000';
+	start: number;
+	/** Tracks by body ID: 2–9 and 14 for Earth. */
+	tracks: Readonly<Record<number, OrbitTrack>>;
+	centers: CenterModels;
+	nutationOffset: number;
+}
+
+export interface SeriesValue {
+	value: number;
+	slope: number;
+}
+
+export type SeriesEvaluator = (coeff: ArrayLike<number>, index: number, n: number, x: number) => SeriesValue;
+
+/** Offset in km and velocity in km per day. */
+export interface Displacement {
+	x: number;
+	y: number;
+	z: number;
+	vx: number;
+	vy: number;
+	vz: number;
+}
+
+export type DisplacementEvaluator = (model: CenterModel, time: number, rate: number) => Displacement;
+
+/** Three-component position in AU and velocity in AU per TT day. */
+export interface OrbitState {
+	position: number[];
+	velocity: number[];
+}
+
+export type OrbitFunction = (jdTT: number, id: number) => OrbitState;
+
+/** Moving-ecliptic states, with the fixed J2000 states under `fixed`. */
+export interface FixedOrbitFunction extends OrbitFunction {
+	fixed: OrbitFunction;
+}
+
+const au = 149597870.7;
+const arcsec = Math.PI / 648000;
+const rx = ([x, y, z]: readonly number[], a: number): Vector3 => [
+	x,
+	y * Math.cos(a) - z * Math.sin(a),
+	y * Math.sin(a) + z * Math.cos(a)
+];
+const rz = ([x, y, z]: readonly number[], a: number): Vector3 => [
+	x * Math.cos(a) - y * Math.sin(a),
+	x * Math.sin(a) + y * Math.cos(a),
+	z
+];
+// USNO Circular 179 eq. 2.6, days.
+function correction(tt: number): number {
+	const t = (tt - 2451545) / 36525;
+	return (
+		(1657 * Math.sin(628.3076 * t + 6.2401) +
+			22 * Math.sin(575.3385 * t + 4.297) +
+			14 * Math.sin(1256.6152 * t + 6.1969) +
+			5 * Math.sin(606.9777 * t + 4.0212) +
+			5 * Math.sin(52.9691 * t + 0.4444) +
+			2 * Math.sin(21.3299 * t + 5.5431) +
+			10 * t * Math.sin(628.3076 * t + 4.249)) /
+		86400e6
+	);
+}
+function decode({ n, blocks, sizes, offset }: OrbitTrack, bytes: Uint8Array): Float64Array {
+	const stride = 3 * blocks,
+		coeff = new Float64Array(n * stride);
+	for (let k = 0; k < n; k++) {
+		const count = sizes[k];
+		for (let j = 0; j < stride; j++) {
+			let i = offset + j + (count - 1) * stride;
+			let value = bytes[i];
+			if (value >= 128) value -= 256;
+			for (let b = 1; b < count; b++) value = value * 256 + bytes[(i -= stride)];
+			coeff[j * n + k] = value / 1e7;
+		}
+		offset += count * stride;
+	}
+	return coeff;
+}
+function ofDate(v: readonly number[], tt: number, data: DataView): Vector3 {
+	const t = (tt - 2451545) / 36525;
+	const zeta = t * (2306.2181 + t * (0.30188 + 0.017998 * t)) * arcsec;
+	const z = t * (2306.2181 + t * (1.09468 + 0.018203 * t)) * arcsec;
+	const a = t * (2004.3109 + t * (-0.42665 - 0.041833 * t)) * arcsec;
+	const eps = (84381.448 + t * (-46.815 + t * (-0.00059 + 0.001813 * t))) * arcsec;
+	const [x, y, h] = rz(rx(v, 84381.448 * arcsec), zeta);
+	const mean = rx(rz([x * Math.cos(a) - h * Math.sin(a), y, h * Math.cos(a) + x * Math.sin(a)], z), -eps);
+	const d = tt - 2415012.5,
+		i = Math.floor(d) - 5;
+	let nut = 0;
+	for (let j = 0; j < 12; j++) {
+		let w = 1;
+		for (let k = 0; k < 12; k++) if (j !== k) w *= (d - i - k) / (j - k);
+		nut += w * data.getInt32((i + j) * 4, true);
+	}
+	return rz(mean, (nut * arcsec) / 1e6);
+}
+export function fixedOrbits(
+	{ start, end }: DateRange,
+	meta: FixedOrbitMetadata,
+	bytes: Uint8Array,
+	series: SeriesEvaluator,
+	displacement: DisplacementEvaluator
+): FixedOrbitFunction {
+	if (bytes.length !== meta.nutationOffset + 73431 * 4) throw RangeError('Invalid orbit table');
+	const nut = new DataView(bytes.buffer, bytes.byteOffset + meta.nutationOffset);
+	const cache: Float64Array[] = [];
+	function fixed(tt: number, id: number): OrbitState {
+		if (!Number.isFinite(tt) || tt < start || tt > end || !Number.isInteger(id) || !Object.hasOwn(meta.tracks, id))
+			throw RangeError('Unsupported orbit');
+		const track = meta.tracks[id];
+		const coeff = (cache[id] ??= decode(track, bytes));
+		const { n, width, blocks } = track;
+		const delta = correction(tt);
+		const days = tt - meta.start + delta;
+		const i = Math.floor(days / width);
+		const radius = width / 2 + 1;
+		const x = days - (i + 0.5) * width;
+		const position: number[] = [],
+			velocity: number[] = [];
+		for (let axis = 0; axis < 3; axis++) {
+			const segment = (b: number) =>
+				series(coeff, (axis * blocks + b) * n, n, (days - (b + 0.5) * width) / radius);
+			const p = segment(i);
+			const side = Math.sign(x),
+				u = (Math.abs(x) - width / 2 + 1) / 2;
+			if (u > 0 && i + side >= 0 && i + side < blocks) {
+				const q = segment(i + side),
+					w = u * u * (3 - 2 * u);
+				p.slope += w * (q.slope - p.slope) + radius * side * 3 * u * (1 - u) * (q.value - p.value);
+				p.value += w * (q.value - p.value);
+			}
+			position.push(p.value);
+			velocity.push(p.slope / radius);
+		}
+		const center = meta.centers[id];
+		if (center) {
+			const q = displacement(center, tt - 2451545 + delta, 1);
+			position[0] += q.x;
+			position[1] += q.y;
+			position[2] += q.z;
+			velocity[0] += q.vx;
+			velocity[1] += q.vy;
+			velocity[2] += q.vz;
+		}
+		return { position: position.map((x) => x / au), velocity: velocity.map((x) => x / au) };
+	}
+	function moving(t: number, id: number): OrbitState {
+		const { position: p, velocity: v } = fixed(t, id);
+		const dt = 0.01,
+			before = ofDate(p, t - dt, nut),
+			after = ofDate(p, t + dt, nut);
+		const rate = 1 + (correction(t + dt) - correction(t - dt)) / (2 * dt);
+		const velocity = ofDate(v, t, nut).map((x, i) => x * rate + (after[i] - before[i]) / (2 * dt));
+		return { position: ofDate(p, t, nut), velocity };
+	}
+	moving.fixed = fixed;
+	return moving;
+}

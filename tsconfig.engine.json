@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": ".cache/compiled",
+    "noEmitOnError": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "moduleResolution": "bundler"
+  },
+  "include": ["engine/**/*.mts"],
+  "extends": "./tsconfig.json"
+}

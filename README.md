@@ -3,9 +3,9 @@
 [![Verify](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml/badge.svg)](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 
-Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
+Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-21-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **25.7 ms** in desktop Chrome and 2,000 full charts took **79.6 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-22-browser-performance) transferred **1.41 MB** with Brotli. Median cold startup took **26.05 ms** in desktop Chrome and 2,000 full charts took **80.65 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -83,9 +83,70 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
 
+## Phase 22 · TypeScript, local occultations and timed sectors
+
+[Phase 21 is live on NatalView](https://github.com/sandroguras/natalview/pull/131). These Phase 22 results cover the library. See the [remaining work and priorities](BACKLOG.md).
+
+The runtime is written in strict TypeScript under [engine](engine) and [src/lib](src/lib). The published ES modules retain their existing paths. Both JavaScript and TypeScript consumers can use the prebuilt package without installing a compiler. Declarations ship beside the modules, including the browser entry. Development benchmarks still use Node scripts and the offline data generators use Python.
+
+```ts
+import { localOccultationUT, timedGauquelinUT, type Site } from 'sizuste-ephemeris';
+
+const site: Site = { lat: 30, lon: -120 };
+const event = localOccultationUT(2460505.5, site, 'Spica');
+const disappearance = event?.c1.jdUT;
+const sector = timedGauquelinUT(2451545, 1, site, 2);
+```
+
+- **Local occultations.** Supply a near-conjunction UT seed, a site and a planet ID from 2 through 9, star name, catalog key or J2000 star row. A miss returns null. The outer contacts are `c1` and `c4`. For a point star these are disappearance and reappearance. The result includes `peak` and inner contacts where applicable. Check each contact's altitude and `aboveHorizon` flag before planning an observation. A geometric event can occur entirely below the horizon. The older solar, planetary and stellar entry points remain available.
+- **Timed Gauquelin sectors.** For body IDs 0–9, interpolate by elapsed time between adjacent rises and sets. Rising starts sector 1 and setting starts 19. Following the [Swiss method numbering](https://www.astro.com/swisseph/swephprg.htm), methods 2 and 3 use the center, 4 and 5 the upper limb. Odd methods use a fixed offset in degrees, defaulting to 34 arcminutes. The fifth argument overrides that offset. Allow 1.25 days on both sides of the date range for crossing searches. An unbracketed polar arc returns null. Use `gauquelinUT` for geometric methods 0 and 1.
+
+### Matched accuracy and speed
+
+[Raw results](benchmarks/local22.json) and [harness](scripts/local-check.mjs). Values are median absolute errors and median wall time for a full warm batch, with five alternating measured rounds. The comparator uses swisseph-wasm 0.1.0 and the same solver, radii, site, clock and refraction choices. Swiss supplies its own directions and sidereal time, with satellite files for the outer planets. Both star calculations use the same HYG inputs.
+
+| Batch | Sizuste error | Swiss error | Sizuste time | Swiss time |
+| --- | ---: | ---: | ---: | ---: |
+| 770 planet searches, 350 contacts | 3.72 ms | 7.62 ms | 95.62 ms | 606.97 ms |
+| 540 star searches, 264 contacts | 4.75 ms | 74.03 ms | 91.53 ms | 522.85 ms |
+| 120 center sectors, method 2 | 3.58e-8 | 1.39e-6 | 5.03 ms | 37.85 ms |
+| 120 center sectors, method 3 | 3.57e-8 | 1.39e-6 | 4.92 ms | 37.01 ms |
+| 120 limb sectors, method 4 | 3.46e-8 | 1.39e-6 | 4.96 ms | 37.62 ms |
+| 120 limb sectors, method 5 | 3.88e-8 | 1.38e-6 | 4.93 ms | 35.55 ms |
+
+The separate native Swiss sector calls took 12.90–13.27 ms per batch. Native refraction uses its own atmospheric model. The local occultation comparison measures matched geometry, without timing native Swiss global event searches.
+
+The Python reference uses an independent Horizons grid, ERFA stellar coordinates and WGS84 observer geometry. Five sites were tested at each of 154 planetary and 108 stellar alignments in 2020–29. Both engines recovered all 307 local events and agreed on 1,003 misses. Stars were Antares, Regulus and Spica. Sector errors are in 36-sector units, with 480 cases across ten bodies. TT minus UT was fixed at 69.184 seconds for this comparison. These are numerical checks with shared astronomical inputs. Actual contacts depend on lunar terrain, star coordinates and Earth rotation.
+
+### Phase 22 browser performance
+
+[120 Chrome 159 trials](benchmarks/browser22.json), 30 fresh contexts per engine and profile on localhost. Cold measures transfer through the first validated full chart. The paged browser runtime is byte-identical to Phase 21. These measurements exclude optional features and the full repository download.
+
+| Measurement | Sizuste | Swiss WASM |
+| --- | ---: | ---: |
+| Desktop cold median / p95 | 26.05 / 31.80 ms | 41.10 / 46.10 ms |
+| 4× CPU cold median / p95 | 48.10 / 50.80 ms | 83.25 / 91.80 ms |
+| Desktop 2,000 full charts | 80.65 ms | 188.65 ms |
+| Desktop 2,000 standard charts | 50.80 ms | 128.85 ms |
+| 4× CPU 2,000 full charts | 348.40 ms | 818.15 ms |
+| Chart transfer (Brotli) | 1,411,282 B | 2,089,987 B |
+| Raw chart runtime | 2,617,012 B | 2,860,923 B |
+
+### Build and reproduce Phase 22
+
+Run `npm ci --ignore-scripts` and `npm run verify`. Edit the TypeScript source, then run `npm run build` to update both generated modules and the browser bundle. Commit the generated outputs with their sources. Verification checks for stale compiler output, compiles an external-style NodeNext consumer and runs the offline tests. Run `node scripts/ephemeris-lab/swiss-centers.mjs` then `node scripts/local-check.mjs` for the matched benchmark and `npm run bench` for Chrome. To regenerate fixtures from the existing global event lists, run `node scripts/events-source.mjs` and `python3 scripts/local-reference.py` with NumPy and pyerfa.
+
+To repeat the migration check against Phase 21, run these commands in a clone with full history. The check compares 6,633 results exactly, covering Western and Vedic charts, time conversion, houses, stars, planetary and horizontal positions and orbital elements at one epoch per year.
+
+```sh
+mkdir -p .cache/parity22
+git archive b7f3fcabaca6ed6614cee60d9df5fe45d7cc1745 -- '*.mjs' data | tar -x -C .cache/parity22
+node scripts/migration-check.mjs
+```
+
 ## Phase 21 · Lunar contacts and orbital elements
 
-[NatalView production](https://github.com/sandroguras/natalview/pull/130) uses Phase 20. Phase 21 adds global and local lunar circumstances, plus an optional mass convention for matching JPL Horizons.
+[NatalView PR #130](https://github.com/sandroguras/natalview/pull/130) introduced Phase 20. Phase 21 adds global and local lunar circumstances, plus an optional mass convention for matching JPL Horizons.
 
 ```js
 import { lunarContactsTT, localLunarEclipseUT, orbitalElementsTT, julianTT } from 'sizuste-ephemeris';
@@ -283,7 +344,7 @@ Median absolute deviations and warm batch times on Node 24.18.0 arm64. Each batc
 
 **Reproduction.** Run `npm ci --ignore-scripts`, `npm run verify`, `node scripts/ephemeris-lab/swiss-centers.mjs` and `node scripts/geometry-check.mjs`. Run `npm run bench` separately for Chrome. To regenerate fixtures use `node scripts/events-source.mjs`, `node scripts/magnitude-source.mjs`, `python3 scripts/ephemeris-lab/orbit-reference.py` and `python3 scripts/geometry-reference.py` with NumPy, pyerfa, Skyfield and certifi. Keep the committed Phase 17 house fixtures in place.
 
-**Remaining gaps.** Full [Swiss function coverage](https://www.astro.com/swisseph/swephprg.htm) remains open, including further house conventions, atmospheric heliacal visibility, timed Gauquelin methods, extended catalogs, continuous geographic eclipse paths, local lunar eclipse circumstances and dates outside 1900–2100.
+**Remaining gaps.** Full [Swiss function coverage](https://www.astro.com/swisseph/swephprg.htm) remains open, including further house conventions, atmospheric heliacal visibility, extended catalogs, continuous geographic eclipse paths and dates outside 1900–2100. See the [current roadmap](BACKLOG.md).
 
 ## Phase 18 · Solar time, sky coordinates and crossings
 
