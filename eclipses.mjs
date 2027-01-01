@@ -1,3 +1,4 @@
+import { minimum } from './minimum.mjs';
 // SPDX-License-Identifier: GPL-3.0-only
 // Distances in kilometres, epochs in TT. Fundamental plane normal to the shadow axis.
 const rad = Math.PI / 180,
@@ -28,30 +29,6 @@ function shadow(state, t, solar) {
 	const distance = Math.hypot(...offset);
 	const gamma = ((offset[2] < 0 ? -1 : 1) * distance) / earth;
 	return { unit, offset, length, along, distance, gamma };
-}
-// Golden section works across block boundaries and keeps the search bracketed.
-function minimum(f, a, b) {
-	const k = (Math.sqrt(5) - 1) / 2;
-	let x = b - k * (b - a),
-		y = a + k * (b - a),
-		u = f(x),
-		v = f(y);
-	for (let i = 0; i < 46 && b - a > 2e-9; i++) {
-		if (u < v) {
-			b = y;
-			y = x;
-			v = u;
-			x = b - k * (b - a);
-			u = f(x);
-		} else {
-			a = x;
-			x = y;
-			u = v;
-			y = a + k * (b - a);
-			v = f(y);
-		}
-	}
-	return (a + b) / 2;
 }
 function lunarType({ distance, along, length }) {
 	// Danjon enlargement of the mean projected terrestrial radius.

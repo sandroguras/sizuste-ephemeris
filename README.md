@@ -3,7 +3,7 @@
 [![Verify](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml/badge.svg)](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 
-Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary positions, retrograde stations, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
+Sizuste means **precision** in Georgian. This is an offline JavaScript ephemeris for **1900–2100**. It computes planetary positions, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
 The browser chart bundle transferred **1.32 MB** with Brotli. In our Chrome rerun, 2,000 full charts took **78.3 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
@@ -80,6 +80,52 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Houses** support `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. Lahiri uses a precession approximation.
+
+## Conjunctions and occultations
+
+```js
+import { findConjunctions, findOccultations, findMutualOccultations } from 'sizuste-ephemeris';
+
+const start = 2458849.5, end = 2462502.5; // 2020–2029 TT
+const jupiterSaturn = findConjunctions(5, 6, start, end);
+const moonOverMars = findOccultations(4, start, end);
+const venusOverJupiter = findMutualOccultations(3, 5, 2475611, 2475613);
+```
+
+All three functions return time-ordered events with a `jdTT` in the half-open interval [start, end). Pass **Terrestrial Time** Julian days in 2415020.5–2488434.5. Contacts may extend beyond the requested interval. Browser callers can import the equivalent `searchConjunctions`, `searchOccultations` and `searchMutualOccultations` from `sizuste-ephemeris/events` with a compatible `positionTT` callback as the first argument. The functions reuse the existing motion data.
+
+- **Conjunctions** use equal apparent geocentric ecliptic longitude of date, for two distinct IDs 0–9. The result includes longitude, center separation in degrees and signed relative longitude speed in degrees/day. Splitting a bracket at relative stations preserves paired crossings during retrograde motion. Closest approach and equal right ascension can occur at different times.
+- **Lunar occultations** use the Moon in front of a planet (2–9). Maximum minimizes the distance of the planet–Moon axis from Earth's center. The result includes signed `gamma` in Earth radii, `type` (total or partial at maximum) and approximate global first and last contact (`beginTT`, `endTT`). A projected WGS84 limb and spherical bodies approximate visibility anywhere on Earth. No observer-specific visibility, daylight, terrain, lunar mountains or rings are modeled.
+- **Mutual planetary occultations** search for overlap of two planetary disks (2–9) as seen from Earth's center. The result includes the foreground ID, minimum center separation in degrees and external contacts, which can be null if unbracketed. Near-grazing events can depend on adopted radii and viewing location. The Venus–Jupiter example is checked against a separate 10-second Horizons scan.
+
+### Phase 15 comparison, 2020–2029 TT
+
+Both engines found all 154 lunar occultations and 1,494 conjunctions with zero unmatched events. The latter include 201 planet–planet, 1,041 Moon–planet and 252 Sun–body events. Mutual planetary occultations are outside this comparison.
+
+| Absolute time difference from Horizons-derived reference | Sizuste median | Swiss median | Sizuste p95 | Swiss p95 | Sizuste max | Swiss max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Global lunar occultation peak | 2.29 ms | 812 ms | 5.35 ms | 4,958 ms | 9.29 ms | 8,764 ms |
+| All longitude conjunctions | 2.57 ms | 12.96 ms | 14.20 ms | 560 ms | 237 ms | 8,154 ms |
+| Planet–planet conjunctions only | 7.44 ms | 181 ms | 34.40 ms | 2,251 ms | 237 ms | 8,154 ms |
+
+A separate NumPy program interpolates ten points from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) at six-hour spacing for the Moon and twelve-hour spacing for other targets. It independently solves longitude crossings and uses a shrinking quadratic fit for occultation maxima. For solar conjunctions and nearby pairs within 5° of solar longitude at the nearest sample, 335 roots were refined with direct Horizons samples one minute to each side. The first coarse run showed interpolation artifacts close to the Sun. All 308 global contacts were within 0.20 seconds of the separate projected-limb calculation.
+
+Swiss native global occultations use `lun_occult_when_glob` with flag 2 and Swiss ΔT converted to TT. Peak definitions matter. Running Sizuste’s search on **Swiss center positions** brought the Swiss median to **11.65 ms** and maximum to **152 ms**. Conjunctions use the same solver for both engines with Swiss flag 258 and center corrections for Jupiter through Pluto. The reference shares JPL models with Sizuste. These are numerical agreement tests on a development interval, with no claim of millisecond observational accuracy or full-range completeness.
+
+Median warm decade searches on one Mac with Node 24.18.0 took 39.73 vs 170.41 ms for lunar occultations and 127.30 vs 2,389.15 ms for all 45 conjunction pairs. Four alternating runs followed a warmup, excluding initialization. Swiss timings include the swisseph-wasm 0.1.0 JavaScript bridge. [Detailed results](benchmarks/events.json) include the control and differences by pair group.
+
+Run `npm test` offline. To regenerate the reference and benchmark in a fresh checkout, install NumPy and run the following commands. Horizons and the optional Swiss comparison files require network access. The runtime uses neither service.
+
+```sh
+npm ci
+node scripts/events-source.mjs
+python3 scripts/events-reference.py
+node scripts/events-refine.mjs
+node scripts/mutual-reference.mjs
+mkdir -p .cache/lab
+node scripts/ephemeris-lab/swiss-centers.mjs
+node scripts/events-check.mjs
+```
 
 ## Global eclipses
 

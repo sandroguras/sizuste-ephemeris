@@ -34,3 +34,13 @@ import { searchEclipses } from './eclipses.mjs';
 export function findEclipses(startTT, endTT, kind) {
 	return searchEclipses(positionTT, startTT, endTT, kind);
 }
+import { searchConjunctions, searchOccultations, searchMutualOccultations } from './events.mjs';
+export function findConjunctions(a, b, startTT, endTT) {
+	return searchConjunctions(positionTT, a, b, startTT, endTT);
+}
+export function findOccultations(id, startTT, endTT) {
+	return searchOccultations(positionTT, id, startTT, endTT);
+}
+export function findMutualOccultations(a, b, startTT, endTT) {
+	return searchMutualOccultations(positionTT, a, b, startTT, endTT);
+}
