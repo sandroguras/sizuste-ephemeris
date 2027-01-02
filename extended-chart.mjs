@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Tropical chart snapshots for 1800-02-01 to 1900-01-01 and 2101-01-01 to 2199-01-01.
 // index.mts re-exports this module. The imports are used only inside functions, so the cycle is safe.
-import { extendedMinorTT, futureHousesUT, futureLongitudeTT, historicalHousesUT, historicalLongitudeTT, preciseLongitudeTT } from './index.mjs';
+import { extendedNodeTT, extendedMinorTT, futureHousesUT, futureLongitudeTT, historicalHousesUT, historicalLongitudeTT, preciseLongitudeTT } from './index.mjs';
 const past = { start: 2378527.5, end: 2415020.5 };
 const future = { start: 2488434.5, end: 2524228.5 };
 const planets = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
@@ -94,4 +94,26 @@ export function extendedChartUT(jdUT1, deltaTSeconds, lat, lon, system = 'placid
             ...minors.map(([name, id]) => body(name, extendedMinorTT(jdTT, id)))
         ]
     };
+}
+import { extendedAspects } from './extended-aspects.mjs';
+export function extendedChartWithAspectsUT(jdUT1, deltaTSeconds, lat, lon, options = {}) {
+    const chart = extendedChartUT(jdUT1, deltaTSeconds, lat, lon, options.system);
+    if (options.node !== false) {
+        const north = extendedNodeTT(chart.jdTT, options.node);
+        const { cusps } = chart.houses;
+        const direction = cuspDirection(cusps);
+        for (const [name, longitude] of [
+            ['north-node', north.lon],
+            ['south-node', (north.lon + 180) % 360]
+        ]) {
+            chart.bodies.push({
+                name,
+                lon: longitude,
+                speed: north.speed,
+                retrograde: north.speed < 0,
+                house: houseAt(longitude, cusps, direction)
+            });
+        }
+    }
+    return { ...chart, aspects: extendedAspects(chart.bodies, options.aspects) };
 }

@@ -461,4 +461,9 @@ export declare function heliacalVisibilityUT(start: number, target: VisibilityTa
     azimuth: number;
     magnitude: number;
 } | null;
-export { extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';
+export * from './extended-aspects.mjs';
+export declare function extendedNodeTT(jdTT: number, kind?: 'true' | 'mean'): {
+    lon: number;
+    speed: number;
+};
+export { extendedChartWithAspectsUT, type ExtendedChartOptions, extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';

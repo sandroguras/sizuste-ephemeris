@@ -156,3 +156,18 @@ An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase na
 | Future chart | future29, rotation30, rates29, windows30, minor30 |
 
 Use the `sizuste-data-` prefix for archive names. The Git checkout contains the tables. For applications supplying their own bytes, `createExtendedMinor` in `sizuste-ephemeris/history` takes a minor table and `'past'` or `'future'`. The root APIs read only the period requested. The standard browser build never requests these packs.
+
+## Phase 31 lunar nodes and aspects
+
+In either Phase 30 interval, `extendedNodeTT` takes TT and an optional kind (`'true'` by default or `'mean'`). It returns ascending longitude in degrees and speed in degrees/day. Install the matching sizuste-data-nodes31 pack.
+
+`extendedChartWithAspectsUT` accepts UT1, TT minus UT1 in seconds, latitude, east longitude and an options object. It needs the same packs as `extendedChartUT`, plus nodes31 unless node is false. The descending node is opposite the ascending node and shares its speed. Both follow the chart's cusp direction and house rules.
+
+```ts
+import { extendedChartWithAspectsUT } from 'sizuste-ephemeris'
+const chart = extendedChartWithAspectsUT(2400000, 5, 40, 20, {
+  system: 'placidus', node: 'mean', aspects: { minor: true, orbs: { square: 5 } }
+})
+```
+
+`extendedAspects` takes points with unique names, longitude (lon) and speed plus optional settings as above. It skips the inherent north-node/south-node opposition. Default orbs in degrees are 8 for conjunction and opposition, 7 for square and trine, 5 for sextile. Optional minor aspects use 2 except quincunx at 3. Motion uses instantaneous relative speed and signed angular residual. An applying aspect can reverse before exact contact.

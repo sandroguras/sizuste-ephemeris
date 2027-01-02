@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-30-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **27.30 ms** in desktop Chrome and 2,000 full charts took **85.65 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-31-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **26.10 ms** in desktop Chrome and 2,000 full charts took **81.15 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -82,6 +82,27 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 31 extended lunar nodes and aspects
+
+[API and example](docs/API.md#phase-31-lunar-nodes-and-aspects) · [Reference generation](docs/PROVENANCE.md#phase-31-reference-generation)
+
+In February 1800–December 1899 and 2101–2198, use `extendedChartWithAspectsUT` for 15 bodies plus the ascending and descending lunar nodes. Choose true or mean nodes or set `node: false` to skip the 1.15 MB optional pack. `extendedAspects` also works on supplied points without data files. The existing 15-body API is unchanged.
+
+- [Node checks](benchmarks/nodes31.json) at 1,018 off-grid epochs found maximum discrepancies below 0.00023″ in longitude and 0.00086″/day in speed for both node types. These measure agreement with the adopted DE440 geometry and mean-node polynomial. Swiss uses different conventions, so this cannot establish a physical accuracy ranking.
+- [Solar-limb speeds](benchmarks/limb31.json) at 321 epochs depended on the Horizons differencing step. With 22.5-minute spacing the maximum discrepancy was 3.66″/day for the precise reader, 2.35 for the daily reader and 10.41 for Swiss. The reference itself shifted by up to 1.30″/day from 45-minute spacing. Rounding can contribute 0.01728″/day, exceeding the median errors. We retained the existing model.
+- [Optional first use](benchmarks/loading31.json) in 18 fresh Node processes per case with warm filesystem caches measured 6.01 / 6.06 ms median for the past / future chart after import, down from 7.27 / 7.09 ms in v0.30.0. Adding nodes and aspects took the totals after import to 7.38 / 7.27 ms. These tests used local data and excluded network transfer.
+
+### Phase 31 chart results
+
+[Chrome medians](benchmarks/browser31.json) in milliseconds, Sizuste / Swiss WASM. Each profile used 30 fresh contexts per engine. Cold includes the first chart. Warm batches contain 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.10 / 40.70 | 81.15 / 183.95 | 51.25 / 126.00 |
+| 4× CPU slowdown | 46.85 / 79.80 | 346.75 / 816.15 | 220.50 / 559.25 |
+
+The standard chart transferred 1,411,282 vs 2,089,987 Brotli bytes. Across 7,395 held-out JPL positions the median error was 0.00242″ vs the recorded Swiss baseline of 0.10835″. These browser results exclude optional extended packs.
 
 ## Phase 30 extended charts
 
@@ -326,10 +347,10 @@ Verification checks the payload, reference errors, compatibility inventory and [
 
 ### Installation layouts under test
 
-Local packing creates eight archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
+Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.30.0.tgz ./sizuste-data-motion-0.30.0.tgz
+npm install --offline ./sizuste-ephemeris-core-0.31.0-rc.1.tgz ./sizuste-data-motion-0.31.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
@@ -341,6 +362,7 @@ npm install --offline ./sizuste-ephemeris-core-0.30.0.tgz ./sizuste-data-motion-
 | sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
 | sizuste-data-stars | 4.68 | Stellar catalog and stellar corrections |
 | sizuste-data-minor | 5.09 | Six original minor planets |
+| sizuste-data-nodes31 | 1.15 | True and mean lunar nodes in both extended periods |
 | sizuste-data-minor30 | 0.39 | Ceres, Pallas, Juno, Vesta and Chiron in both periods |
 | sizuste-data-rotation30 | 0.29 | Future house orientation |
 | sizuste-data-windows30 | 0.54 | Six-hour samples near solar conjunctions |
