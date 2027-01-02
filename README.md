@@ -350,7 +350,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.31.0-rc.1.tgz ./sizuste-data-motion-0.31.0-rc.1.tgz
+npm install --offline ./sizuste-ephemeris-core-0.31.0.tgz ./sizuste-data-motion-0.31.0.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
