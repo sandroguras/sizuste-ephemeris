@@ -1,6 +1,6 @@
 {
   "name": "sizuste-ephemeris",
-  "version": "0.29.0-rc.1",
+  "version": "0.29.0",
   "description": "Offline TypeScript ephemeris for planetary states, stations and natal charts from 1900 to 2100",
   "license": "GPL-3.0-only",
   "repository": "github:sandroguras/sizuste-ephemeris",
