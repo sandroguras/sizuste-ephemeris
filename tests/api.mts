@@ -93,3 +93,31 @@ const stellar41: number = findGlobalOccultationsTT('Spica', 2456100, 2456200, { 
 const centerDistance: number = planetCenteredTT(2451545, 2, 5).distance;
 const minimum: number = orbitalDistancesTT(2451545, 2, 5, { mass: 'horizons' }).minimum;
 void [centerDistance, minimum];
+
+import { buildUnifiedChart, chartPeriod, type UnifiedChart, type UnifiedChartInput } from 'sizuste';
+import { createUnifiedChart, UnifiedChartError, type ChartDataFile, type UnifiedCharts } from 'sizuste/unified';
+import * as standardEngine from 'sizuste/browser';
+const request51: UnifiedChartInput = {
+	jdUT: 2400000,
+	deltaTSeconds: 5,
+	lat: 40,
+	lon: 20,
+	timeKnown: true,
+	settings: { zodiac: 'tropical', houseSystem: 'carter', node: 'mean' }
+};
+const chart51: UnifiedChart = buildUnifiedChart(request51);
+const house51: number | null = chart51.points[0].house;
+const period51: 'historical' | 'standard' | 'future' = chartPeriod(2451545);
+// A standard chart input needs no change.
+const inputs51 = (input: Parameters<typeof buildChart>[0]): UnifiedChartInput => input;
+const charts51: UnifiedCharts = createUnifiedChart({
+	load: async (file: ChartDataFile) => new Uint8Array(file.length),
+	standard: () => standardEngine
+});
+const pending51: Promise<UnifiedChart> = charts51.build(request51);
+const code51 = (error: UnifiedChartError): boolean => error.code === 'DELTA_T_REQUIRED';
+// @ts-expect-error Gauquelin sectors are not a 12-house system.
+buildUnifiedChart({ ...request51, settings: { ...request51.settings, houseSystem: 'gauquelin' } });
+// @ts-expect-error The standard engine is required.
+createUnifiedChart({ load: async () => new Uint8Array() });
+void [house51, period51, inputs51, pending51, code51];

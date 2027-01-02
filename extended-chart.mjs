@@ -3,6 +3,7 @@
 // Tropical chart snapshots for 1800-02-01 to 1900-01-01 and 2101-01-01 to 2199-01-01.
 // index.mts re-exports this module. The imports are used only inside functions, so the cycle is safe.
 import { extendedNodeTT, extendedMinorTT, futureHousesUT, futureLongitudeTT, historicalHousesUT, historicalLongitudeTT, preciseLongitudeTT } from './index.mjs';
+import { cuspDirection, houseAt } from './house-membership.mjs';
 const past = { start: 2378527.5, end: 2415020.5 };
 const future = { start: 2488434.5, end: 2524228.5 };
 const planets = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
@@ -13,44 +14,6 @@ const minors = [
     ['vesta', 4],
     ['chiron', 2060]
 ];
-/**
- * Direction of the cusps along the ecliptic: 1, or -1 where Campanus and Regiomontanus
- * run backwards near the poles. Null if they do not go round exactly once.
- */
-function cuspDirection(cusps) {
-    let rises = 0;
-    let falls = 0;
-    cusps.forEach((start, i) => {
-        const end = cusps[(i + 1) % 12];
-        if (end > start)
-            rises++;
-        else if (end < start)
-            falls++;
-    });
-    // A single turn crosses 0 degrees once.
-    if (falls === 1)
-        return 1;
-    if (rises === 1)
-        return -1;
-    return null;
-}
-/** A cusp belongs to the house it starts. Direct comparisons keep the boundaries exact. */
-function houseAt(lon, cusps, direction) {
-    if (direction === null)
-        return null;
-    for (let i = 0; i < 12; i++) {
-        const start = cusps[i];
-        const end = cusps[(i + 1) % 12];
-        if (start === end)
-            continue;
-        const started = direction === 1 ? lon >= start : lon <= start;
-        const before = direction === 1 ? lon < end : lon > end;
-        const wraps = direction === 1 ? end < start : end > start;
-        if (wraps ? started || before : started && before)
-            return i + 1;
-    }
-    return null;
-}
 /**
  * Tropical longitudes, rates and houses of 15 bodies.
  *

@@ -93,6 +93,8 @@ const moon = bodyPosition(2451545, 'moon', 'tropical');
 
 The module also exports `buildChart`, `buildVedicChart` and `houseData`. Only the table files are fetched. Inputs and calculations stay on the device. The Node entry point loads these tables automatically and loads the larger state and orbit tables on first use.
 
+For dates from 1800-02-01 through 2198-12-31 use `sizuste/unified`. It fetches the extra tables only for charts outside 1900–2100 and leaves this module as it is. See [unified charts](docs/API.md#unified-charts).
+
 ## API
 
 Pass **Julian days**. Convert local dates with the correct historical time zone before calling Sizuste. For a UTC JavaScript Date, use `date.getTime() / 86400000 + 2440587.5`. Longitudes are east-positive. Angles are degrees, distances are astronomical units and rates are per day.
@@ -102,6 +104,7 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 | `bodyPosition(jdUT, name, zodiac)` | Apparent longitude and signed speed |
 | `houseData(jdUT, lat, lon, system, zodiac)` | Twelve cusps, Ascendant, MC, Vertex and system used |
 | `buildChart(input)` | Points, signs, houses, aspects, applying flags and retrograde status |
+| `buildUnifiedChart(input)` | The same chart for 1800-02-01 through 2198-12-31, with caller-supplied ΔT and optional packs outside 1900–2100 |
 | `buildVedicChart(input)` | Lagna, grahas, nakshatras, padas, Navamsa, drishti and dasha calculations |
 | `julianTT(jdUT)` | Approximate Terrestrial Time for the state and station functions |
 | `positionTT(jdTT, id, equatorial = false)` | Geocentric longitude, latitude, range, their rates, retrograde flag and optional right ascension and declination |

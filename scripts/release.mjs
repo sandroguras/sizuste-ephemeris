@@ -212,9 +212,23 @@ const sample = `
  const c=s.buildChart({jdUT:2451545,...site,timeKnown:true,settings:{houseSystem:'placidus',node:'true',zodiac:'tropical'}});
  assert.equal(c.cusps.length,12);
  assert.equal(s.buildVedicChart({jdUT:2451545,...site,node:'true',day:null}).grahas.length,9);
+ const unified=(jdUT,deltaTSeconds)=>({jdUT,deltaTSeconds,...site,timeKnown:true,settings:c.input.settings});
+ assert.deepEqual(s.buildUnifiedChart(unified(2451545)).points,c.points);
+`;
+// Read the optional tables through the portable loader, as a browser application would.
+const portable = `
+ const {createUnifiedChart}=await import('PACKAGE/unified');
+ const {readFile}=await import('node:fs/promises');
+ const {packs}=await import(new URL('packs.mjs',import.meta.resolve('PACKAGE')));
+ const charts=createUnifiedChart({
+  load:(file)=>readFile(new URL(import.meta.resolve('sizuste-data-'+Object.keys(packs).find((k)=>packs[k].includes(file))+'/data/'+file))),
+  standard:()=>import('PACKAGE/browser')
+ });
+ for(const input of [unified(2400000,5),unified(2451545),unified(2500000,100)])
+  assert.deepEqual(await charts.build(input),s.buildUnifiedChart(input));
 `;
 const extended = `
- for(const sub of ['browser','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
+ for(const sub of ['browser','unified','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
  assert.equal(s.solarPathUT(2460409.26,10).kind,"total");
  assert.equal(s.solarMapUT(2460409.26,[{lat:32.78,lon:-96.8}])[0].maximumVisible.obscuration,1);
  assert(Number.isFinite(s.visibilityUT(2451545,"Sirius",site).altitude));
@@ -250,7 +264,11 @@ for (const [name, archive] of [
 	// Everything else must work without the optional Phase 26 pack.
 	run(extended + missing26);
 	npm(dir, 'install', minor26);
-	run(extended + installed26 + 'assert.throws(()=>s.historicalLongitudeTT(2400000,0),/sizuste-data-history28/);');
+	run(
+		extended +
+			installed26 +
+			'assert.throws(()=>s.historicalLongitudeTT(2400000,0),/sizuste-data-history28/);assert.throws(()=>s.buildUnifiedChart(unified(2400000,5)),/sizuste-data-history28/);assert.throws(()=>s.buildUnifiedChart(unified(2500000,100)),/sizuste-data-future29/);'
+	);
 	npm(dir, 'install', history28);
 	run('assert(Number.isFinite(s.historicalLongitudeTT(2400000,0).lon));');
 	run(
@@ -274,6 +292,7 @@ for (const [name, archive] of [
 	run(
 		'const chart=s.extendedChartWithAspectsUT(2500000,100,40,20);assert.equal(chart.bodies.length,17);assert(chart.aspects.length);'
 	);
+	run(portable);
 	const api = readFileSync('tests/api.mts', 'utf8')
 		.replaceAll("from '" + pkg.name + "'", "from '" + name + "'")
 		.replaceAll("from '" + pkg.name + '/', "from '" + name + '/');
