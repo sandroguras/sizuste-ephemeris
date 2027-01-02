@@ -221,3 +221,17 @@ const sectors = housesUT(2451545, 47, 28, houseCodes.G)
 const sunshine = housesUT(2451545, 47, 28, houseCodes.I, 1)
 const origin = ayanamshaTT(2451545, siderealModes[35])
 ```
+
+### Global lunar occultations
+
+`findGlobalOccultationsTT` takes (target, startTT, endTT, options?) for Mercury through Pluto (2–9), a star name or catalog key, or a J2000 star row. Supply a half-open range in TT from 2415020.5 through 2488434.5 (1900–2100). Peak determines inclusion. Begin and end can fall outside the range. Each result adds a peak footprint to the existing global event fields. A total event can be noncentral.
+
+`occultationWhereTT` takes (jdTT, target, options?) and returns the instantaneous footprint or null on a miss. The center is the first shadow-axis intersection on WGS84, or null for a noncentral event. The closest point is the center when available, otherwise the limb point deepest inside the outer shadow. All coordinates are geodetic degrees with east-positive longitude from −180 to 180. Boundary rays start at celestial north and step toward east. A null entry means a ray misses Earth. Preserve gaps and split antimeridian crossings when plotting. A grazing footprint can have no sampled edge hits.
+
+```ts
+import { findGlobalOccultationsTT, occultationWhereTT } from 'sizuste'
+const [event] = findGlobalOccultationsTT(2, 2455862, 2455863)
+const later = occultationWhereTT(event.jdTT + 5/1440, 2, { samples: 180 })
+```
+
+Options include `samples` (integer 12–720, default 72) and `deltaTSeconds` (TT minus UT1). The latter overrides rotation for a fixed TT, leaving the search times unchanged. Otherwise the built-in clock approximates UT1, using UTC in modern years. In a core install add motion and sky, and stars for stellar targets. For visibility at one site, convert the peak to UT and use `localOccultationUT` with that site. The global results use smooth limbs and exclude terrain, refraction, rings and daylight constraints.

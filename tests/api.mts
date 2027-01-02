@@ -2,6 +2,9 @@
 import {
 	positionTT,
 	houseCodes,
+	findGlobalOccultationsTT,
+	occultationWhereTT,
+	type OccultationFootprint,
 	siderealModes,
 	housesUT,
 	ayanamshaTT,
@@ -82,3 +85,5 @@ const aspects: ExtendedAspect[] = extendedAspects(
 
 const sectors40: number[] = housesUT(2451545, 47, 28, houseCodes.G, 1).cusps;
 const angle40: number = ayanamshaTT(2451545, siderealModes[35]);
+const global41: OccultationFootprint | null = occultationWhereTT(2455862.59, 2);
+const stellar41: number = findGlobalOccultationsTT('Spica', 2456100, 2456200, { samples: 36 })[0].jdTT;

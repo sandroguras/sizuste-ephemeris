@@ -1,4 +1,4 @@
-# Roadmap after Phase 40
+# Roadmap after Phase 41
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Validate cusp rates near polar boundaries against independent references.
-6. **Phase 41 · Global occultations.** Find global lunar occultation footprints, compare limiting locations with independently projected shadows and preserve local contact accuracy.
+6. **Phase 42 · Planet-centered calculations.** Evaluate arbitrary planet-centered states and distance extrema against independent JPL vectors.
 
 ## Optional performance experiments
 

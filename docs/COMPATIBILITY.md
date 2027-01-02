@@ -61,12 +61,12 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_house_name` | Partial | `houseName` covers 24 choices including 36-sector Gauquelin by identifier. |
 | `swe_gauquelin_sector` | Partial | `gauquelinUT` for 0–1, `timedGauquelinUT` for bodies and stars, methods 2–5 with fixed refraction. |
 | `swe_sol_eclipse_where` | Partial | `solarPathUT` gives central tracks and envelope limits near an eclipse. No partial-only axis intersection. |
-| `swe_lun_occult_where` | Absent | No public equivalent. |
+| `swe_lun_occult_where` | Partial | `occultationWhereTT` gives the center, closest point and sampled outer boundary. No Swiss attribute array. |
 | `swe_sol_eclipse_how` | Partial | `localEclipseUT` and `solarMapUT` near a known UT seed. Smooth contacts and visible durations. |
 | `swe_sol_eclipse_when_loc` | Partial | `localEclipseUT` and `solarMapUT` near a known UT seed. Smooth contacts and visible durations. |
 | `swe_lun_occult_when_loc` | Partial | `localOccultationUT` around a known UT seed for planets and stars. |
 | `swe_sol_eclipse_when_glob` | Partial | `findEclipses` over a TT interval. For lunar contacts use `lunarContactsTT`. |
-| `swe_lun_occult_when_glob` | Partial | `findOccultations` and `findStarOccultations` over a TT interval. |
+| `swe_lun_occult_when_glob` | Partial | `findGlobalOccultationsTT` for planet and star searches over a TT interval. |
 | `swe_lun_eclipse_how` | Partial | `localLunarEclipseUT` near a UT seed with visibility and horizon crossings. |
 | `swe_lun_eclipse_when` | Partial | `findEclipses` over a TT interval. For lunar contacts use `lunarContactsTT`. |
 | `swe_lun_eclipse_when_loc` | Partial | `localLunarEclipseUT` near a UT seed with visibility and horizon crossings. |

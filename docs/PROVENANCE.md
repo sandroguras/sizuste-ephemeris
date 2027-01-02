@@ -277,3 +277,23 @@ The [Swiss programming guide](https://github.com/aloistr/swisseph/blob/master/do
 Fixed epochs use the existing P03 precession polynomial with nutation of date. The epoch JDs serve as conventional anchors. The engine does not reconstruct ancient UT or switch among historical precession models. Stellar origins include proper motion and apparent-place effects. The Galactic Center uses the stellar engine. The galactic plane normal uses IAU 2006 Fukushima–Williams angles without annual aberration. Numbered modes select the origin only. Specialized projection flags and changes to nakshatra numbering, including Sheoran’s convention, are outside this calculation.
 
 Run `node scripts/check40.mts --write` to recreate the [comparison](../benchmarks/coverage40.json). Each of six new methods uses 24 ARMC values at seven latitudes between −59° and +60°, a common obliquity and the same solar declination for both implementations. For each of 47 presets the script checks apparent offsets at 81 TT epochs, with differences wrapped across 0°. The gates bound sampled disagreement with Swiss. They do not measure absolute accuracy, performance of individual house methods or polar parity. Independent tests check azimuth, hour angle, semi-arcs, oppositions where applicable and fallback behavior.
+
+## Phase 41 global lunar occultations
+
+From the repository root run the following commands with the normal build dependencies and Python with NumPy 2.6 and Skyfield 1.55. The first two commands use the [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html) and cache the tables locally. The checked-in fixture supports offline tests.
+
+```sh
+node scripts/events-source.mjs --2010
+node scripts/events-source.mjs
+npm run compile
+python3 scripts/reference41.py --limits
+node scripts/check41.mts --bench
+```
+
+The reference interpolates ten Cartesian samples from geocentric apparent directions and ranges at six-hour lunar and twelve-hour planetary intervals. It finds minima on a six-hour grid, then refines the squared axis distance by successive parabolas. This scan does not start from either engine’s event list. A separate tangent-plane optimization and bisection give external contact times. The near-side WGS84 intersections use Skyfield's built-in time tables and apparent sidereal time. The optional limits check evaluates the disk separation from each sampled geographic point using the reference directions at the reference peak. The difference from the sum of angular radii is an angular residual, not a distance along the ground.
+
+Sizuste searches longitude crossings and minimizes shadow-axis distance, testing the minimum outer clearance for close misses. It intersects the cone with WGS84 using 1,737.4 km for the Moon and the same planetary radii as the reference. The footprint is instantaneous. The edge of the illuminated hemisphere is not interpolated across missing rays. The star path uses the same lunar-frame rotation as the existing stellar search. The planetary score does not cover stars.
+
+The [Swiss calls](https://github.com/aloistr/swisseph/blob/master/doc/swephprg.md) are swe_lun_occult_when_glob and swe_lun_occult_where in the locked WASM distribution with file flag 2 and no added satellite kernels. Convert Swiss UT to TT using its own Delta T. For each target require a one-to-one match within half a day, equal totals and identical centrality. Compare each engine’s peak point to the reference peak by great-circle distance using a 6,371 km sphere. The noncentral events have no axis intersection, so their locations do not enter this statistic. The default Sizuste clock uses UTC as a UT1 approximation in this period. Weekly or daily predictions requiring higher geographic precision should supply measured or predicted TT minus UT1.
+
+The batch timing uses nine alternating runs after both engines have initialized and completed one pass. It includes all eight searches, position calls and result assembly. Swiss searches forward until it passes the end of the requested interval. A shared model and common inputs favor agreement with Sizuste. Elapsed times vary by machine and are recorded separately from CI correctness gates.

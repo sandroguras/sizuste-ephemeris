@@ -485,3 +485,21 @@ import { type Site39 } from './local39.mjs';
 export type { Site39 as SolarSite } from './local39.mjs';
 /** WGS84 geometric transit contacts in TT, including contacts below the horizon. */
 export declare function localSolarContactsTT(startTT: number, endTT: number, site: Site39, id?: number): Contact38[];
+export type { Footprint as OccultationFootprint, FootprintPoint } from './footprint41.mjs';
+export interface GlobalOccultationOptions {
+    /** Number of outer cone rays, from 12 to 720. */
+    samples?: number;
+    /** Override TT minus UT1 for geographic projection, in seconds. */
+    deltaTSeconds?: number;
+}
+/** Instantaneous geometric footprint, or null where the outer cone misses Earth. */
+export declare function occultationWhereTT(t: number, target: number | Star | string, options?: GlobalOccultationOptions): import("./footprint41.mjs").Footprint | null;
+/** Search by peak in [startTT,endTT). Includes grazes without an axis intersection. */
+export declare function findGlobalOccultationsTT(target: number | Star | string, startTT: number, endTT: number, options?: GlobalOccultationOptions): {
+    footprint: import("./footprint41.mjs").Footprint;
+    jdTT: number;
+    type: string;
+    gamma: number;
+    beginTT: number;
+    endTT: number;
+}[];

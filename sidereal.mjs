@@ -149,10 +149,10 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, starD
             throw RangeError('Unsupported TT date');
         return shift(t, mode, orientation(t)[0]);
     }
-    function orientationUT(jd, lon = 0) {
+    function orientationUT(jd, lon = 0, epochTT) {
         if (!Number.isFinite(jd) || !Number.isFinite(lon) || Math.abs(lon) > 180)
             throw RangeError('Invalid house input');
-        const t = julianTT(jd), x = century(t);
+        const t = epochTT ?? julianTT(jd), x = century(t);
         const [dp, de, eq] = orientation(t);
         const eps = meanObliquity(x) + de;
         const theta = norm(360 * (0.779057273264 + (jd % 1) + 0.00273781191135448 * (jd - 2451545)) +
@@ -262,6 +262,7 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, starD
         equationOfTime,
         meanToApparent,
         apparentToMean,
+        greenwichAt: (ut, tt) => orientationUT(ut, 0, tt).theta,
         siderealTimeUT: (jd, lon = 0) => orientationUT(jd, lon).theta,
         housesUT,
         housesWithSpeedUT,

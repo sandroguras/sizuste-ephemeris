@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-40-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.35 ms** in desktop Chrome and 2,000 full charts took **80.85 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-41-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.35 ms** in desktop Chrome and 2,000 full charts took **82.10 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -18,9 +18,9 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 | Package | Packed size | Use |
 | --- | ---: | --- |
 | `sizuste` | 18.50 MB | Standard data for charts, planets, stars, events and orbits |
-| `sizuste-core` | 1.72 MB | Western and Vedic charts with optional calculations loaded separately |
+| `sizuste-core` | 1.73 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.40.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.41.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.40.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.41.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -113,6 +113,37 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 41 global lunar occultations
+
+[`findGlobalOccultationsTT`](docs/API.md#global-lunar-occultations) finds events for a planet or star and returns the peak footprint. Use `occultationWhereTT` to follow the shadow at other times. The footprint includes a closest point even where the axis misses Earth. Null boundary samples mark rays that miss Earth. Times are TT. Sun eclipses use the separate solar API.
+
+```ts
+import { findGlobalOccultationsTT } from 'sizuste'
+const events = findGlobalOccultationsTT(4, 2455197.5, 2462502.5)
+for (const event of events) console.log(event.jdTT, event.footprint.closest)
+```
+
+Both engines found all **321** Mercury–Pluto events in a separate JPL Horizons scan for 2010–2029, including **61 noncentral** events. Both agreed on centrality. Nine alternating warm runs of the complete eight-target search and peak locations took a median **103.58 ms for Sizuste and 323.70 ms for Swiss WASM**. Sizuste also sampled 72 boundary rays per event.
+
+| Absolute differences from the reference | Count | Sizuste median | Swiss median | Sizuste p95 | Swiss p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Maximum time | 321 | 1.93 ms | 659.06 ms | 4.59 ms | 4,644.83 ms |
+| Global start and end | 642 | 3.60 ms | 6,947.24 ms | 23.38 ms | 23,478.97 ms |
+| Central location at each engine’s peak | 260 | 43.31 m | 1,739.89 m | 181.62 m | 12,277.37 m |
+
+The [benchmark](benchmarks/global41.json) calls the built-in Swiss global search and location routines. The timing and position differences include different limb, target-center and clock conventions. The reference shares JPL inputs and nominal radii with Sizuste. These are numerical comparisons, not observational error estimates. A separate [projection check](benchmarks/limits41.json) found a median apparent disk gap of 0.012″ at 17,797 predicted boundary points. Terrain, lunar relief and daylight visibility are outside this model. [Reproduce the checks](docs/PROVENANCE.md#phase-41-global-lunar-occultations)
+
+### Phase 41 chart results
+
+[Chrome medians](benchmarks/browser41.json) in milliseconds for Sizuste / Swiss WASM, 30 fresh contexts per engine per profile. Cold includes the first chart. Each warm batch contains 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.35 / 41.75 | 82.10 / 188.50 | 52.35 / 129.10 |
+| Simulated 4× CPU slowdown | 48.80 / 81.10 | 346.30 / 802.85 | 220.70 / 552.60 |
+
+The standard chart transferred 1,401,467 / 2,089,987 Brotli bytes. Phase 41 uses existing tables. No new runtime data pack is required.
 
 ## Phase 40 houses and ayanamshas
 
@@ -625,13 +656,13 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.40.0.tgz ./sizuste-data-motion-0.40.0.tgz
+npm install --offline ./sizuste-core-0.41.0-rc.1.tgz ./sizuste-data-motion-0.41.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
 | sizuste | 18.50 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-core | 1.72 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste-core | 1.73 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.33 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.81 | Heliocentric vectors |
 | sizuste-data-sky | 1.96 | Orientation, limb and lunar tables |
@@ -1085,7 +1116,7 @@ const venusOverJupiter = findMutualOccultations(3, 5, 2475611, 2475613);
 All three functions return time-ordered events with a `jdTT` in the half-open interval [start, end). Pass **Terrestrial Time** Julian days in 2415020.5–2488434.5. Contacts may extend beyond the requested interval. Browser callers can import the equivalent `searchConjunctions`, `searchOccultations` and `searchMutualOccultations` from `sizuste/events` with a compatible `positionTT` callback as the first argument. The functions reuse the existing motion data.
 
 - **Conjunctions** use equal apparent geocentric ecliptic longitude of date, for two distinct IDs 0–9. The result includes longitude, center separation in degrees and signed relative longitude speed in degrees/day. Splitting a bracket at relative stations preserves paired crossings during retrograde motion. Closest approach and equal right ascension can occur at different times.
-- **Lunar occultations** use the Moon in front of a planet (2–9). Maximum minimizes the distance of the planet–Moon axis from Earth's center. The result includes signed `gamma` in Earth radii, `type` (total or partial at maximum) and approximate global first and last contact (`beginTT`, `endTT`). A projected WGS84 limb and spherical bodies approximate visibility anywhere on Earth. No observer-specific visibility, daylight, terrain, lunar mountains or rings are modeled.
+- **Lunar occultations** use the Moon in front of a planet (2–9). Maximum minimizes the distance of the planet–Moon axis from Earth's center. The result includes signed `gamma` in Earth radii, `type` (total or partial at maximum) and global first and last contact (`beginTT`, `endTT`). A smooth cone tangent to the WGS84 ellipsoid determines global contact. No observer-specific visibility, daylight, terrain, lunar mountains or rings are modeled.
 - **Mutual planetary occultations** search for overlap of two planetary disks (2–9) as seen from Earth's center. The result includes the foreground ID, minimum center separation in degrees and external contacts, which can be null if unbracketed. Near-grazing events can depend on adopted radii and viewing location. The Venus–Jupiter example is checked against a separate 10-second Horizons scan.
 
 ### Phase 15 comparison, 2020–2029 TT
