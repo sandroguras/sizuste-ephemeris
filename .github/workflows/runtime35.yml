@@ -22,7 +22,8 @@ jobs:
           bun-version: '1.4.2'
       - run: test "$(uname -m)" = x86_64
       - run: bun test ./tests
-      - run: npm test
+      - if: ${{ !cancelled() }}
+        run: npm test
       # Remove the committed result so that a failed run cannot upload it as new.
       - if: ${{ !cancelled() }}
         run: |
@@ -30,7 +31,7 @@ jobs:
           node scripts/runtime34.mts
       - if: ${{ !cancelled() }}
         run: node scripts/cross35.mts
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: runtime35-linux-x64
