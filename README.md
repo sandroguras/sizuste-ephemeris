@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-38-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.25 ms** in desktop Chrome and 2,000 full charts took **79.80 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-39-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.15 ms** in desktop Chrome and 2,000 full charts took **81.00 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -17,10 +17,10 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
-| `sizuste` | 18.45 MB | Standard data for charts, planets, stars, events and orbits |
-| `sizuste-core` | 1.68 MB | Western and Vedic charts with optional calculations loaded separately |
+| `sizuste` | 18.48 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste-core` | 1.71 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.38.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.39.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.38.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.39.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -113,6 +113,28 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 39 local solar contacts
+
+[`localSolarContactsTT`](docs/API.md#local-planetary-transits) predicts Mercury and Venus transit contacts from a WGS84 site between February 1800 and the end of 2198. Results include contacts below the horizon. The optional windows30 pack adds 191,992 raw bytes. The paged chart download is unchanged.
+
+| Absolute timing differences | Contacts | Median | P95 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| [JPL Horizons, 1990–2019](benchmarks/horizons39.json) | 184 | 0.080 / 13.136 ms | 0.402 / 44.739 ms | 0.644 / 77.288 ms |
+| [Direct DE440, full range](benchmarks/local39.json) | 1,416 | ≤0.041 / 32.086 ms | ≤0.041 / 159.645 ms | ≤0.041 / 799.955 ms |
+
+Each pair gives Sizuste / Swiss WASM. Across six sites and 71 candidate windows, both engines matched 356 site events including four partial overlaps and rejected 70 near misses. The Horizons subset checks timing for 46 full site events. Both engines use the same contact solver and spherical radii. Swiss supplies topocentric coordinates via its file mode. The direct reference shares the fitted model’s ephemeris and Earth orientation. Differences of one Julian date step (0.040 ms) are at the numerical resolution limit. These figures measure agreement with computed references. Actual observations depend on Earth rotation, the solar limb and visibility. [Reproduction and assumptions](docs/PROVENANCE.md#phase-39-local-planetary-transits)
+
+### Phase 39 chart results
+
+[Chrome medians](benchmarks/browser39.json) in milliseconds for Sizuste / Swiss WASM across 30 fresh contexts each per profile. Cold includes the first chart. Warm batches contain 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.15 / 41.00 | 81.00 / 187.45 | 50.45 / 128.95 |
+| Simulated 4× CPU slowdown | 47.00 / 80.40 | 342.45 / 794.05 | 216.05 / 546.45 |
+
+Standard transfer was 1,401,467 / 2,089,987 Brotli bytes, excluding optional packs.
 
 ## Phase 38 planetary solar contacts
 
@@ -571,27 +593,27 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.38.0.tgz ./sizuste-data-motion-0.38.0.tgz
+npm install --offline ./sizuste-core-0.39.0-rc.1.tgz ./sizuste-data-motion-0.39.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste | 18.45 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-core | 1.68 | Standard and Vedic chart engine, declarations and compact chart data |
-| sizuste-data-motion | 2.32 | Geocentric series and station corrections |
-| sizuste-data-orbits | 2.80 | Heliocentric vectors |
-| sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
-| sizuste-data-stars | 4.68 | Stellar catalog and stellar corrections |
-| sizuste-data-minor | 5.09 | Six original minor planets |
-| sizuste-data-nodes31 | 1.15 | True and mean lunar nodes in both extended periods |
-| sizuste-data-minor30 | 0.39 | Ceres, Pallas, Juno, Vesta and Chiron in both periods |
-| sizuste-data-rotation30 | 0.29 | Future house orientation |
-| sizuste-data-windows30 | 0.54 | Six-hour samples near solar conjunctions |
-| sizuste-data-rates29 | 2.34 | Daily Mercury–Pluto grids for both extended periods |
-| sizuste-data-orientation29 | 0.30 | Historical house orientation |
-| sizuste-data-future29 | 0.53 | Compact 2101–2198 longitudes |
-| sizuste-data-history28 | 0.54 | Optional nineteenth-century longitudes |
-| sizuste-data-minor26 | 1.85 | Eight additional minor planets |
+| sizuste | 18.48 | Standard tables, excluding minor26 and the extended date packs |
+| sizuste-core | 1.71 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste-data-motion | 2.33 | Geocentric series and station corrections |
+| sizuste-data-orbits | 2.81 | Heliocentric vectors |
+| sizuste-data-sky | 1.96 | Orientation, limb and lunar tables |
+| sizuste-data-stars | 4.69 | Stellar catalog and stellar corrections |
+| sizuste-data-minor | 5.10 | Six original minor planets |
+| sizuste-data-nodes31 | 1.16 | True and mean lunar nodes in both extended periods |
+| sizuste-data-minor30 | 0.40 | Ceres, Pallas, Juno, Vesta and Chiron in both periods |
+| sizuste-data-rotation30 | 0.30 | Future house orientation |
+| sizuste-data-windows30 | 1.12 | Solar conjunction, limb and contact tables |
+| sizuste-data-rates29 | 2.35 | Daily Mercury–Pluto grids for both extended periods |
+| sizuste-data-orientation29 | 0.31 | Historical house orientation |
+| sizuste-data-future29 | 0.54 | Compact 2101–2198 longitudes |
+| sizuste-data-history28 | 0.55 | Optional nineteenth-century longitudes |
+| sizuste-data-minor26 | 1.86 | Eight additional minor planets |
 
 The core package resolves external tables on demand and verifies each against the bundled checksum manifest. It never fetches packages. Composite events may require several packs. The normal Git installation remains self-contained. The browser download is measured separately from npm archives.
 

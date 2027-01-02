@@ -492,3 +492,11 @@ let contactReader: ReturnType<typeof createContactReader38> | undefined;
 export function solarContactsTT(startTT: number, endTT: number, id?: number, scale = 1): Contact38[] {
 	return (contactReader ??= createContactReader38(read('contacts38.bin')))(startTT, endTT, id, scale);
 }
+
+import { createLocalReader39, type Site39 } from './local39.mjs';
+export type { Site39 as SolarSite } from './local39.mjs';
+let localReader39: ReturnType<typeof createLocalReader39> | undefined;
+/** WGS84 geometric transit contacts in TT, including contacts below the horizon. */
+export function localSolarContactsTT(startTT: number, endTT: number, site: Site39, id?: number): Contact38[] {
+	return (localReader39 ??= createLocalReader39(read('local39.bin')))(startTT, endTT, site, id);
+}

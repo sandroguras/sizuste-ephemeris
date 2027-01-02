@@ -411,3 +411,9 @@ let contactReader;
 export function solarContactsTT(startTT, endTT, id, scale = 1) {
     return (contactReader ??= createContactReader38(read('contacts38.bin')))(startTT, endTT, id, scale);
 }
+import { createLocalReader39 } from './local39.mjs';
+let localReader39;
+/** WGS84 geometric transit contacts in TT, including contacts below the horizon. */
+export function localSolarContactsTT(startTT, endTT, site, id) {
+    return (localReader39 ??= createLocalReader39(read('local39.bin')))(startTT, endTT, site, id);
+}

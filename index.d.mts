@@ -481,3 +481,7 @@ import { type Contact38 } from './contacts38.mjs';
 export type { Contact38 as SolarContact } from './contacts38.mjs';
 /** Geocentric astrometric solar transits and occultations starting in [startTT, endTT). */
 export declare function solarContactsTT(startTT: number, endTT: number, id?: number, scale?: number): Contact38[];
+import { type Site39 } from './local39.mjs';
+export type { Site39 as SolarSite } from './local39.mjs';
+/** WGS84 geometric transit contacts in TT, including contacts below the horizon. */
+export declare function localSolarContactsTT(startTT: number, endTT: number, site: Site39, id?: number): Contact38[];
