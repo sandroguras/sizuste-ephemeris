@@ -43,7 +43,36 @@ export function findMutualOccultations(a, b, startTT, endTT) {
 }
 export * from './coordinates.mjs';
 export { historicalTT } from './historical-time.mjs';
-import { createHistory } from './history.mjs';
+import { createHistory, createFuture, createDaily } from './history.mjs';
+import { createHistoricalHouses } from './historical-houses.mjs';
+import { extendedStations } from './extended-stations.mjs';
+let futureModel;
+let oldHouses;
+export function historicalHousesUT(...args) {
+    return (oldHouses ??= createHistoricalHouses(read('orientation29.bin')))(...args);
+}
+export function futureLongitudeTT(jdTT, id) {
+    return (futureModel ??= createFuture(read('future29.bin')))(jdTT, id);
+}
+let dailyPast;
+let dailyFuture;
+export function dailyLongitudeTT(jdTT, id) {
+    if (jdTT >= 2378527.5 && jdTT < 2415020.5)
+        return (dailyPast ??= createDaily(read('past-daily29.bin'), 'past'))(jdTT, id);
+    if (jdTT >= 2488434.5 && jdTT < 2524228.5)
+        return (dailyFuture ??= createDaily(read('future-daily29.bin'), 'future'))(jdTT, id);
+    throw RangeError('Unsupported daily date');
+}
+export function historicalStationsTT(id, startTT, endTT) {
+    if (startTT < 2378527.5 || endTT > 2415020.5)
+        throw RangeError('Unsupported history interval');
+    return extendedStations(dailyLongitudeTT, id, startTT, endTT);
+}
+export function futureStationsTT(id, startTT, endTT) {
+    if (startTT < 2488434.5 || endTT > 2524228.5)
+        throw RangeError('Unsupported future interval');
+    return extendedStations(dailyLongitudeTT, id, startTT, endTT);
+}
 let historicalModel;
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
 export function historicalLongitudeTT(jdTT, id) {

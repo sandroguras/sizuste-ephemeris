@@ -61,3 +61,7 @@ const historicSpeed: number = historicalLongitudeTT(epoch.jdTT, 1).speed;
 const loadHistory: typeof createHistory = createHistory;
 // @ts-expect-error A UT1 date needs explicit time-scale inputs.
 historicalTT(1850, 1, 1, 0);
+import { historicalHousesUT, historicalStationsTT, futureStationsTT, futureLongitudeTT } from 'sizuste-ephemeris';
+const historicCusp: number = historicalHousesUT(2400000, 5, 40, 20).cusps[0];
+const stationDirection: boolean = historicalStationsTT(2, 2400000, 2400365)[0].retrograde;
+const futureSpeed: number = futureLongitudeTT(futureStationsTT(2, 2500000, 2500365)[0].jdTT, 2).speed;

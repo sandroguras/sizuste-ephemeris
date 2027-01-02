@@ -45,7 +45,11 @@ const optional = new Set(
 		.flat()
 		.map((f) => 'data/' + f)
 );
-const external = new Set([...packs.minor26, ...packs.history28].map((f) => 'data/' + f));
+const external = new Set(
+	[...packs.minor26, ...packs.history28, ...packs.rates29, ...packs.future29, ...packs.orientation29].map(
+		(f) => 'data/' + f
+	)
+);
 for (const file of optional) assert.equal(full.paths.includes(file), !external.has(file), file);
 for (const file of full.paths) if (file !== 'package.json' && !optional.has(file)) copy(coreDir, file);
 const coreName = 'sizuste-ephemeris-core';
@@ -69,7 +73,7 @@ for (const [group, files] of Object.entries(packs)) {
 	});
 	extras[group] = pack(dir).archive;
 }
-const { history28, minor26, ...bundled } = extras;
+const { history28, minor26, rates29, future29, orientation29, ...bundled } = extras;
 const sample = `
  import assert from 'node:assert/strict';
  import * as s from 'PACKAGE';
@@ -119,6 +123,13 @@ for (const [name, archive] of [
 	run(extended + installed26 + 'assert.throws(()=>s.historicalLongitudeTT(2400000,0),/sizuste-data-history28/);');
 	npm(dir, 'install', history28);
 	run('assert(Number.isFinite(s.historicalLongitudeTT(2400000,0).lon));');
+	run(
+		'assert.throws(()=>s.futureLongitudeTT(2500000,0),/sizuste-data-future29/);assert.throws(()=>s.historicalHousesUT(2400000,5,40,20),/sizuste-data-orientation29/);'
+	);
+	npm(dir, 'install', rates29, future29, orientation29);
+	run(
+		'assert.equal(s.historicalHousesUT(2400000,5,40,20).cusps.length,12);assert(s.futureStationsTT(2,2500000,2500365).length>0);assert(s.historicalStationsTT(2,2400000,2400365).length>0);'
+	);
 	const api = readFileSync('tests/api.mts', 'utf8').replaceAll(pkg.name, name);
 	writeFileSync(resolve(dir, 'api.mts'), api);
 	execFileSync(

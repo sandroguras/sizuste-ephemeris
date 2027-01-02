@@ -116,3 +116,20 @@ const moon = historicalLongitudeTT(time.jdTT, 1)
 `historicalLongitudeTT` takes a TT Julian day and an integer from 0 through 9 (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto). It returns apparent geocentric ecliptic longitude of date in degrees as `lon` and its interpolated derivative in degrees per TT day as `speed`. It loads the optional `history28` table once. For an application managing its own data, import `createHistory` from `sizuste-ephemeris/history` and pass the bytes of `history28.bin` to get the same evaluator. The raw factory checks structure. Verify the checksum before calling it with external bytes.
 
 The standard chart and `positionTT` ranges are unchanged. Treat rates as estimates near stationary points. Only longitude has independent reference scores.
+
+## Phase 29 extended dates
+
+The optional Node entry points use Julian days and the same body IDs as Phase 28.
+
+- `historicalHousesUT` takes UT1, TT minus UT1 in seconds, latitude, east longitude and a house system (default Placidus). Both UT1 and TT must be in [2378527.5, 2415020.5). The orientation29 table supplies daily nutation and equinox corrections. The 18 house systems use the same polar fallback rules as `housesARMC`. To study uncertainty in UT1 at fixed TT, shift UT1 by the time error and subtract the same seconds from ΔT.
+- `futureLongitudeTT` uses future29 for IDs 0–9 in [2488434.5, 2524228.5), January 2101 through December 2198. Its result matches the shape of `historicalLongitudeTT`. For portable use pass the binary table to `createFuture` from `sizuste-ephemeris/history`.
+- `dailyLongitudeTT` uses rates29 for IDs 2–9 in either extended range. It returns longitude in degrees and speed in degrees per TT day. The daily grid is denser than the compact longitude tables, so the two results can differ slightly. Pass each daily table separately to `createDaily(bytes, period)` using period `'past'` or `'future'`.
+- `historicalStationsTT` and `futureStationsTT` take a planet ID 2–9, inclusive start TT and exclusive end TT within their respective period. Each returns an ordered array of `{ jdTT, lon, retrograde }` where the boolean gives the new direction. Both use only rates29.
+
+```ts
+import { historicalHousesUT, futureStationsTT } from 'sizuste-ephemeris'
+const houses = historicalHousesUT(2400000, 5, 40, 20, 'equal')
+const mercury = futureStationsTT(2, 2500000, 2500365)
+```
+
+The sample ΔT is illustrative. No time zone, civil-calendar reform or predicted Earth rotation model is implied.
