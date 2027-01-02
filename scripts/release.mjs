@@ -214,6 +214,11 @@ const sample = `
  assert.equal(s.buildVedicChart({jdUT:2451545,...site,node:'true',day:null}).grahas.length,9);
  const unified=(jdUT,deltaTSeconds)=>({jdUT,deltaTSeconds,...site,timeKnown:true,settings:c.input.settings});
  assert.deepEqual(s.buildUnifiedChart(unified(2451545)).points,c.points);
+ const old=s.historicalInstant('julian',s.astronomicalYear(585,'BCE'),5,28,43200);
+ assert.equal(old.jdUT1,1507900);
+ assert(old.uncertaintySeconds>0&&old.earliestTT<old.jdTT&&old.jdTT<old.latestTT);
+ const born=s.historicalInstant('julian',1850,3,3,45000);
+ const range=(houses,known)=>s.houseUncertainty(houses,{jdUT1:born.jdUT1,deltaTSeconds:born.deltaTSeconds,deltaTUncertaintySeconds:born.uncertaintySeconds,clockUncertaintySeconds:600,known});
 `;
 // Read the optional tables through the portable loader, as a browser application would.
 const portable = `
@@ -226,9 +231,14 @@ const portable = `
  });
  for(const input of [unified(2400000,5),unified(2451545),unified(2500000,100)])
   assert.deepEqual(await charts.build(input),s.buildUnifiedChart(input));
+ const c52=await import('PACKAGE/chronology');
+ assert.deepEqual(c52.historicalInstant('julian',1850,3,3,45000),born);
+ const houses52=c52.createHistoricalHouses(await readFile(new URL(import.meta.resolve('sizuste-data-orientation29/data/orientation29.bin'))));
+ for(const known of ['UT1','TT'])
+  assert.deepEqual(range((ut,dt)=>houses52(ut,dt,40,20),known),range((ut,dt)=>s.historicalHousesUT(ut,dt,40,20),known));
 `;
 const extended = `
- for(const sub of ['browser','unified','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
+ for(const sub of ['browser','unified','chronology','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
  assert.equal(s.solarPathUT(2460409.26,10).kind,"total");
  assert.equal(s.solarMapUT(2460409.26,[{lat:32.78,lon:-96.8}])[0].maximumVisible.obscuration,1);
  assert(Number.isFinite(s.visibilityUT(2451545,"Sirius",site).altitude));
@@ -276,7 +286,7 @@ for (const [name, archive] of [
 	);
 	npm(dir, 'install', rates29, future29, orientation29);
 	run(
-		'assert.equal(s.historicalHousesUT(2400000,5,40,20).cusps.length,12);assert(s.futureStationsTT(2,2500000,2500365).length>0);assert(s.historicalStationsTT(2,2400000,2400365).length>0);'
+		'assert.equal(s.historicalHousesUT(2400000,5,40,20).cusps.length,12);assert(s.futureStationsTT(2,2500000,2500365).length>0);assert(s.historicalStationsTT(2,2400000,2400365).length>0);const turned=range((ut,dt)=>s.historicalHousesUT(ut,dt,40,20),"UT1");assert(turned.mc.minus>2&&turned.mc.plus>2&&turned.cusps.length===12);'
 	);
 	run(
 		'assert.throws(()=>s.extendedMinorTT(2400000,1),/sizuste-data-minor30/);assert.throws(()=>s.localSolarContactsTT(2458798,2458800,{lat:0,lon:0}),/sizuste-data-windows30/);assert.throws(()=>s.solarContactsTT(2458849,2458850),/sizuste-data-windows30/);assert.throws(()=>s.boundaryLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.limbLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.preciseLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.futureHousesUT(2500000,100,40,20),/sizuste-data-rotation30/);'

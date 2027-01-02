@@ -49,6 +49,9 @@ jobs:
       - run: node scripts/check50.mts --runtime .cache/base49
       - run: node scripts/check42.mts --phase50
       - run: node scripts/check50.mts
+      - run: node scripts/check52.mts
+      - run: node scripts/spread52.mts
+      - run: node scripts/envelope52.mts
       - run: sha256sum -c data/SHA256SUMS
       - run: npm run release:dry-run
       - run: bun scripts/consumer33.mts

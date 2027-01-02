@@ -7,7 +7,7 @@ export declare function searchEclipses(state: State, start: number, end: number,
     gamma: number;
 }[];
 export declare function lunarContacts(state: Equator, seed: number): {
-    readonly type: "total" | "penumbral" | "partial";
+    readonly type: "total" | "partial" | "penumbral";
     readonly times: {
         peak: number;
         p1?: number;

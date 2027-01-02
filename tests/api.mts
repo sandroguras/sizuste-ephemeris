@@ -121,3 +121,42 @@ buildUnifiedChart({ ...request51, settings: { ...request51.settings, houseSystem
 // @ts-expect-error The standard engine is required.
 createUnifiedChart({ load: async () => new Uint8Array() });
 void [house51, period51, inputs51, pending51, code51];
+
+import {
+	astronomicalYear,
+	calendarFromJD,
+	convertCalendar,
+	historicalDeltaT,
+	historicalInstant,
+	houseUncertainty,
+	type AngleRange,
+	type Calendar,
+	type HistoricalInstant
+} from 'sizuste';
+import * as chronology from 'sizuste/chronology';
+const calendar52: Calendar = 'julian';
+const birth52: HistoricalInstant = historicalInstant(calendar52, 1850, 3, 3, 45000);
+const range52 = houseUncertainty((ut, dt) => historicalHousesUT(ut, dt, 59.9, 30.3), {
+	jdUT1: birth52.jdUT1,
+	deltaTSeconds: birth52.deltaTSeconds,
+	deltaTUncertaintySeconds: birth52.uncertaintySeconds,
+	clockUncertaintySeconds: 600,
+	known: 'UT1'
+});
+const ascendant52: AngleRange | null = range52.asc;
+// The result keeps the type of the houses function.
+const sun52: number = range52.nominal.cusps[0];
+const year52: number = convertCalendar({ year: astronomicalYear(1, 'BCE'), month: 1, day: 1 }, 'julian', 'gregorian').year;
+const seconds52: number = calendarFromJD('1582', 2299160.5).seconds;
+const nasa52: number = historicalDeltaT(2400000, { model: '2006' }).publishedErrorSeconds;
+// @ts-expect-error Only the NASA model of 2006 is included.
+historicalDeltaT(2400000, { model: '2020' });
+const kind52: 'published-error' | 'model-spread' | 'supplied' = birth52.uncertaintyKind;
+// Both entry points share their types, and the portable one builds houses from bytes.
+const same52: chronology.HistoricalInstant = birth52;
+const houses52: chronology.HistoricalHouses = chronology.createHistoricalHouses(new Uint8Array(0));
+// @ts-expect-error The calendar has no default.
+chronology.calendarToJD(1850, 3, 3);
+// @ts-expect-error State which time scale is known.
+houseUncertainty(houses52, { jdUT1: 2400000, deltaTSeconds: 5, deltaTUncertaintySeconds: 1 });
+void [ascendant52, sun52, year52, seconds52, nasa52, kind52, same52];
