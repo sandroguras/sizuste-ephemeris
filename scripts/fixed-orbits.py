@@ -94,7 +94,11 @@ with (dest/'orbits.bin').open('wb') as out:
     out.write(np.rint(np.degrees(dp)*3600*1e6).astype('<i4').tobytes())
 for i,n in [(5,72),(6,72),(7,42),(8,60),(9,42)]:
     meta['centers'][i]=center(i,n)
-    if i in (7, 8):
+    if i == 7:
+        from uranus46 import refine
+        prior = json.loads(Path("tests/fixtures/uranus45.json").read_text())
+        meta['centers'][i] = refine(prior, rotation, Path(".cache/lab"))
+    if i == 8:
         from outer45 import refit
         meta['centers'][i] = refit(meta['centers'][i], np.fromfile(base/f'center{i}.bin', '<f8').reshape(-1, 7), rotation, i, Path(".cache/lab"))
     if i in (5, 6, 9):

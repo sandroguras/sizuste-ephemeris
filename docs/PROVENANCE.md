@@ -348,3 +348,23 @@ python3 scripts/outer45.py .cache/rebuilt45/orbits.json "$LAB" .cache/lab .cache
 ```
 
 For the comparison, run `python3 scripts/reference44.py --phase45` and repeat with `--phase45-validation`. The first 40 epochs informed development. The other 24 epochs were sampled separately after fitting. Both use Horizons vectors and independent orbital elements as in Phase 42. The previous two byte ranges and associated metadata are recorded under tests/fixtures for offline comparisons. Run `node scripts/check45.mts --write` to compare against v0.44.0 and `node scripts/check42.mts --phase45 --bench` to benchmark stock Swiss WASM. Repeat the latter with `--satellites` instead of `--bench` to compare states with the five optional satellite files. The common solver isolates differences in the inputs. The data are correlated with the JPL ephemerides underlying both libraries.
+
+## Phase 46
+
+[Grid generator](../scripts/grid46.mjs) requests geometric Uranus (799) offsets from system barycenter 7 in the J2000 equatorial frame from JPL Horizons. Twelve consecutive chunks at 120-minute spacing start at JD 2415003.5 TDB. Dropping each right endpoint leaves 881,280 states. They stay in the build cache.
+
+[Fit](../scripts/uranus46.py) rotates to the ecliptic and retains the first 42 frequencies of the archived v0.45 center. It searches the combined position and velocity residual spectrum for 104 more frequencies. Newton refinement and the joint least-squares fit use a fixed seeded subset of 180,000 samples. A day of velocity receives the same weight as a displacement. Amplitudes are rounded to 0.1 mm and angular frequencies to 13 decimal places in radians per day.
+
+Starting with the Phase 45 tracks and the existing Python environment, run the following from the repository root. The grid generator and both reference commands contact Horizons.
+
+```sh
+mkdir -p .cache/lab
+node scripts/grid46.mjs
+python3 scripts/uranus46.py .cache/lab data/orbits.json
+python3 scripts/reference44.py --phase46
+python3 scripts/reference44.py --phase46-validation
+```
+
+Run `node scripts/check46.mts --write` to compare the archived and current Uranus centers against seven sets of off-grid heliocentric states and independently optimized bounds. The new dates use separate 40 and 24 epoch grids. These are numerical checks against the same ephemeris family used for fitting. Earlier grids informed model development. Pooled medians, p95 and maxima must improve, as must medians on each new grid.
+
+Use `node scripts/check42.mts --phase46 --bench` for stock Swiss timings and repeat with `--satellites` instead of `--bench` for the matched state comparison using the Phase 45 satellite files. State comparisons depend on the available center corrections. The browser benchmark measures the ordinary chart path separately.

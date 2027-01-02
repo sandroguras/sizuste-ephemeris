@@ -1,4 +1,4 @@
-# Roadmap after Phase 44
+# Roadmap after Phase 46
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Validate cusp rates near polar boundaries against independent references.
-6. **Phase 46 · Uranus velocity.** Investigate the increase in median Uranus velocity and distance errors. Compare candidate fits against untouched dates, including measured position, velocity and bound tails. Keep the chart transfer and cold start gates.
+6. **Phase 47 · Outer planet outliers.** Diagnose the remaining 530 km worst Uranus bound error and test the denser sampling method on Neptune. Compare fresh dates, velocity tails and changing-epoch costs within the optional data budget.
 
 ## Optional performance experiments
 

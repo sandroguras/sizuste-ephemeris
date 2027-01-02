@@ -17,6 +17,12 @@ if '--phase45' in sys.argv:
 if "--phase45-validation" in sys.argv:
     suffix = "45b"
     epochs = [2415020.5 + (k + .68729)*73414/24 for k in range(24)]
+if '--phase46' in sys.argv:
+    suffix = '46'
+    epochs = [2415020.5 + (k + .34717)*73414/40 for k in range(40)]
+if '--phase46-validation' in sys.argv:
+    suffix = '46b'
+    epochs = [2415020.5 + (k + .93614)*73414/24 for k in range(24)]
 for target in range(199, 1000, 100):
     for mode in ('VECTORS', 'ELEMENTS'):
         path = Path(f'.cache/lab/{mode}{suffix}-{target}.txt')
