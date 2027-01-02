@@ -34,14 +34,15 @@ assert.ok(
 );
 assert.notDeepEqual(orbits.centers[jupiter], previous, 'The Jupiter center has not changed');
 
-// Both engines share every table except the Jupiter and Pluto centers.
+// Hold Neptune at its archived value on both sides of the Jupiter/Pluto
+// comparison. A moving third planet can determine both middle observations
+// of the all-planet median. Test today's aggregate separately against v0.47.
+const shared = { ...orbits.centers, 8: load<CenterModel>('tests/fixtures/neptune47.json') };
 const engines: Record<string, OrbitFunction> = {
-	current: makeHeliocentric(natal, orbits, bytes).fixed,
-	baseline: makeHeliocentric(
-		natal,
-		{ ...orbits, centers: { ...orbits.centers, [jupiter]: previous, 9: pluto } },
-		bytes
-	).fixed
+	latest: makeHeliocentric(natal, orbits, bytes).fixed,
+	current: makeHeliocentric(natal, { ...orbits, centers: shared }, bytes).fixed,
+	baseline: makeHeliocentric(natal, { ...orbits, centers: { ...shared, [jupiter]: previous, 9: pluto } }, bytes)
+		.fixed
 };
 const names = Object.keys(engines);
 
@@ -151,6 +152,8 @@ for (const [fixture, { length }] of Object.entries(fixtures)) {
 		const counts = Object.entries(errors[name]).filter(([key]) => key.startsWith(fixture + '/'));
 		assert.deepEqual(Object.fromEntries(counts.map(([key, e]) => [key.slice(fixture.length + 1), e.n])), expected);
 	}
+	const aggregate = fixture + '/maximum/all';
+	assert.ok(errors.latest[aggregate].median < errors.current[aggregate].median, aggregate + ' vs v0.47');
 	// Guard both refits against the preceding stable release.
 	for (const key of ['sun/km', 'sun/mps', 'pluto/km', 'pluto/mps', 'maximum/all', 'relative/' + jupiter]) {
 		const path = fixture + '/' + key;

@@ -26,6 +26,8 @@ export interface CenterModel {
 	terms: readonly CenterTerm[];
 	/** Four-day offset, with cosine then sine series for each axis. */
 	block?: { rate: number; coeff: readonly number[] };
+	/** Neptune's two-day offsets in the same quadrature layout. */
+	waves?: readonly { rate: number; coeff: readonly number[] }[];
 }
 
 /** Center models by body ID. Bodies without a correction are absent. */
@@ -203,19 +205,26 @@ export function fixedOrbits(
 		if (center) {
 			const time = tt - 2451545 + delta;
 			const q = displacement(center, time, 1);
-			if (center.block) {
-				// TDB anchor of a complete four-day block. Hold its phase fixed
-				// within the interval and scale d/dx by dx/d(day) = 1/2.
-				const start = 4 * Math.floor((time + 36538.5) / 4) - 36538.5;
-				const x = (time - start) / 2 - 1;
-				const { rate, coeff } = center.block;
-				const c = Math.cos(start * rate),
-					s = Math.sin(start * rate);
-				for (let axis = 0; axis < 3; axis++) {
-					const a = series(coeff, axis * 16, 16, x);
-					const b = series(coeff, (axis + 3) * 16, 16, x);
-					position[axis] += c * a.value + s * b.value;
-					velocity[axis] += (c * a.slope + s * b.slope) / 2;
+			if (center.block || center.waves) {
+				// Use the phase at the left TDB endpoint. The series derivative
+				// is with respect to normalized time, so scale it by 2/width.
+				const width = center.waves ? 2 : 4;
+				const start = width * Math.floor((time + 36538.5) / width) - 36538.5;
+				const x = ((time - start) * 2) / width - 1;
+				const count = center.waves?.length ?? 1;
+				for (let k = 0; k < count; k++) {
+					const wave = center.waves ? center.waves[k] : center.block;
+					if (!wave) continue;
+					const { rate, coeff } = wave;
+					const n = coeff.length / 6;
+					const c = Math.cos(start * rate),
+						s = Math.sin(start * rate);
+					for (let axis = 0; axis < 3; axis++) {
+						const a = series(coeff, axis * n, n, x);
+						const b = series(coeff, (axis + 3) * n, n, x);
+						position[axis] += c * a.value + s * b.value;
+						velocity[axis] += ((c * a.slope + s * b.slope) * 2) / width;
+					}
 				}
 			}
 			position[0] += q.x;

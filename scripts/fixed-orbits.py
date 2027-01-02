@@ -94,7 +94,10 @@ with (dest/'orbits.bin').open('wb') as out:
     out.write(np.rint(np.degrees(dp)*3600*1e6).astype('<i4').tobytes())
 for i,n in [(5,72),(6,72),(7,42),(8,60),(9,42)]:
     meta['centers'][i]=center(i,n)
-    if i in (7, 8):
+    if i == 8:
+        from neptune48 import fit as fit_neptune
+        meta['centers'][i] = fit_neptune(rotation, Path(".cache/lab"))
+    if i == 7:
         from outer47 import fit
         meta['centers'][i] = fit(i, rotation, Path(".cache/lab"))
     if i in (5, 6, 9):
