@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Validate cusp rates near polar boundaries against independent references.
-6. **Phase 45 · Neptune and Uranus.** Investigate large outer-planet distance errors, starting with Neptune velocity. Validate against independent dates and preserve chart payload and cold performance.
+6. **Phase 46 · Uranus velocity.** Investigate the increase in median Uranus velocity and distance errors. Compare candidate fits against untouched dates, including measured position, velocity and bound tails. Keep the chart transfer and cold start gates.
 
 ## Optional performance experiments
 
