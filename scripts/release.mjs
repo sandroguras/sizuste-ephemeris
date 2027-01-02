@@ -261,11 +261,11 @@ for (const [name, archive] of [
 		'assert.equal(s.historicalHousesUT(2400000,5,40,20).cusps.length,12);assert(s.futureStationsTT(2,2500000,2500365).length>0);assert(s.historicalStationsTT(2,2400000,2400365).length>0);'
 	);
 	run(
-		'assert.throws(()=>s.extendedMinorTT(2400000,1),/sizuste-data-minor30/);assert.throws(()=>s.solarContactsTT(2458849,2458850),/sizuste-data-windows30/);assert.throws(()=>s.boundaryLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.limbLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.preciseLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.futureHousesUT(2500000,100,40,20),/sizuste-data-rotation30/);'
+		'assert.throws(()=>s.extendedMinorTT(2400000,1),/sizuste-data-minor30/);assert.throws(()=>s.localSolarContactsTT(2458798,2458800,{lat:0,lon:0}),/sizuste-data-windows30/);assert.throws(()=>s.solarContactsTT(2458849,2458850),/sizuste-data-windows30/);assert.throws(()=>s.boundaryLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.limbLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.preciseLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.futureHousesUT(2500000,100,40,20),/sizuste-data-rotation30/);'
 	);
 	npm(dir, 'install', windows30, rotation30, minor30);
 	run(
-		'assert.equal(s.solarContactsTT(2458798,2458800,2)[0].kind,"transit");assert.ok(Number.isFinite(s.boundaryLongitudeTT(2379364.3813476562,2).speed));assert.ok(Number.isFinite(s.limbLongitudeTT(2379364.3813476562,2).speed));assert.equal(s.extendedChartUT(2400000,5,40,20).bodies.length,15);assert.equal(s.extendedChartUT(2500000,100,40,20).bodies.length,15);'
+		'assert.equal(s.localSolarContactsTT(2458798,2458800,{lat:0,lon:0})[0].id,2);assert.equal(s.solarContactsTT(2458798,2458800,2)[0].kind,"transit");assert.ok(Number.isFinite(s.boundaryLongitudeTT(2379364.3813476562,2).speed));assert.ok(Number.isFinite(s.limbLongitudeTT(2379364.3813476562,2).speed));assert.equal(s.extendedChartUT(2400000,5,40,20).bodies.length,15);assert.equal(s.extendedChartUT(2500000,100,40,20).bodies.length,15);'
 	);
 	run(
 		'assert.equal(s.extendedChartWithAspectsUT(2400000,5,40,20,{node:false}).bodies.length,15);assert.throws(()=>s.extendedNodeTT(2400000),/sizuste-data-nodes31/);'

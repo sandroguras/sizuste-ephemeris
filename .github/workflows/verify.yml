@@ -20,6 +20,7 @@ jobs:
       - run: node scripts/check36.mts --gate
       - run: node scripts/check37.mts --gate
       - run: node scripts/check38.mts --gate
+      - run: node scripts/check39.mts --gate
       - run: sha256sum -c data/SHA256SUMS
       - run: npm run release:dry-run
       - run: bun scripts/consumer33.mts

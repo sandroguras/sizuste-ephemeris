@@ -197,3 +197,12 @@ const chart = extendedChartWithAspectsUT(2400000, 5, 40, 20, {
 ```
 
 `extendedAspects` takes points with unique names, longitude (lon) and speed plus optional settings as above. It skips the inherent north-node/south-node opposition. Default orbs in degrees are 8 for conjunction and opposition, 7 for square and trine, 5 for sextile. Optional minor aspects use 2 except quincunx at 3. Motion uses instantaneous relative speed and signed angular residual. An applying aspect can reverse before exact contact.
+
+### Local planetary transits
+
+`localSolarContactsTT` takes (startTT, endTT, site, id?) with the same dates and first-contact interval convention as `solarContactsTT`. Omit the ID for both Mercury (2) and Venus (3). Supply a WGS84 site with latitude and east longitude in degrees (±90 and ±180), plus optional height in meters from −500 to 10,000. The default is sea level. Requires matching windows30 data. Times are geometric, including night-side contacts. Check the solar altitude separately for visibility.
+
+```ts
+import { localSolarContactsTT } from 'sizuste'
+const events = localSolarContactsTT(2458798, 2458800, {lat: 47.01, lon: 28.86, height: 80}, 2)
+```
