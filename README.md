@@ -93,7 +93,7 @@ const moon = bodyPosition(2451545, 'moon', 'tropical');
 
 The module also exports `buildChart`, `buildVedicChart` and `houseData`. Only the table files are fetched. Inputs and calculations stay on the device. The Node entry point loads these tables automatically and loads the larger state and orbit tables on first use.
 
-For dates from 1800-02-01 through 2198-12-31 use `sizuste/unified`. It fetches the extra tables only for charts outside 1900–2100 and leaves this module as it is. See [unified charts](docs/API.md#unified-charts).
+For dates from 1600-01-01 through 2198-12-31 use `sizuste/unified`. It fetches the extra tables only for charts outside 1900–2100 and leaves this module as it is. See [unified charts](docs/API.md#unified-charts).
 
 ## API
 
@@ -104,7 +104,7 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 | `bodyPosition(jdUT, name, zodiac)` | Apparent longitude and signed speed |
 | `houseData(jdUT, lat, lon, system, zodiac)` | Twelve cusps, Ascendant, MC, Vertex and system used |
 | `buildChart(input)` | Points, signs, houses, aspects, applying flags and retrograde status |
-| `buildUnifiedChart(input)` | The same chart for 1800-02-01 through 2198-12-31, with caller-supplied ΔT and optional packs outside 1900–2100 |
+| `buildUnifiedChart(input)` | The same chart for 1600-01-01 through 2198-12-31, with caller-supplied ΔT and optional packs outside 1900–2100 |
 | `historicalInstant(calendar, year, month, day, secondsUT1)` | UT1, TT and TDB for a Julian or Gregorian date from −1999 to 2018, with estimated ΔT and its uncertainty |
 | `houseUncertainty(houses, input)` | How far each cusp can move when the time or ΔT is uncertain |
 | `buildVedicChart(input)` | Lagna, grahas, nakshatras, padas, Navamsa, drishti and dasha calculations |
@@ -118,6 +118,19 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 53 charts from 1600
+
+[API and example](docs/API.md#phase-53-dates-from-1600) · [Sources and limits](docs/PROVENANCE.md#phase-53) · [Full evidence](benchmarks/history53.md)
+
+[Unified charts](docs/API.md#unified-charts) now start on 1 January 1600 (Gregorian) and have no gap up to the end of 2198. Dates before February 1800 need the optional early53 pack, 4.8 MB unpacked. It holds the Sun, Moon, planets, both lunar nodes and house orientation. **Chiron, Ceres, Pallas, Juno, Vesta and mean Lilith are missing there**, and charts say so. The standard chart and its download are unchanged.
+
+| Compared with JPL Horizons | Values | Median | 95% | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Sun to Pluto on 240 random dates | 2,400 | 0.0018″ | 0.0045″ | 0.069″ |
+| Planets near the Sun, outside its disk | 701 | 0.0019″ | 0.0086″ | 0.254″ |
+
+Horizons and these tables share JPL data, so this is agreement, not observational accuracy. At 1800-02-01 no body jumps by more than 0.0005″. In practice ΔT and the recorded birth time limit these charts: ΔT is uncertain by about 40 s in 1600, which moves the Moon by about 22″.
 
 ## Phase 52 calendars and historical time
 
@@ -144,7 +157,7 @@ Houses follow the rotation of the Earth. For a time read from the Sun or a local
 
 The Ascendant column is the largest movement to one side over 96 times in one day. After about 240 CE the uncertainty is mostly our own envelope around the differences between analyses, marked `uncertaintyKind: 'model-spread'`. It is not a published error or a strict limit.
 
-Calendar dates agree with ERFA, the JPL calendar service and Swiss Ephemeris on every date tested. ΔT uses NASA's 2006 polynomials to 2004 and observed values from 2005 to 2018. The observed values agree with the IERS file. For two of nine old eclipse records the model is below the published limits. It misses 1514 by 93 s, which is 4.7 times NASA's error, and 1567 by 1 to 7 s, which is well within that error. Most of the others set only wide limits, so they are weak evidence for the model, and the Babylonian record is not verified. House ranges agree with two separate calculations. Sizuste's own houses still start in February 1800.
+Calendar dates agree with ERFA, the JPL calendar service and Swiss Ephemeris on every date tested. ΔT uses NASA's 2006 polynomials to 2004 and observed values from 2005 to 2018. The observed values agree with the IERS file. For two of nine old eclipse records the model is below the published limits. It misses 1514 by 93 s, which is 4.7 times NASA's error, and 1567 by 1 to 7 s, which is well within that error. Most of the others set only wide limits, so they are weak evidence for the model, and the Babylonian record is not verified. House ranges agree with two separate calculations. [Phase 53](#phase-53-charts-from-1600) extends Sizuste's own houses back to 1600.
 
 ## Phase 50 outer planets
 
@@ -698,7 +711,7 @@ The paged browser chart uses **1,401,467 / 2,089,987 Brotli bytes**. Median long
 
 ## Phase 32 npm preparation
 
-The private checkout produces 16 staged archives including the full engine, core engine and 14 optional packs. Each includes license notices. CI checks both installation layouts and runs an offline npm publication rehearsal. Read the [release guide](docs/NPM.md) and [outstanding provenance checks](docs/PROVENANCE.md#phase-32-distribution-review).
+The private checkout produces 17 staged archives including the full engine, core engine and 15 optional packs. Each includes license notices. CI checks both installation layouts and runs an offline npm publication rehearsal. Read the [release guide](docs/NPM.md) and [outstanding provenance checks](docs/PROVENANCE.md#phase-32-distribution-review).
 
 ### Phase 32 chart results
 
@@ -998,6 +1011,7 @@ npm install --offline ./sizuste-core-0.50.0-rc.1.tgz ./sizuste-data-motion-0.50.
 | sizuste-data-orientation29 | 0.32 | Historical house orientation |
 | sizuste-data-future29 | 0.55 | Compact 2101–2198 longitudes |
 | sizuste-data-history28 | 0.56 | Optional nineteenth-century longitudes |
+| sizuste-data-early53 | 4.74 | Longitudes, lunar nodes and house orientation for 1600 to January 1800 |
 | sizuste-data-minor26 | 1.86 | Eight additional minor planets |
 
 The core package resolves external tables on demand and verifies each against the bundled checksum manifest. It never fetches packages. Composite events may require several packs. The normal Git installation remains self-contained. The browser download is measured separately from npm archives.

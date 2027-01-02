@@ -94,6 +94,25 @@ let preciseModel;
 export function preciseLongitudeTT(jdTT, id) {
     return (preciseModel ??= createSolarWindow(read('windows30.bin'), dailyLongitudeTT))(jdTT, id);
 }
+import { createEarlyHouses, createEarlyLongitudes, createEarlyNodes } from './early53.mjs';
+let earlyModel;
+let earlyNodes;
+let earlyHouses;
+/** Sun (0) to Pluto (9) for 1600-01-01 to 1800-02-01, refined near the Sun. */
+export function earlyLongitudeTT(jdTT, id) {
+    return (earlyModel ??= createSolarWindow(read('early-windows53.bin'), createEarlyLongitudes(read('early-longitude53.bin'))))(jdTT, id);
+}
+export function earlyNodeTT(jdTT, kind = 'true') {
+    return (earlyNodes ??= createEarlyNodes(read('early-nodes53.bin')))(jdTT, kind);
+}
+export function earlyHousesUT(...args) {
+    return (earlyHouses ??= createEarlyHouses(read('early-rotation53.bin')))(...args);
+}
+export function earlyStationsTT(id, startTT, endTT) {
+    if (startTT < 2305447.5 || endTT > 2378527.5)
+        throw RangeError('Unsupported early interval');
+    return extendedStations(earlyLongitudeTT, id, startTT, endTT);
+}
 let historicalModel;
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
 export function historicalLongitudeTT(jdTT, id) {
@@ -397,9 +416,9 @@ export function extendedNodeTT(jdTT, kind = 'true') {
 }
 export { extendedChartWithAspectsUT, extendedChartUT } from './extended-chart.mjs';
 import { extendedChart, prepareChart, standardChart } from './unified-assembly.mjs';
-export { chartPeriod, UnifiedChartError } from './unified-assembly.mjs';
+export { chartCoverage, chartPeriod, UnifiedChartError } from './unified-assembly.mjs';
 /**
- * One chart call for 1800-02-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
+ * One chart call for 1600-01-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
  * result of buildChart. Other dates need `deltaTSeconds` and read their optional tables on demand.
  *
  * @throws UnifiedChartError for invalid input, before any optional table is read.
@@ -408,6 +427,13 @@ export function buildUnifiedChart(input) {
     const request = prepareChart(input);
     if (request.period === 'standard')
         return standardChart(request, { buildChart, skyFrame });
+    if (request.period === 'early')
+        return extendedChart(request, {
+            luminary: earlyLongitudeTT,
+            planet: earlyLongitudeTT,
+            node: earlyNodeTT,
+            houses: earlyHousesUT
+        });
     const past = request.period === 'historical';
     return extendedChart(request, {
         luminary: past ? historicalLongitudeTT : futureLongitudeTT,

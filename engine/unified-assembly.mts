@@ -18,7 +18,7 @@ import {
 import { cuspDirection, houseAt } from './house-membership.mjs';
 import { systems } from './scripts/ephemeris-lab/natal/houses.mjs';
 
-export type ChartPeriod = 'historical' | 'standard' | 'future';
+export type ChartPeriod = 'early' | 'historical' | 'standard' | 'future';
 
 /** House systems of the extended periods that the standard chart lacks. */
 export type ExtendedHouseSystem =
@@ -80,11 +80,56 @@ export class UnifiedChartError extends RangeError {
 	}
 }
 
-const periods: readonly (readonly [period: ChartPeriod, start: number, end: number])[] = [
-	['historical', 2378527.5, 2415020.5],
-	['standard', 2415020.5, 2488434.5],
-	['future', 2488434.5, 2524228.5]
-];
+/** What charts of one period can contain. */
+export interface ChartCoverage {
+	readonly period: ChartPeriod;
+	/** First UT Julian day. */
+	readonly start: number;
+	/** End of the period, excluded. */
+	readonly end: number;
+	/** Whether `deltaTSeconds` is required. Otherwise it is rejected. */
+	readonly needsDeltaT: boolean;
+	readonly zodiacs: readonly ChartSettings['zodiac'][];
+	/** Standard bodies without data. Charts leave them out, also when the input asks for them. */
+	readonly unavailable: readonly BodyId[];
+}
+
+const extendedPeriod = (
+	period: ChartPeriod,
+	start: number,
+	end: number,
+	unavailable: BodyId[] = ['lilith']
+): ChartCoverage =>
+	Object.freeze({
+		period,
+		start,
+		end,
+		needsDeltaT: true,
+		zodiacs: Object.freeze(['tropical'] as const),
+		unavailable: Object.freeze(unavailable)
+	});
+/** Every period in order of date, without gaps. */
+export const chartCoverage: readonly ChartCoverage[] = Object.freeze([
+	extendedPeriod('early', 2305447.5, 2378527.5, ['lilith', 'chiron', 'ceres', 'pallas', 'juno', 'vesta']),
+	extendedPeriod('historical', 2378527.5, 2415020.5),
+	Object.freeze({
+		period: 'standard',
+		start: 2415020.5,
+		end: 2488434.5,
+		needsDeltaT: false,
+		zodiacs: Object.freeze(['tropical', 'sidereal-lahiri'] as const),
+		unavailable: Object.freeze([])
+	} as const),
+	extendedPeriod('future', 2488434.5, 2524228.5)
+]);
+const firstStart = chartCoverage[0].start;
+const lastEnd = chartCoverage[3].end;
+/**
+ * TT may cross into the next period by less than this, in days, so that no UT date near a seam is
+ * lost. Delta T was about 14 s in 1800. Over 60 s a constant speed moves the Moon by under 0.001 arcsec
+ * from its true longitude.
+ */
+const seam = 60 / 86400;
 const extraSystems: readonly string[] = [
 	'carter',
 	'pullen-sd',
@@ -97,24 +142,24 @@ const extraSystems: readonly string[] = [
 ] satisfies ExtendedHouseSystem[];
 
 function findPeriod(jdUT: number) {
-	const found = Number.isFinite(jdUT) && periods.find(([, start, end]) => jdUT >= start && jdUT < end);
+	const found = Number.isFinite(jdUT) && chartCoverage.find(({ start, end }) => jdUT >= start && jdUT < end);
 	if (!found)
 		throw new UnifiedChartError(
 			'UNSUPPORTED_DATE',
-			'Unsupported UT date: expected a Julian day from 1800-02-01 to 2198-12-31'
+			'Unsupported UT date: expected a Julian day from 1600-01-01 to 2198-12-31'
 		);
 	return found;
 }
 
 /**
- * The period that serves a UT Julian day: 'historical' from 2378527.5, 'standard' from
- * 2415020.5 and 'future' from 2488434.5 until 2524228.5, which is excluded.
- * Only 'standard' dates have a built-in Delta T.
+ * The period that serves a UT Julian day: 'early' from 2305447.5, 'historical' from 2378527.5,
+ * 'standard' from 2415020.5 and 'future' from 2488434.5 until 2524228.5, which is excluded.
+ * Only 'standard' dates have a built-in Delta T. `chartCoverage` describes each period.
  *
  * @throws UnifiedChartError for any other value.
  */
 export function chartPeriod(jdUT: number): ChartPeriod {
-	return findPeriod(jdUT)[0];
+	return findPeriod(jdUT).period;
 }
 
 export interface StandardRequest {
@@ -122,7 +167,8 @@ export interface StandardRequest {
 	input: UnifiedChartInput & ChartInput;
 }
 export interface ExtendedRequest {
-	period: 'historical' | 'future';
+	period: Exclude<ChartPeriod, 'standard'>;
+	coverage: ChartCoverage;
 	input: UnifiedChartInput;
 	jdTT: number;
 	deltaTSeconds: number;
@@ -158,7 +204,8 @@ export function prepareChart(source: UnifiedChartInput): StandardRequest | Exten
 		throw new UnifiedChartError('INVALID_INPUT', 'Expected a chart input with settings');
 	const input: UnifiedChartInput = { ...source, settings: copySettings(source.settings) };
 	const { jdUT, deltaTSeconds, lat, lon, timeKnown, settings, solarDeclination } = input;
-	const [period, start, end] = findPeriod(jdUT);
+	const coverage = findPeriod(jdUT);
+	const { period, start, end } = coverage;
 	if (typeof timeKnown !== 'boolean')
 		throw new UnifiedChartError('INVALID_INPUT', 'Invalid timeKnown: expected a boolean');
 	// Without a time there are no houses, so the site is not used.
@@ -198,12 +245,15 @@ export function prepareChart(source: UnifiedChartInput): StandardRequest | Exten
 	if (!Number.isFinite(deltaTSeconds))
 		throw new UnifiedChartError('INVALID_DELTA_T', 'Invalid deltaTSeconds: expected a finite number');
 	const jdTT = jdUT + deltaTSeconds / 86400;
-	if (jdTT < start || jdTT >= end)
-		throw new UnifiedChartError('UNSUPPORTED_TT', `Unsupported TT date: UT1 and TT must both be ${period} dates`);
+	if (jdTT < firstStart || jdTT >= lastEnd || jdTT <= start - seam || jdTT >= end + seam)
+		throw new UnifiedChartError(
+			'UNSUPPORTED_TT',
+			`Unsupported TT date: TT must be a ${period} date, or within a minute of one between 1600 and 2198`
+		);
 	const minute = 1 / 1440;
 	// The TT of the second house calculation has its own rounding, so keep a margin of a second.
 	const nearEnd = Math.max(jdUT, jdTT) + minute + 1 / 86400 >= end;
-	return { period, input, jdTT, deltaTSeconds, angleStep: nearEnd ? -minute : minute };
+	return { period, coverage, input, jdTT, deltaTSeconds, angleStep: nearEnd ? -minute : minute };
 }
 
 interface Longitude {
@@ -220,8 +270,8 @@ interface Houses {
 export interface ChartSource {
 	/** IDs 0 (Sun) to 9 (Pluto). */
 	planet(id: number): Longitude;
-	/** Minor planets 1, 2, 3, 4 and 2060. */
-	minor(id: number): Longitude;
+	/** Minor planets 1, 2, 3, 4 and 2060. Without it the chart has none of them. */
+	minor?(id: number): Longitude;
 	/** Ascending lunar node of the requested kind. */
 	node(): Longitude;
 	/** Houses at the chart time plus an offset in days. */
@@ -263,11 +313,13 @@ export function assembleChart(
 	const body = (id: BodyId, { lon, speed }: Longitude) => point(id, lon, speed);
 	const points = [
 		...planets.map((id, i) => body(id, source.planet(i))),
-		body('node', source.node()),
-		body('chiron', source.minor(2060))
+		body('node', source.node())
 	];
-	for (const [id, number] of asteroids)
-		if (settings.advanced?.asteroids.includes(id)) points.push(body(id, source.minor(number)));
+	if (source.minor) {
+		points.push(body('chiron', source.minor(2060)));
+		for (const [id, number] of asteroids)
+			if (settings.advanced?.asteroids.includes(id)) points.push(body(id, source.minor(number)));
+	}
 
 	let cusps: number[] | null = null;
 	let houseSystemUsed: UnifiedHouseSystem | null = null;
@@ -336,7 +388,8 @@ export interface ExtendedReaders {
 	luminary: LongitudeReader;
 	/** Mercury (2) to Pluto (9). */
 	planet: LongitudeReader;
-	minor: LongitudeReader;
+	/** Absent for the early period, which has no minor planets. */
+	minor?: LongitudeReader;
 	node(jdTT: number, kind: 'true' | 'mean'): Longitude;
 	/** Called only for charts with a known time. */
 	houses(
@@ -350,15 +403,27 @@ export interface ExtendedReaders {
 }
 
 export function extendedChart(request: ExtendedRequest, readers: ExtendedReaders): UnifiedChart {
-	const { period, input, jdTT, deltaTSeconds, angleStep } = request;
+	const { period, coverage, input, jdTT, deltaTSeconds, angleStep } = request;
 	const { jdUT, lat, lon, settings, solarDeclination } = input;
+	const { minor } = readers;
+	// The tables follow the period of UT. TT can be up to a minute outside it, see `seam`.
+	const { start, end } = coverage;
+	const inside = (jd: number) => (jd < start ? start + 2 ** -20 : jd >= end ? end - 2 ** -20 : jd);
+	const tableTT = inside(jdTT);
+	const at = (x: Longitude): Longitude =>
+		tableTT === jdTT ? x : { lon: norm360(x.lon + x.speed * (jdTT - tableTT)), speed: x.speed };
 	const chart = assembleChart(input, {
-		planet: (id) => (id < 2 ? readers.luminary : readers.planet)(jdTT, id),
-		minor: (id) => readers.minor(jdTT, id),
-		node: () => readers.node(jdTT, settings.node),
-		houses: (offset) =>
-			readers.houses(jdUT + offset, deltaTSeconds, lat, lon, settings.houseSystem, solarDeclination),
+		planet: (id) => at((id < 2 ? readers.luminary : readers.planet)(tableTT, id)),
+		minor: minor && ((id) => at(minor(tableTT, id))),
+		node: () => at(readers.node(tableTT, settings.node)),
+		houses: (offset) => {
+			// Houses turn with UT1. TT only sets the slow precession and nutation.
+			const ut = jdUT + offset;
+			const tt = ut + deltaTSeconds / 86400;
+			const tableDelta = inside(tt) === tt ? deltaTSeconds : (inside(tt) - ut) * 86400;
+			return readers.houses(ut, tableDelta, lat, lon, settings.houseSystem, solarDeclination);
+		},
 		angleStep
 	});
-	return { ...chart, period, jdTT, deltaTSeconds, unavailable: ['lilith'] };
+	return { ...chart, period, jdTT, deltaTSeconds, unavailable: [...coverage.unavailable] };
 }

@@ -107,7 +107,7 @@ const request51: UnifiedChartInput = {
 };
 const chart51: UnifiedChart = buildUnifiedChart(request51);
 const house51: number | null = chart51.points[0].house;
-const period51: 'historical' | 'standard' | 'future' = chartPeriod(2451545);
+const period51: 'early' | 'historical' | 'standard' | 'future' = chartPeriod(2451545);
 // A standard chart input needs no change.
 const inputs51 = (input: Parameters<typeof buildChart>[0]): UnifiedChartInput => input;
 const charts51: UnifiedCharts = createUnifiedChart({
@@ -160,3 +160,17 @@ chronology.calendarToJD(1850, 3, 3);
 // @ts-expect-error State which time scale is known.
 houseUncertainty(houses52, { jdUT1: 2400000, deltaTSeconds: 5, deltaTUncertaintySeconds: 1 });
 void [ascendant52, sun52, year52, seconds52, nasa52, kind52, same52];
+
+import { chartCoverage, earlyHousesUT, earlyLongitudeTT, earlyNodeTT, earlyStationsTT, type ChartCoverage } from 'sizuste';
+import { chartCoverage as portable53 } from 'sizuste/unified';
+import { createEarlyHouses, createEarlyLongitudes, createEarlyNodes } from 'sizuste/history';
+const moon53: number = earlyLongitudeTT(2342032, 1).speed;
+const node53: number = earlyNodeTT(2342032, 'mean').lon;
+const cusp53: number = earlyHousesUT(2342032, 9, 40, 20).cusps[0];
+const turn53: boolean = earlyStationsTT(2, 2342000, 2342365)[0].retrograde;
+const coverage53: ChartCoverage | undefined = portable53.find((c) => c.period === 'early');
+const hidden53: boolean = chartCoverage[0].unavailable.includes('chiron');
+const factories53 = [createEarlyHouses, createEarlyLongitudes, createEarlyNodes];
+// @ts-expect-error The list is read-only.
+chartCoverage[0].unavailable.push('sun');
+void [moon53, node53, cusp53, turn53, coverage53, hidden53, factories53];
