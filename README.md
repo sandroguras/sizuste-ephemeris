@@ -139,6 +139,17 @@ The reference choice changes the ranking. Against barycenters the outside-disk s
 
 The standard paged transfer stayed at **1,401,467 / 2,089,987 Brotli bytes**, excluding optional packs. Median longitude error across 7,395 held-out JPL positions remained **0.00242″ / 0.10835″** using the recorded Swiss baseline.
 
+### Phase 35 Node and Bun comparison
+
+Node 24.18.0 and Bun 1.4.2 agreed within the test tolerances on each machine for 833 planetary and lunar node states and 459 lunar eclipse peaks. The checks compare runtimes on the same host. Node was faster in both samples.
+
+| Platform | Import through first chart, Node / Bun | 2,000 warm charts, Node / Bun | Reports |
+| --- | ---: | ---: | --- |
+| macOS arm64, M3 Max | 35.66 / 44.59 ms | 48.16 / 65.86 ms | [Timing](benchmarks/runtime35-arm64.json) · [Parity](benchmarks/cross35-arm64.json) |
+| Linux x64, EPYC 7763 | 82.32 / 89.55 ms | 86.33 / 110.82 ms | [Timing](benchmarks/runtime35-x64.json) · [Parity](benchmarks/cross35-x64.json) |
+
+Medians over 20 fresh processes per runtime, alternating order, with warm OS caches. Import timing excludes process launch. The [Linux run](https://github.com/sandroguras/sizuste-ephemeris/actions/runs/53297159827) used commit `7d82f47`. Shared runners vary in speed. These timings are separate from the browser comparison.
+
 ## Phase 34 runtime and reference checks
 
 [Bun and Node results](benchmarks/runtime34.json) use 20 alternating fresh processes per runtime on Apple silicon with warm file caches. Cold measures module import through the first chart, excluding process startup. Warm measures 2,000 charts after 500 warmups. The two runtimes passed the same offline accuracy checks.
