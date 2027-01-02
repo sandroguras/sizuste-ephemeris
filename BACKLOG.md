@@ -1,4 +1,4 @@
-# Roadmap after Phase 50
+# Roadmap after Phase 51
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Validate cusp rates near polar boundaries against independent references.
-6. **Outer planet follow-up.** After [Phase 50](README.md#phase-50-outer-planets), Uranus has the largest distance errors, up to 159 km, and Jupiter the largest position errors, up to 77 m. Single Saturn calls also became slower. Any new fit needs fresh validation dates that are kept out of prototype comparisons.
+6. **Outer planet follow-up.** After [Phase 50](README.md#phase-50-outer-planets), Uranus has the largest distance errors, up to 86 km, and Jupiter the largest position errors, up to 77 m. Single Saturn and Uranus calls also became slower, so look for cheaper ways to evaluate the centers. Any new fit needs fresh validation dates that are kept out of prototype comparisons.
 7. **Unified chart follow-up.** [Unified charts](docs/API.md#unified-charts) cover 1800-02-01 through 2198-12-31 in one call. Outside 1900–2100 they lack mean Lilith, sidereal and Vedic charts, which need independent references first. Measure the optional first load on mobile.
 
 ## Optional performance experiments

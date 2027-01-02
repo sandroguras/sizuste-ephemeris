@@ -20,7 +20,7 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 | `sizuste` | 18.37 MB | Standard data for charts, planets, stars, events and orbits |
 | `sizuste-core` | 1.75 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.50.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.50.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.50.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.50.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -121,7 +121,7 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 
 [Interactive accuracy report](https://sizuste.com/accuracy.html) · [Full results](benchmarks/audit50.json) · [v0.49.0 baseline](benchmarks/baseline50.json) · [Reference data](tests/fixtures/orbits50.json)
 
-Phase 50 refits the orbital tracks of Saturn, Uranus, Neptune and Pluto, along with the motion of Saturn and Pluto around their system centers. Saturn and Pluto now join Neptune in storing their difference from the Uranus track. The Saturn center grew from 72 to 109 terms. Even so, the optional orbital binary shrank from 3,531,438 to 3,367,011 bytes and its metadata from 46,672 to 43,000 bytes.
+Phase 50 refits the orbital tracks of Saturn, Uranus, Neptune and Pluto, along with the motion of Saturn, Uranus and Pluto around their system centers. Saturn and Pluto now join Neptune in storing their difference from the Uranus track. The Saturn center grew from 72 to 109 terms and the Uranus center from 103 to 143. Even so, the optional orbital binary shrank from 3,531,438 to 3,367,011 bytes and its metadata from 46,672 to 46,048 bytes.
 
 We compared v0.49.0 with this version on 96 new dates across 1900–2100, one per equal time interval. Each cell shows the **median / worst** absolute difference from JPL Horizons, measured as in [Phase 49](#phase-49-outer-planet-audit). The distance rows compare Earth-relative bounds on frozen ellipses and do not describe actual encounters.
 
@@ -131,10 +131,10 @@ We compared v0.49.0 with this version on 96 new dates across 1900–2100, one pe
 | Saturn velocity (mm/s) | 0.120 / 0.411 | 0.0427 / 0.122 |
 | Saturn minimum distance (km) | 9.54 / 123.98 | 4.23 / 42.29 |
 | Saturn maximum distance (km) | 13.64 / 90.32 | 4.26 / 42.48 |
-| Uranus position (m) | 1.50 / 3.51 | 1.49 / 3.92 |
-| Uranus velocity (mm/s) | 0.0284 / 0.230 | 0.0284 / 0.227 |
-| Uranus minimum distance (km) | 10.14 / 161.08 | 9.53 / 158.66 |
-| Uranus maximum distance (km) | 13.79 / 92.85 | 12.59 / 92.85 |
+| Uranus position (m) | 1.50 / 3.51 | 0.85 / 2.35 |
+| Uranus velocity (mm/s) | 0.0284 / 0.230 | 0.0177 / 0.117 |
+| Uranus minimum distance (km) | 10.14 / 161.08 | 4.58 / 86.35 |
+| Uranus maximum distance (km) | 13.79 / 92.85 | 5.85 / 64.32 |
 | Neptune position (m) | 0.126 / 0.921 | 0.081 / 0.275 |
 | Neptune velocity (mm/s) | 0.00196 / 0.0107 | 0.00131 / 0.00686 |
 | Neptune minimum distance (km) | 1.06 / 18.03 | 0.62 / 4.50 |
@@ -144,17 +144,17 @@ We compared v0.49.0 with this version on 96 new dates across 1900–2100, one pe
 | Pluto minimum distance (km) | 37.44 / 294.93 | 1.20 / 8.22 |
 | Pluto maximum distance (km) | 105.41 / 966.20 | 2.40 / 12.95 |
 
-**Regressions.** Six of the 60 audited statistics got worse. The only sizable one is Uranus' worst position error, up 12% from 3.51 to 3.92 m. Its 95th percentile maximum-distance error rose by 12 m to 45.29 km, and the worst case by 3 cm. The other three are rounding-level changes for Jupiter, whose data did not change. Jupiter now has the largest position errors of the outer planets, at 39.84 m median and 77.27 m worst. Uranus has the largest distance errors, up to 158.66 km.
+**Regressions.** Three of the 60 audited statistics got worse. All three are rounding-level changes for Jupiter, whose data did not change. The largest is under 1 mm. The 0.50.0 release candidate also made the worst Uranus position error 12% larger, at 3.92 m. Its new track was more accurate, which exposed errors in the older Uranus center that the previous track had partly hidden. This release refits that center as well. Jupiter now has the largest position errors of the outer planets, at 39.84 m median and 77.27 m worst. Uranus has the largest distance errors, up to 86.35 km.
 
-**Phase 49 dates.** Neptune missed the 30 km target there. Its worst maximum-distance error fell from **33.61 to 11.44 km**, with the median down from 1.00 to 0.88 km. The worst minimum-distance error fell from 10.14 to 4.31 km. Uranus was mixed on these dates. Its worst position error fell from 4.09 to 3.93 m, while the median minimum-distance error rose from 8.50 to 9.32 km and the 95th percentile maximum-distance error from 41.70 to 45.48 km.
+**Phase 49 dates.** Neptune missed the 30 km target there. Its worst maximum-distance error fell from **33.61 to 11.44 km**, with the median down from 1.00 to 0.88 km. The worst minimum-distance error fell from 10.14 to 4.31 km. Every Uranus statistic improved on these dates too. Its worst position error fell from 4.09 to 2.32 m, its worst minimum-distance error from 101.92 to 29.00 km and its worst maximum-distance error from 133.37 to 30.68 km.
 
-**This was not a blind test.** The new dates were never used as fitting data. However, prototypes were compared on them during development. The final Saturn model was preferred over a 72-term version whose worst position error was 37.30 m on these dates. The Phase 49 outliers were also known in advance. The model and reference both come from JPL Horizons, and the sampled maxima are not guarantees. [Methods, reproduction and limitations](docs/PROVENANCE.md#phase-50).
+**This was not a blind test.** The new dates were never used as fitting data. However, prototypes were compared on them during development. The final Saturn model was preferred over a 72-term version whose worst position error was 37.30 m on these dates. Two sizes of the Uranus model were also scored on them. The Phase 49 outliers were also known in advance. The model and reference both come from JPL Horizons, and the sampled maxima are not guarantees. [Methods, reproduction and limitations](docs/PROVENANCE.md#phase-50).
 
-[Comparison with Swiss satellite files](benchmarks/centers50.json) across all 6,912 directed vectors on these dates, including inner planets. Median differences from Horizons were 0.00152 vs 429.57 km and 0.0349 vs 1.673 mm/s. With the same solver, the median Earth-relative maximum-distance difference was 0.86 vs 89.41 km. Sizuste was fitted to Horizons, which also supplies the reference, and the center corrections available to each engine differ. This measures agreement with Horizons, not general accuracy.
+[Comparison with Swiss satellite files](benchmarks/centers50.json) across all 6,912 directed vectors on these dates, including inner planets. Median differences from Horizons were 0.00103 vs 429.57 km and 0.0334 vs 1.673 mm/s. With the same solver, the median Earth-relative maximum-distance difference was 0.79 vs 89.41 km. Sizuste was fitted to Horizons, which also supplies the reference, and the center corrections available to each engine differ. This measures agreement with Horizons, not general accuracy.
 
-**Speed.** The larger center makes single Saturn calls slower. One warm `planetCenteredTT` call took 3.56 µs for Saturn, up 44% from 2.47 µs, and 1.60 µs for Pluto, up 10% from 1.46 µs. Neptune calls were 12% faster, and Jupiter and Uranus 4% faster. Across all eight planets the time fell by about 2%. These are measurements from one computer.
+**Speed.** The larger centers make single Saturn and Uranus calls slower. In the release candidate, one warm `planetCenteredTT` call took 3.56 µs for Saturn, up 44% from 2.47 µs in v0.49.0, and 1.60 µs for Pluto, up 10% from 1.46 µs. Neptune calls were 12% faster, and Jupiter and Uranus 4% faster. The Uranus refit then made its heliocentric calls 40% slower than in the candidate, from 3.63 to 5.07 µs, and left the other planets unchanged. We estimate that Uranus calls are about a third slower than in v0.49.0, and that one call for each of the eight planets takes about 8% longer in total. A 103-term refit avoided most of that cost but left a worst Uranus position error of 3.97 m, so we chose accuracy. These are measurements from one computer.
 
-[Warm Node batches](benchmarks/orbits50.json) in ms for Sizuste / stock Swiss WASM. Grouped vectors took **3.06 / 4.00**, changing epochs **21.29 / 39.39**, Earth-relative bounds **32.54 / 717.49** and solar bounds **1.50 / 1.74**. Both engines ran faster than in Phase 49, so these separate runs do not show a speedup from this phase. They exclude loading and decoding the optional tables.
+[Warm Node batches](benchmarks/orbits50.json) in ms for Sizuste / stock Swiss WASM. Grouped vectors took **3.31 / 3.97**, changing epochs **24.47 / 40.97**, Earth-relative bounds **33.24 / 728.48** and solar bounds **1.74 / 1.78**. Compared with the Phase 49 run, Sizuste was slightly slower for changing epochs and solar bounds and faster for the other two, while Swiss was faster in all four. These separate runs do not show a speedup from this phase. They exclude loading and decoding the optional tables.
 
 ### Phase 50 chart results
 
@@ -165,7 +165,7 @@ We compared v0.49.0 with this version on 96 new dates across 1900–2100, one pe
 | Desktop | 25.10 / 40.25 | 79.50 / 181.80 | 49.45 / 124.75 |
 | 4× CPU slowdown | 47.25 / 77.00 | 338.75 / 780.00 | 213.70 / 539.95 |
 
-Charts do not load the orbital tables, so Phase 50 does not change their accuracy. Swiss timings moved by a similar amount since Phase 49, so the small differences are not evidence of a faster chart engine. These are desktop Chrome runs with simulated throttling, not measurements on phones.
+These timings come from the release candidate, whose chart bundle is byte-identical. Charts do not load the orbital tables, so Phase 50 does not change their accuracy. Swiss timings moved by a similar amount since Phase 49, so the small differences are not evidence of a faster chart engine. These are desktop Chrome runs with simulated throttling, not measurements on phones.
 
 ## Phase 49 outer planet audit
 
@@ -949,7 +949,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.50.0-rc.1.tgz ./sizuste-data-motion-0.50.0-rc.1.tgz
+npm install --offline ./sizuste-core-0.50.0.tgz ./sizuste-data-motion-0.50.0.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
@@ -957,7 +957,7 @@ npm install --offline ./sizuste-core-0.50.0-rc.1.tgz ./sizuste-data-motion-0.50.
 | sizuste | 18.37 | Standard tables, excluding minor26 and the extended date packs |
 | sizuste-core | 1.75 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.34 | Geocentric series and station corrections |
-| sizuste-data-orbits | 2.65 | Heliocentric vectors |
+| sizuste-data-orbits | 2.66 | Heliocentric vectors |
 | sizuste-data-sky | 1.97 | Orientation, limb and lunar tables |
 | sizuste-data-stars | 4.69 | Stellar catalog and stellar corrections |
 | sizuste-data-minor | 5.11 | Six original minor planets |
