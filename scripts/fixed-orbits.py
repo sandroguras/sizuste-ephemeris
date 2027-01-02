@@ -58,8 +58,13 @@ def center(i,count):
     print(i,'rms km/day',np.sqrt(np.mean(v*v)),flush=True)
     return dict(mean=p.mean(axis=0).tolist(),terms=terms)
 
+from tracks45 import systems, pack
+outer = systems(base, Path('.cache/lab'))
 with (dest/'orbits.bin').open('wb') as out:
     for body,width,n in [(14,18,20),(2,20,22),(3,44,15),(4,48,16),(5,96,14),(6,96,14),(7,96,14),(8,96,14),(9,96,14)]:
+        if body in outer:
+            pack(out, meta, rotation, body, outer[body])
+            continue
         target={2:199,3:299,14:399}.get(body,body)
         blocks=int(np.ceil((end-start)/width))
         # Split Julian dates avoid rounding sub-day Chebyshev node times.
@@ -68,12 +73,6 @@ with (dest/'orbits.bin').open('wb') as out:
         offset=(width/2+1)*np.cos(theta)
         t=ts.tdb_jd(np.broadcast_to(grid,(blocks,n)).ravel(),np.tile(offset,blocks))
         xyz=de[target].at(t).xyz.km-de[10].at(t).xyz.km
-        if body in (7,8):
-            o=np.array(json.loads((base/f'outer{body}.json').read_text()))
-            c=np.fromfile(base/f'center{body}.bin','<f8').reshape(-1,7)[::50]
-            delta=o[:,1:]-c[:,1:4]-de[body].at(ts.tdb_jd(o[:,0])).xyz.km.T
-            for j in range(3):
-                xyz[j]+=np.interp(t.tdb,o[:,0],delta[:,j])
         basis=np.cos(np.outer(theta,np.arange(n)))*(2/n)
         basis[:,0]*=.5
         coeff=(rotation@xyz).reshape(3,blocks,n)@basis
@@ -95,6 +94,9 @@ with (dest/'orbits.bin').open('wb') as out:
     out.write(np.rint(np.degrees(dp)*3600*1e6).astype('<i4').tobytes())
 for i,n in [(5,72),(6,72),(7,42),(8,60),(9,42)]:
     meta['centers'][i]=center(i,n)
+    if i in (7, 8):
+        from outer45 import refit
+        meta['centers'][i] = refit(meta['centers'][i], np.fromfile(base/f'center{i}.bin', '<f8').reshape(-1, 7), rotation, i, Path(".cache/lab"))
     if i in (5, 6, 9):
         from saturn43 import refit
         meta['centers'][i] = refit(meta['centers'][i], np.fromfile(base/f'center{i}.bin', '<f8').reshape(-1, 7), rotation, i)

@@ -24,6 +24,8 @@ export interface CenterModel {
 export type CenterModels = Readonly<Record<number, CenterModel | undefined>>;
 /** One body's byte-plane Chebyshev table in orbits.bin. */
 export interface OrbitTrack {
+    /** Neptune stores the system difference before either center correction. */
+    relativeTo?: 7;
     /** Segment length in days. */
     width: number;
     /** Coefficients per segment. */

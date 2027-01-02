@@ -8,12 +8,14 @@ Run `node website/generate.mjs` from the repository root to refresh the embedded
 
 ## Logo options
 
-Open [the comparison page](logos/index.html) locally and select any of the four SVGs to preview it at header size. The main mockup keeps the original logo until a selection is made.
+Open [the comparison page](logos/index.html) locally and select any of the four SVGs to preview it at header size. The almanac uses [Comet](letters/comet.svg) in its header and favicon.
 
 ![Meridian, Eclipse, Solstice and Transit](logos/options.png)
 
 ## Letter S studies
 
-Open [the S gallery](letters/index.html) in a browser with the SVG files alongside it. Choose a mark to try it in the header and browser tab. The main site is unchanged.
+Open [the S gallery](letters/index.html) in a browser with the SVG files alongside it. Choose a mark to try it in the header and browser tab. Comet is option 05.
 
 ![Polaris, Equinox, Kepler, Parallax, Comet and Sundial](letters/options.png)
+
+The standalone page embeds the Latin regular face from @fontsource/eb-garamond 6.0.3. Its SIL Open Font License and copyright are included in the page. No font server is required. Run `node website/check.mjs` with Chrome installed for width, offline, keyboard, logo and CSV checks.

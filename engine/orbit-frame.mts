@@ -31,6 +31,8 @@ export type CenterModels = Readonly<Record<number, CenterModel | undefined>>;
 
 /** One body's byte-plane Chebyshev table in orbits.bin. */
 export interface OrbitTrack {
+	/** Neptune stores the system difference before either center correction. */
+	relativeTo?: 7;
 	/** Segment length in days. */
 	width: number;
 	/** Coefficients per segment. */
@@ -154,14 +156,11 @@ export function fixedOrbits(
 	if (bytes.length !== meta.nutationOffset + 73431 * 4) throw RangeError('Invalid orbit table');
 	const nut = new DataView(bytes.buffer, bytes.byteOffset + meta.nutationOffset);
 	const cache: Float64Array[] = [];
-	function fixed(tt: number, id: number): OrbitState {
-		if (!Number.isFinite(tt) || tt < start || tt > end || !Number.isInteger(id) || !Object.hasOwn(meta.tracks, id))
-			throw RangeError('Unsupported orbit');
+	function evaluate(id: number, days: number): OrbitState {
 		const track = meta.tracks[id];
 		const coeff = (cache[id] ??= decode(track, bytes));
 		const { n, width, blocks } = track;
-		const delta = correction(tt);
-		const days = tt - meta.start + delta;
+
 		const i = Math.floor(days / width);
 		const radius = width / 2 + 1;
 		const x = days - (i + 0.5) * width;
@@ -181,6 +180,22 @@ export function fixedOrbits(
 			}
 			position.push(p.value);
 			velocity.push(p.slope / radius);
+		}
+		return { position, velocity };
+	}
+	function fixed(tt: number, id: number): OrbitState {
+		if (!Number.isFinite(tt) || tt < start || tt > end || !Number.isInteger(id) || !Object.hasOwn(meta.tracks, id))
+			throw RangeError('Unsupported orbit');
+		const delta = correction(tt);
+		const days = tt - meta.start + delta;
+		const { position, velocity } = evaluate(id, days);
+		const base = meta.tracks[id].relativeTo;
+		if (base !== undefined) {
+			const system = evaluate(base, days);
+			for (let axis = 0; axis < 3; axis++) {
+				position[axis] += system.position[axis];
+				velocity[axis] += system.velocity[axis];
+			}
 		}
 		const center = meta.centers[id];
 		if (center) {

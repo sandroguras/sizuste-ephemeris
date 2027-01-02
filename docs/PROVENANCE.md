@@ -332,3 +332,19 @@ python3 scripts/saturn43.py .cache/jupiter44.json .cache/lab/center9.bin .cache/
 The [reference generator](../scripts/reference44.py) fetches Horizons geometric heliocentric vectors and orbital elements at identical TDB epochs, then applies the Phase 42 independent optimization. Run it with NumPy, SciPy and Skyfield, first without options for 48 dates and again with `--validation` for 24 disjoint dates. The first sample informed the decision to refit Pluto. None of the reference vectors were used as training observations.
 
 Run `node scripts/check44.mts --write` to compare with the previous centers across all three samples. The maximum distance refers to two independently varying anomalies on frozen ellipses. Run `node scripts/check42.mts --phase44 --bench` for the 48-date stock WASM comparison and repeat with `--satellites` instead of `--bench` for the common solver and optional satellite files described under Phase 42. The old and new workloads use different batch sizes.
+
+## Phase 45
+
+The new Uranus and Neptune data use JPL Horizons geometric vectors. Run `node scripts/system45.mjs` for daily heliocentric planet centers and `node scripts/stagger45.mjs` for system-relative center offsets every 1,507 minutes. Keep the original daily center7.bin and center8.bin in the lab directory. Both offset series train the model. The second spacing helps distinguish periodic motions that coincide at daily sampling times.
+
+Subtracting each center offset from its heliocentric position gives a system track. [The packer](../scripts/tracks45.py) interpolates the daily states with a cubic Hermite spline and encodes Uranus in 56-day blocks. Neptune stores its difference from Uranus in 168-day blocks. Reconstruction adds the shared system track before applying the individual planet center. [The center fit](../scripts/outer45.py) starts with resolved frequencies and four slow modes, then searches velocity residuals on both grids. The model uses 75 terms for Uranus and 67 for Neptune. To rebuild with NumPy and SciPy from the old tables, set LAB to the directory holding the original center files.
+
+```sh
+mkdir -p .cache/base44 .cache/rebuilt45
+git show v0.44.0:data/orbits.bin > .cache/base44/orbits.bin
+git show v0.44.0:data/orbits.json > .cache/base44/orbits.json
+python3 scripts/tracks45.py .cache/base44 "$LAB" .cache/lab .cache/rebuilt45
+python3 scripts/outer45.py .cache/rebuilt45/orbits.json "$LAB" .cache/lab .cache/rebuilt45/orbits.json
+```
+
+For the comparison, run `python3 scripts/reference44.py --phase45` and repeat with `--phase45-validation`. The first 40 epochs informed development. The other 24 epochs were sampled separately after fitting. Both use Horizons vectors and independent orbital elements as in Phase 42. The previous two byte ranges and associated metadata are recorded under tests/fixtures for offline comparisons. Run `node scripts/check45.mts --write` to compare against v0.44.0 and `node scripts/check42.mts --phase45 --bench` to benchmark stock Swiss WASM. Repeat the latter with `--satellites` instead of `--bench` to compare states with the five optional satellite files. The common solver isolates differences in the inputs. The data are correlated with the JPL ephemerides underlying both libraries.

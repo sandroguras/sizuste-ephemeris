@@ -11,6 +11,12 @@ from reference42 import build
 validation = '--validation' in sys.argv
 suffix = '44b' if validation else '44'
 epochs = [2415020.5 + (k + .24951)*73414/24 for k in range(24)] if validation else [2415020.5 + (k + .61731)*73414/48 for k in range(48)]
+if '--phase45' in sys.argv:
+    suffix = '45'
+    epochs = [2415020.5 + (k + .83142)*73414/40 for k in range(40)]
+if "--phase45-validation" in sys.argv:
+    suffix = "45b"
+    epochs = [2415020.5 + (k + .68729)*73414/24 for k in range(24)]
 for target in range(199, 1000, 100):
     for mode in ('VECTORS', 'ELEMENTS'):
         path = Path(f'.cache/lab/{mode}{suffix}-{target}.txt')
