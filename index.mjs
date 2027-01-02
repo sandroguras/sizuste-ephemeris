@@ -417,3 +417,52 @@ let localReader39;
 export function localSolarContactsTT(startTT, endTT, site, id) {
     return (localReader39 ??= createLocalReader39(read('local39.bin')))(startTT, endTT, site, id);
 }
+import { footprint41 } from './footprint41.mjs';
+import { radii as occultationRadii } from './events.mjs';
+function projection41({ samples = 72, deltaTSeconds }) {
+    if (!Number.isInteger(samples) || samples < 12 || samples > 720)
+        throw RangeError('Expected 12 to 720 boundary samples');
+    if (deltaTSeconds !== undefined && !Number.isFinite(deltaTSeconds))
+        throw RangeError('Invalid Delta T');
+    return { samples, deltaTSeconds };
+}
+function project41(t, target, options) {
+    if (!(t >= 2415020.5 && t < 2488434.5))
+        throw RangeError('Unsupported TT date');
+    const planet = typeof target === 'number';
+    // Match the stellar search's lunar frame, including its small frame rotation.
+    if (!planet)
+        apparent ??= stellarModel(read('stellar.bin'));
+    const body = planet ? positionTT(t, target, true) : { ...apparent(t, target, true), distance: 1e15 };
+    const { samples, deltaTSeconds } = options;
+    let ut = t - (deltaTSeconds ?? 0) / 86400;
+    if (deltaTSeconds === undefined)
+        for (let i = 0; i < 3; i++)
+            ut += t - julianTT(Math.max(2415020.5, ut));
+    if (!(ut >= 2415020.5 && ut < 2488434.5))
+        throw RangeError('Unsupported UT date');
+    const gast = sidereal().greenwichAt(ut, t);
+    return footprint41(positionTT(t, 1, true), body, planet ? occultationRadii[target] : 0, gast, samples);
+}
+function occulted41(target) {
+    if (typeof target !== 'number')
+        return resolveStar(target);
+    if (!Number.isInteger(target) || target < 2 || target > 9)
+        throw RangeError('Expected a planet or star');
+    return target;
+}
+/** Instantaneous geometric footprint, or null where the outer cone misses Earth. */
+export function occultationWhereTT(t, target, options = {}) {
+    return project41(t, occulted41(target), projection41(options));
+}
+/** Search by peak in [startTT,endTT). Includes grazes without an axis intersection. */
+export function findGlobalOccultationsTT(target, startTT, endTT, options = {}) {
+    const cfg = projection41(options), body = occulted41(target);
+    const events = typeof body === 'number' ? findOccultations(body, startTT, endTT) : findStarOccultations(body, startTT, endTT);
+    return events.map((event) => {
+        const footprint = project41(event.jdTT, body, cfg);
+        if (!footprint)
+            throw RangeError('Inconsistent occultation projection');
+        return { ...event, footprint };
+    });
+}

@@ -1,9 +1,12 @@
-// Independent apparent center directions and ranges for the 2020–2029 test interval.
+// Independent apparent center directions and ranges for 2020–2029 and a separate 2010–2019 interval.
 import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
-mkdirSync('.cache/events', { recursive: true });
+const early = process.argv.includes('--2010');
+const directory = early ? '.cache/events2010' : '.cache/events';
+mkdirSync(directory, { recursive: true });
 for (const [id, target] of [10, 301, 199, 299, 499, 599, 699, 799, 899, 999].entries()) {
-	const path = '.cache/events/' + id + '.json';
+	if (early && !id) continue;
+	const path = directory + '/' + id + '.json';
 	if (existsSync(path)) continue;
 	const params = new URLSearchParams({
 		format: 'json',
@@ -16,8 +19,8 @@ for (const [id, target] of [10, 301, 199, 299, 499, 599, 699, 799, 899, 999].ent
 		CAL_FORMAT: 'JD',
 		ANG_FORMAT: 'DEG',
 		EXTRA_PREC: 'YES',
-		START_TIME: "'2019-12-20'",
-		STOP_TIME: "'2030-01-12'",
+		START_TIME: early ? "'2009-12-20'" : "'2019-12-20'",
+		STOP_TIME: early ? "'2020-01-12'" : "'2030-01-12'",
 		STEP_SIZE: id === 1 ? "'6 h'" : "'12 h'"
 	});
 	for (let i = 0; i < 3; i++) {

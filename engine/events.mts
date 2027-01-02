@@ -1,4 +1,5 @@
 import type { Ecliptic, Direction, Equatorial, State, Scalar } from './contracts.mjs';
+import { nearest } from './footprint41.mjs';
 import { minimum } from './minimum.mjs';
 // SPDX-License-Identifier: GPL-3.0-only
 // All event times are Julian days TT. The state callback supplies apparent geocentric positions.
@@ -6,7 +7,7 @@ const first = 2415020.5,
 	last = 2488434.5,
 	rad = Math.PI / 180,
 	au = 149597870.7;
-const radii = [0, 1737.4, 2439.7, 6051.8, 3389.5, 69911, 58232, 25362, 24622, 1188.3];
+export const radii = Object.freeze([0, 1737.4, 2439.7, 6051.8, 3389.5, 69911, 58232, 25362, 24622, 1188.3]);
 const wrap = (x: number) => (x > 180 ? x - 360 : x < -180 ? x + 360 : x);
 function validate(a: number, b: number, start: number, end: number) {
 	if (
@@ -91,13 +92,21 @@ function shadow(state: State, id: number, t: number, radius: number) {
 	const s = -m.reduce((v, x, i) => v + x * u[i], 0);
 	const off = m.map((x, i) => x + s * u[i]),
 		d = Math.hypot(...off);
-	// Project the oblate terrestrial limb onto the fundamental plane.
-	const e = 1 / (1 - 1 / 298.257223563) ** 2 - 1;
-	const projected = Math.sqrt(d * d + (e * off[2] ** 2) / (1 + e * u[2] ** 2));
-	const gap = projected ? d * (1 - 6378.137 / projected) : -6378.137;
-	const limb = radii[1] * (1 + s / length),
-		disk = (radius * s) / length;
-	return { d, margin: gap - limb - disk, inner: gap - limb + disk, gamma: ((off[2] < 0 ? -1 : 1) * d) / 6378.137 };
+	// The cone tangent plane with maximum clearance separates the two
+	// bodies at contact. Inside the polar radius the axis already pierces
+	// Earth, so both limb functions are strictly negative for these targets.
+	const clearance = (r: number) => {
+		const sine = (radii[1] + r) / length;
+		const cosine = Math.sqrt(1 - sine * sine);
+		if (d < 6356) return d - 6356 - (radii[1] + s * sine) / cosine;
+		return nearest([off[0], off[1], off[2]], [u[0], u[1], u[2]], s, radii[1] / cosine, sine / cosine).gap;
+	};
+	return {
+		d,
+		margin: () => clearance(radius),
+		inner: () => clearance(-radius),
+		gamma: ((off[2] < 0 ? -1 : 1) * d) / 6378.137
+	};
 }
 export function searchOccultations(state: State, id: number, start: number, end: number) {
 	validate(1, id, start, end);
@@ -130,14 +139,21 @@ function passes(state: State, id: number, radius: number, start: number, end: nu
 	for (const c of crossings(state, 1, id, Math.max(first - pad, start - 0.3), Math.min(last + pad, end + 0.3))) {
 		if (c.separation > 2) continue;
 		const t = c.jdTT;
-		const jdTT = minimum((x) => at(x).d, t - 0.25, t + 0.25);
+		let jdTT = minimum((x) => at(x).d, t - 0.25, t + 0.25);
+		const edge = (x: number) => at(x).margin();
+		const gap = edge(jdTT);
+		// Near a graze, closest axial approach can fall outside the overlap
+		// because the projected Earth is oblate. Keep an interior root bracket.
+		if (gap > 0) {
+			if (gap > 50) continue;
+			jdTT = minimum(edge, jdTT - 0.05, jdTT + 0.05);
+			if (edge(jdTT) > 0) continue;
+		}
 		if (jdTT < start || jdTT >= end) continue;
 		const q = at(jdTT);
-		if (q.margin > 0) continue;
-		const edge = (x: number) => at(x).margin;
 		events.push({
 			jdTT,
-			type: q.inner <= 0 ? 'total' : 'partial',
+			type: q.inner() <= 0 ? 'total' : 'partial',
 			gamma: q.gamma,
 			beginTT: root(edge, jdTT - 0.35, jdTT),
 			endTT: root(edge, jdTT, jdTT + 0.35)

@@ -33,6 +33,7 @@ export declare function createSidereal(bytes: Uint8Array, { positionTT, julianTT
     equationOfTime: (jd: number) => number;
     meanToApparent: (local: number, lon: number) => number;
     apparentToMean: (local: number, lon: number) => number;
+    greenwichAt: (ut: number, tt: number) => number;
     siderealTimeUT: (jd: number, lon?: number) => number;
     housesUT: (jd: number, lat: number, lon: number, system?: string, mode?: SiderealOrigin) => {
         asc: number;
