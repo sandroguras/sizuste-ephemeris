@@ -144,7 +144,7 @@ Houses follow the rotation of the Earth. For a time read from the Sun or a local
 
 The Ascendant column is the largest movement to one side over 96 times in one day. After about 240 CE the uncertainty is mostly our own envelope around the differences between analyses, marked `uncertaintyKind: 'model-spread'`. It is not a published error or a strict limit.
 
-Calendar dates agree with ERFA, the JPL calendar service and Swiss Ephemeris on every date tested. ΔT uses NASA's 2006 polynomials to 2004 and observed values from 2005 to 2018. The observed values agree with the IERS file. Of nine old eclipse records the model contradicts two. It is at least 93 s too low in 1514 and 1 to 7 s below the published limits for 1567. Most of the others set only wide limits, so they are weak evidence for the model, and the Babylonian record is not verified. House ranges agree with two separate calculations. Sizuste's own houses still start in February 1800.
+Calendar dates agree with ERFA, the JPL calendar service and Swiss Ephemeris on every date tested. ΔT uses NASA's 2006 polynomials to 2004 and observed values from 2005 to 2018. The observed values agree with the IERS file. For two of nine old eclipse records the model is below the published limits. It misses 1514 by 93 s, which is 4.7 times NASA's error, and 1567 by 1 to 7 s, which is well within that error. Most of the others set only wide limits, so they are weak evidence for the model, and the Babylonian record is not verified. House ranges agree with two separate calculations. Sizuste's own houses still start in February 1800.
 
 ## Phase 50 outer planets
 

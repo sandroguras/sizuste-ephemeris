@@ -619,7 +619,7 @@ The last command needs pyerfa 2.0.1.5, numpy 2.6.0 and skyfield 1.55. [erfa52.js
 - **TDB − TT.** [USNO Circular 179](https://arxiv.org/pdf/astro-ph/0602086), equation 2.6.
 - **Eclipse limits** for 1361 to 1575: abstract of [Hayakawa, Sôma and Li (2026)](https://arxiv.org/abs/2604.06705). For 1560 and 1567: [Hayakawa et al. (2026)](https://arxiv.org/abs/2607.02347).
 
-NASA and the U.S. Naval Observatory are U.S. government agencies. No table from a newer analysis is included, because the terms of the one considered were unclear. Its supplement also has two entries for year 65 that exclude each other. That is a known conflict and not evidence for any model, so no record from year 65 is used. The model is therefore not the latest.
+NASA and the U.S. Naval Observatory are U.S. government agencies. No table from a newer analysis is included, because the terms of the one considered were unclear. Its supplement also has two entries for year 65 that exclude each other. We found no other source that settles this conflict. It is not evidence for any model, so no record from year 65 is used. The model is therefore not the latest.
 
 ### Uncertainty
 

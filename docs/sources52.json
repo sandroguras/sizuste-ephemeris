@@ -50,13 +50,20 @@
       "1239": "Confirmed place and totality. Ristoro d'Arezzo, La composizione del mondo, Rome 1859, Book I, chapter 15, scanned text: https://archive.org/stream/bub_gb_KD5lWOj5KkUC/bub_gb_KD5lWOj5KkUC_djvu.txt. No year or day is given there.",
       "1560": "Confirmed place and totality. Clavius, In sphaeram, 1581, pages 425 to 426, as reproduced in https://arxiv.org/abs/2607.02347",
       "1567": "Confirmed place and year, disputed type. The same pages.",
-      "1715": "Confirmed place, date and totality. Halley, Philosophical Transactions 29, scanned text: https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-103054/"
+      "1715": "Confirmed place, day and totality. The year is from the volume. Halley, Philosophical Transactions 29, scanned text: https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-103054/"
     }
   },
   "pagesWithoutHash": [
     "https://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html",
     "https://eclipse.gsfc.nasa.gov/SEcat5/uncertainty.html",
     "https://eclipse.gsfc.nasa.gov/SEcat5/deltat.html",
-    "https://arxiv.org/abs/2604.06705"
+    "https://arxiv.org/abs/2604.06705",
+    "https://arxiv.org/abs/2607.02347",
+    "https://datacenter.iers.org/data/9/finals2000A.all",
+    "https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat",
+    "https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-103054/",
+    "https://archive.org/stream/bub_gb_KD5lWOj5KkUC/bub_gb_KD5lWOj5KkUC_djvu.txt",
+    "https://cdli.earth/artifacts/364605",
+    "https://eclipse.gsfc.nasa.gov/SENL/SENL200404.pdf"
   ]
 }

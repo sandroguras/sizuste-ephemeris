@@ -230,8 +230,8 @@ test('the date of the 1239 eclipse fits the report of Ristoro', (t) => {
 });
 
 test('no eclipse row is used twice or contradicts another row of the same year', () => {
-	// Two records of one eclipse that exclude each other, as known for year 65, are a conflict and
-	// not evidence for any model. Such rows must not enter the fixture.
+	// Two rows for one eclipse that exclude each other are a conflict and not evidence for any model.
+	// A source we do not use has such rows for year 65. They must not enter the fixture.
 	const own = fixture.eclipses.map(([year, , , , low, high]) => [year, low, high]);
 	const published = [...fixture.constraints, ...fixture.clavius.map(([year, , , low, high]) => [year, low, high])];
 	for (const rows of [own, published]) {
