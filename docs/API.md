@@ -151,11 +151,18 @@ An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase na
 | --- | --- |
 | `extendedMinorTT` with (jdTT, id) for Ceres (1), Pallas (2), Juno (3), Vesta (4), Chiron (2060) | minor30 |
 | `futureHousesUT` with (jdUT1, deltaTSeconds, lat, lon, system) | rotation30 |
+| `limbLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 from Phase 36 |
 | `preciseLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 |
 | Historical chart | history28, orientation29, rates29, windows30, minor30 |
 | Future chart | future29, rotation30, rates29, windows30, minor30 |
 
 Use the `sizuste-data-` prefix for archive names. The Git checkout contains the tables. For applications supplying their own bytes, `createExtendedMinor` in `sizuste/history` takes a minor table and `'past'` or `'future'`. The root APIs read only the period requested. The standard browser build never requests these packs.
+
+### Solar limb refinement
+
+Call `limbLongitudeTT(jdTT, id)` in the two extended intervals above. It returns apparent geocentric ecliptic longitude `lon` in degrees and its derivative `speed` in degrees per day. For example, `limbLongitudeTT(2379364.3813476562, 2)` evaluates Mercury. This opt-in reader needs the matching rates29 and windows30 packs. It loads the additional 306,368 bytes once, on first use.
+
+The reader uses fitted planet centers and solar light bending near selected conjunctions. It falls back to `preciseLongitudeTT` outside the windows and deep inside the projected solar disk. A smooth blend includes the rate of change of its weights. Frame differences can affect speeds in the transition intervals. Use the original reader to retain the Phase 35 convention. The limb reader does not change extended charts, contact searches or the standard natal path.
 
 ## Phase 31 lunar nodes and aspects
 

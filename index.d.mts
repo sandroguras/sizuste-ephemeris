@@ -467,3 +467,8 @@ export declare function extendedNodeTT(jdTT: number, kind?: 'true' | 'mean'): {
     speed: number;
 };
 export { extendedChartWithAspectsUT, type ExtendedChartOptions, extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';
+/** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */
+export declare function limbLongitudeTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};

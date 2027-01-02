@@ -471,3 +471,10 @@ export {
 	type ExtendedChart,
 	type ExtendedChartBody
 } from './extended-chart.mjs';
+
+import { createLimbReader } from './limb.mjs';
+let limbModel: ReturnType<typeof createLimbReader> | undefined;
+/** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */
+export function limbLongitudeTT(jdTT: number, id: number) {
+	return (limbModel ??= createLimbReader(read('limb36.bin'), preciseLongitudeTT))(jdTT, id);
+}

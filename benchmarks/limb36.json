@@ -1,0 +1,2551 @@
+{
+  "horizonsWideExterior": {
+    "count": 278,
+    "position": {
+      "limb": {
+        "count": 278,
+        "mean": 0.1799614586,
+        "median": 0.1142983797,
+        "p95": 0.5471474971,
+        "max": 0.637667107,
+        "worst": {
+          "id": 7,
+          "jdTT": 2379869.4916992188,
+          "minSolarRadii": 2.424190333,
+          "behindSun": true,
+          "error": 0.637667107
+        }
+      },
+      "precise": {
+        "count": 278,
+        "mean": 0.0143300187,
+        "median": 0.0004833962,
+        "p95": 0.0642618735,
+        "max": 0.5418291546,
+        "worst": {
+          "id": 5,
+          "jdTT": 2497934.8471679688,
+          "minSolarRadii": 1.2054578456,
+          "behindSun": true,
+          "error": -0.5418291546
+        }
+      },
+      "swiss": {
+        "count": 278,
+        "mean": 0.4429090077,
+        "median": 0.400524516,
+        "p95": 0.9407608384,
+        "max": 1.1745849857,
+        "worst": {
+          "id": 9,
+          "jdTT": 2517119.5415039062,
+          "minSolarRadii": 1.7611223006,
+          "behindSun": true,
+          "error": -1.1745849857
+        }
+      }
+    },
+    "speed": {
+      "limb": {
+        "count": 278,
+        "mean": 0.0057419643,
+        "median": 0.0053764289,
+        "p95": 0.0142440644,
+        "max": 0.0187984789,
+        "worst": {
+          "id": 7,
+          "jdTT": 2413880.5659179688,
+          "minSolarRadii": 1.7856848528,
+          "behindSun": true,
+          "error": 0.0187984789
+        }
+      },
+      "precise": {
+        "count": 278,
+        "mean": 0.2035489463,
+        "median": 0.009424849,
+        "p95": 1.0774872535,
+        "max": 6.9140574719,
+        "worst": {
+          "id": 5,
+          "jdTT": 2497934.8471679688,
+          "minSolarRadii": 1.2054578456,
+          "behindSun": true,
+          "error": -6.9140574719
+        }
+      },
+      "swiss": {
+        "count": 278,
+        "mean": 0.0131055969,
+        "median": 0.0089174732,
+        "p95": 0.036062663,
+        "max": 0.0585096714,
+        "worst": {
+          "id": 9,
+          "jdTT": 2517486.5151367188,
+          "minSolarRadii": 2.7975338246,
+          "behindSun": true,
+          "error": 0.0585096714
+        }
+      }
+    }
+  },
+  "horizonsObserver": {
+    "count": 285,
+    "position": {
+      "limb": {
+        "count": 285,
+        "mean": 0.1812784469,
+        "median": 0.1142999045,
+        "p95": 0.5471474971,
+        "max": 0.637667107,
+        "worst": {
+          "id": 7,
+          "jdTT": 2379869.4916992188,
+          "minSolarRadii": 2.424190333,
+          "behindSun": true,
+          "error": 0.637667107
+        }
+      },
+      "precise": {
+        "count": 285,
+        "mean": 0.0184918445,
+        "median": 0.0005303928,
+        "p95": 0.0930816269,
+        "max": 0.9613566937,
+        "worst": {
+          "id": 7,
+          "jdTT": 2402038.4096679688,
+          "minSolarRadii": 1.0842701367,
+          "behindSun": true,
+          "error": -0.9613566937
+        }
+      },
+      "swiss": {
+        "count": 285,
+        "mean": 0.443600231,
+        "median": 0.4004282067,
+        "p95": 0.9383952464,
+        "max": 1.1745849857,
+        "worst": {
+          "id": 9,
+          "jdTT": 2517119.5415039062,
+          "minSolarRadii": 1.7611223006,
+          "behindSun": true,
+          "error": -1.1745849857
+        }
+      }
+    },
+    "speed": {
+      "limb": {
+        "count": 285,
+        "mean": 0.0189899135,
+        "median": 0.0168641115,
+        "p95": 0.0458931736,
+        "max": 0.060109526,
+        "worst": {
+          "id": 2,
+          "jdTT": 2387760.5581054688,
+          "minSolarRadii": 2.6762475934,
+          "behindSun": false,
+          "error": 0.060109526
+        }
+      },
+      "precise": {
+        "count": 285,
+        "mean": 0.2784338096,
+        "median": 0.0286083787,
+        "p95": 1.5757430373,
+        "max": 8.0109899319,
+        "worst": {
+          "id": 7,
+          "jdTT": 2414989.4868164062,
+          "minSolarRadii": 1.1059811991,
+          "behindSun": true,
+          "error": -8.0109899319
+        }
+      },
+      "swiss": {
+        "count": 285,
+        "mean": 0.0223977875,
+        "median": 0.0182166749,
+        "p95": 0.057823733,
+        "max": 0.0800841181,
+        "worst": {
+          "id": 2,
+          "jdTT": 2495477.9487304688,
+          "minSolarRadii": 2.7611981327,
+          "behindSun": true,
+          "error": 0.0800841181
+        }
+      }
+    }
+  },
+  "horizonsWide": {
+    "count": 285,
+    "position": {
+      "limb": {
+        "count": 285,
+        "mean": 0.1812784469,
+        "median": 0.1142999045,
+        "p95": 0.5471474971,
+        "max": 0.637667107,
+        "worst": {
+          "id": 7,
+          "jdTT": 2379869.4916992188,
+          "minSolarRadii": 2.424190333,
+          "behindSun": true,
+          "error": 0.637667107
+        }
+      },
+      "precise": {
+        "count": 285,
+        "mean": 0.0184918445,
+        "median": 0.0005303928,
+        "p95": 0.0930816269,
+        "max": 0.9613566937,
+        "worst": {
+          "id": 7,
+          "jdTT": 2402038.4096679688,
+          "minSolarRadii": 1.0842701367,
+          "behindSun": true,
+          "error": -0.9613566937
+        }
+      },
+      "swiss": {
+        "count": 285,
+        "mean": 0.443600231,
+        "median": 0.4004282067,
+        "p95": 0.9383952464,
+        "max": 1.1745849857,
+        "worst": {
+          "id": 9,
+          "jdTT": 2517119.5415039062,
+          "minSolarRadii": 1.7611223006,
+          "behindSun": true,
+          "error": -1.1745849857
+        }
+      }
+    },
+    "speed": {
+      "limb": {
+        "count": 285,
+        "mean": 0.0891327574,
+        "median": 0.0056018583,
+        "p95": 0.0155967973,
+        "max": 16.8972336977,
+        "worst": {
+          "id": 2,
+          "jdTT": 2514131.9584960938,
+          "minSolarRadii": 1.0063493286,
+          "behindSun": true,
+          "error": -16.8972336977
+        }
+      },
+      "precise": {
+        "count": 285,
+        "mean": 0.2878021083,
+        "median": 0.0095908737,
+        "p95": 1.5751944706,
+        "max": 14.5275574235,
+        "worst": {
+          "id": 2,
+          "jdTT": 2514131.9584960938,
+          "minSolarRadii": 1.0063493286,
+          "behindSun": true,
+          "error": -14.5275574235
+        }
+      },
+      "swiss": {
+        "count": 285,
+        "mean": 0.0963924694,
+        "median": 0.0092981751,
+        "p95": 0.0389100797,
+        "max": 16.8678699501,
+        "worst": {
+          "id": 2,
+          "jdTT": 2514131.9584960938,
+          "minSolarRadii": 1.0063493286,
+          "behindSun": true,
+          "error": -16.8678699501
+        }
+      }
+    }
+  },
+  "note": "The fit and unrounded validation share a model with disjoint sample times. Horizons observer results use separately rounded positions and a different frame convention.",
+  "positionUnit": "arcsec",
+  "velocityUnit": "arcsec/day",
+  "epochs": {
+    "all": 2550,
+    "previous": 833,
+    "fresh": 1717
+  },
+  "swissCallsVerified": 2835,
+  "all": {
+    "outside": {
+      "count": 2470,
+      "position": {
+        "limb": {
+          "count": 2470,
+          "mean": 0.0593767312,
+          "median": 0.0654332307,
+          "p95": 0.1145323979,
+          "max": 0.6596580114,
+          "worst": {
+            "id": 7,
+            "jdTT": 2378754.4375,
+            "minSolarRadii": 16.8957932354,
+            "behindSun": true,
+            "error": -0.6596580114
+          }
+        },
+        "precise": {
+          "count": 2470,
+          "mean": 0.1246190184,
+          "median": 0.1142120254,
+          "p95": 0.4309566091,
+          "max": 1.4315301823,
+          "worst": {
+            "id": 7,
+            "jdTT": 2402038.4096679688,
+            "minSolarRadii": 1.0842701367,
+            "behindSun": true,
+            "error": -1.4315301823
+          }
+        },
+        "swiss": {
+          "count": 2470,
+          "mean": 0.4443033563,
+          "median": 0.4324113531,
+          "p95": 0.6940667737,
+          "max": 1.6908615994,
+          "worst": {
+            "id": 9,
+            "jdTT": 2524088.3837890625,
+            "minSolarRadii": 30.808025975,
+            "behindSun": true,
+            "error": -1.6908615994
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 2470,
+          "mean": 0.0003387105,
+          "median": 0.0001396303,
+          "p95": 0.0011323621,
+          "max": 0.0154822001,
+          "worst": {
+            "id": 5,
+            "jdTT": 2378677.4375,
+            "minSolarRadii": 12.7586503365,
+            "behindSun": true,
+            "error": -0.0154822001
+          }
+        },
+        "precise": {
+          "count": 2470,
+          "mean": 0.0501836069,
+          "median": 0.0005374194,
+          "p95": 0.0449660359,
+          "max": 8.0385317962,
+          "worst": {
+            "id": 7,
+            "jdTT": 2414989.4868164062,
+            "minSolarRadii": 1.1059811991,
+            "behindSun": true,
+            "error": -8.0385317962
+          }
+        },
+        "swiss": {
+          "count": 2470,
+          "mean": 0.0109052252,
+          "median": 0.0080112731,
+          "p95": 0.0302549458,
+          "max": 0.0727876362,
+          "worst": {
+            "id": 9,
+            "jdTT": 2521886.8466796875,
+            "minSolarRadii": 21.1745328689,
+            "behindSun": true,
+            "error": 0.0727876362
+          }
+        }
+      }
+    },
+    "justOutside": {
+      "count": 456,
+      "position": {
+        "limb": {
+          "count": 456,
+          "mean": 1.112e-7,
+          "median": 5.85e-8,
+          "p95": 3.99e-7,
+          "max": 0.0000013502,
+          "worst": {
+            "id": 2,
+            "jdTT": 2408218.8125,
+            "minSolarRadii": 2.1138276194,
+            "behindSun": true,
+            "error": 0.0000013502
+          }
+        },
+        "precise": {
+          "count": 456,
+          "mean": 0.1938341346,
+          "median": 0.1143295902,
+          "p95": 0.5541315379,
+          "max": 1.4315301823,
+          "worst": {
+            "id": 7,
+            "jdTT": 2402038.4096679688,
+            "minSolarRadii": 1.0842701367,
+            "behindSun": true,
+            "error": -1.4315301823
+          }
+        },
+        "swiss": {
+          "count": 456,
+          "mean": 0.3959755502,
+          "median": 0.3957618271,
+          "p95": 0.5775832087,
+          "max": 1.2887591648,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517119.5415039062,
+            "minSolarRadii": 1.7611223006,
+            "behindSun": true,
+            "error": -1.2887591648
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 456,
+          "mean": 0.0000013532,
+          "median": 7.649e-7,
+          "p95": 0.0000048075,
+          "max": 0.0000098605,
+          "worst": {
+            "id": 7,
+            "jdTT": 2493342.6875,
+            "minSolarRadii": 2.6444367032,
+            "behindSun": true,
+            "error": 0.0000098605
+          }
+        },
+        "precise": {
+          "count": 456,
+          "mean": 0.2674045174,
+          "median": 0.0047023435,
+          "p95": 1.5755491708,
+          "max": 8.0385317962,
+          "worst": {
+            "id": 7,
+            "jdTT": 2414989.4868164062,
+            "minSolarRadii": 1.1059811991,
+            "behindSun": true,
+            "error": -8.0385317962
+          }
+        },
+        "swiss": {
+          "count": 456,
+          "mean": 0.0095794247,
+          "median": 0.0054516565,
+          "p95": 0.030239333,
+          "max": 0.0594382978,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517486.5151367188,
+            "minSolarRadii": 2.7975338246,
+            "behindSun": true,
+            "error": 0.0594382978
+          }
+        }
+      }
+    },
+    "farther": {
+      "count": 2014,
+      "position": {
+        "limb": {
+          "count": 2014,
+          "mean": 0.0728204942,
+          "median": 0.0655341582,
+          "p95": 0.1433480488,
+          "max": 0.6596580114,
+          "worst": {
+            "id": 7,
+            "jdTT": 2378754.4375,
+            "minSolarRadii": 16.8957932354,
+            "behindSun": true,
+            "error": -0.6596580114
+          }
+        },
+        "precise": {
+          "count": 2014,
+          "mean": 0.1089476714,
+          "median": 0.1141975353,
+          "p95": 0.2174249885,
+          "max": 0.6596580114,
+          "worst": {
+            "id": 7,
+            "jdTT": 2378754.4375,
+            "minSolarRadii": 16.8957932354,
+            "behindSun": true,
+            "error": -0.6596580114
+          }
+        },
+        "swiss": {
+          "count": 2014,
+          "mean": 0.4552455011,
+          "median": 0.4438662177,
+          "p95": 0.7845333217,
+          "max": 1.6908615994,
+          "worst": {
+            "id": 9,
+            "jdTT": 2524088.3837890625,
+            "minSolarRadii": 30.808025975,
+            "behindSun": true,
+            "error": -1.6908615994
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 2014,
+          "mean": 0.0004150933,
+          "median": 0.0002763732,
+          "p95": 0.0011727479,
+          "max": 0.0154822001,
+          "worst": {
+            "id": 5,
+            "jdTT": 2378677.4375,
+            "minSolarRadii": 12.7586503365,
+            "behindSun": true,
+            "error": -0.0154822001
+          }
+        },
+        "precise": {
+          "count": 2014,
+          "mean": 0.0010015139,
+          "median": 0.0004622785,
+          "p95": 0.0013672657,
+          "max": 0.3504608575,
+          "worst": {
+            "id": 7,
+            "jdTT": 2508880.5102539062,
+            "minSolarRadii": 3.1855164283,
+            "behindSun": true,
+            "error": -0.3504608575
+          }
+        },
+        "swiss": {
+          "count": 2014,
+          "mean": 0.0112054065,
+          "median": 0.0084873608,
+          "p95": 0.0302571911,
+          "max": 0.0727876362,
+          "worst": {
+            "id": 9,
+            "jdTT": 2521886.8466796875,
+            "minSolarRadii": 21.1745328689,
+            "behindSun": true,
+            "error": 0.0727876362
+          }
+        }
+      }
+    },
+    "disk": {
+      "count": 80,
+      "position": {
+        "limb": {
+          "count": 80,
+          "mean": 1.2354785469,
+          "median": 0.7645201204,
+          "p95": 3.7471579544,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "precise": {
+          "count": 80,
+          "mean": 1.28657447,
+          "median": 0.8033823002,
+          "p95": 3.7471579544,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "swiss": {
+          "count": 80,
+          "mean": 0.5940137012,
+          "median": 0.4428203043,
+          "p95": 1.318284068,
+          "max": 4.5330585778,
+          "worst": {
+            "id": 4,
+            "jdTT": 2506283.5122070312,
+            "minSolarRadii": 0.1449298547,
+            "behindSun": true,
+            "error": -4.5330585778
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 80,
+          "mean": 9.3596839567,
+          "median": 4.5448340449,
+          "p95": 29.2719456474,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "precise": {
+          "count": 80,
+          "mean": 7.9191137012,
+          "median": 3.9905998519,
+          "p95": 17.7663424737,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "swiss": {
+          "count": 80,
+          "mean": 3.9664710217,
+          "median": 0.1426668526,
+          "p95": 13.4945764365,
+          "max": 106.0334746762,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -106.0334746762
+          }
+        }
+      }
+    },
+    "all": {
+      "count": 2550,
+      "position": {
+        "limb": {
+          "count": 2550,
+          "mean": 0.0962740431,
+          "median": 0.065449337,
+          "p95": 0.1676247052,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "precise": {
+          "count": 2550,
+          "mean": 0.1610725228,
+          "median": 0.1142226039,
+          "p95": 0.5239579355,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "swiss": {
+          "count": 2550,
+          "mean": 0.4490001515,
+          "median": 0.4329872074,
+          "p95": 0.7199749908,
+          "max": 4.5330585778,
+          "worst": {
+            "id": 4,
+            "jdTT": 2506283.5122070312,
+            "minSolarRadii": 0.1449298547,
+            "behindSun": true,
+            "error": -4.5330585778
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 2550,
+          "mean": 0.293965228,
+          "median": 0.0001615844,
+          "p95": 0.0013534565,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "precise": {
+          "count": 2550,
+          "mean": 0.297052002,
+          "median": 0.0005639153,
+          "p95": 0.3642568668,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "swiss": {
+          "count": 2550,
+          "mean": 0.1350014071,
+          "median": 0.0083979607,
+          "p95": 0.0316973096,
+          "max": 106.0334746762,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -106.0334746762
+          }
+        }
+      }
+    }
+  },
+  "previous": {
+    "outside": {
+      "count": 801,
+      "position": {
+        "limb": {
+          "count": 801,
+          "mean": 0.0614444313,
+          "median": 0.065399962,
+          "p95": 0.1605319719,
+          "max": 0.6596580114,
+          "worst": {
+            "id": 7,
+            "jdTT": 2378754.4375,
+            "minSolarRadii": 16.8957932354,
+            "behindSun": true,
+            "error": -0.6596580114
+          }
+        },
+        "precise": {
+          "count": 801,
+          "mean": 0.1361085089,
+          "median": 0.1142533947,
+          "p95": 0.4725953158,
+          "max": 0.6596580114,
+          "worst": {
+            "id": 7,
+            "jdTT": 2378754.4375,
+            "minSolarRadii": 16.8957932354,
+            "behindSun": true,
+            "error": -0.6596580114
+          }
+        },
+        "swiss": {
+          "count": 801,
+          "mean": 0.4417582508,
+          "median": 0.4251325538,
+          "p95": 0.8231186787,
+          "max": 1.6908615994,
+          "worst": {
+            "id": 9,
+            "jdTT": 2524088.3837890625,
+            "minSolarRadii": 30.808025975,
+            "behindSun": true,
+            "error": -1.6908615994
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 801,
+          "mean": 0.0003679878,
+          "median": 0.0000841561,
+          "p95": 0.0011380083,
+          "max": 0.0154822001,
+          "worst": {
+            "id": 5,
+            "jdTT": 2378677.4375,
+            "minSolarRadii": 12.7586503365,
+            "behindSun": true,
+            "error": -0.0154822001
+          }
+        },
+        "precise": {
+          "count": 801,
+          "mean": 0.0582231133,
+          "median": 0.0005281892,
+          "p95": 0.0768965506,
+          "max": 6.3222359007,
+          "worst": {
+            "id": 6,
+            "jdTT": 2405171.7666015625,
+            "minSolarRadii": 1.3431299792,
+            "behindSun": true,
+            "error": -6.3222359007
+          }
+        },
+        "swiss": {
+          "count": 801,
+          "mean": 0.0095175509,
+          "median": 0.0055191252,
+          "p95": 0.0302549458,
+          "max": 0.0727876362,
+          "worst": {
+            "id": 9,
+            "jdTT": 2521886.8466796875,
+            "minSolarRadii": 21.1745328689,
+            "behindSun": true,
+            "error": 0.0727876362
+          }
+        }
+      }
+    },
+    "justOutside": {
+      "count": 171,
+      "position": {
+        "limb": {
+          "count": 171,
+          "mean": 8.12e-8,
+          "median": 4.17e-8,
+          "p95": 2.169e-7,
+          "max": 0.0000013502,
+          "worst": {
+            "id": 2,
+            "jdTT": 2408218.8125,
+            "minSolarRadii": 2.1138276194,
+            "behindSun": true,
+            "error": 0.0000013502
+          }
+        },
+        "precise": {
+          "count": 171,
+          "mean": 0.1969928643,
+          "median": 0.114375818,
+          "p95": 0.5465706589,
+          "max": 0.6520206381,
+          "worst": {
+            "id": 7,
+            "jdTT": 2379129.0400390625,
+            "minSolarRadii": 2.8749379532,
+            "behindSun": true,
+            "error": -0.6520206381
+          }
+        },
+        "swiss": {
+          "count": 171,
+          "mean": 0.3797820673,
+          "median": 0.3944761932,
+          "p95": 0.5630534009,
+          "max": 0.6160204561,
+          "worst": {
+            "id": 5,
+            "jdTT": 2523863.3759765625,
+            "minSolarRadii": 1.3478475233,
+            "behindSun": true,
+            "error": -0.6160204561
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 171,
+          "mean": 0.0000011785,
+          "median": 6.423e-7,
+          "p95": 0.0000046319,
+          "max": 0.0000098605,
+          "worst": {
+            "id": 7,
+            "jdTT": 2493342.6875,
+            "minSolarRadii": 2.6444367032,
+            "behindSun": true,
+            "error": 0.0000098605
+          }
+        },
+        "precise": {
+          "count": 171,
+          "mean": 0.2702462556,
+          "median": 0.0041637108,
+          "p95": 1.3040900672,
+          "max": 6.3222359007,
+          "worst": {
+            "id": 6,
+            "jdTT": 2405171.7666015625,
+            "minSolarRadii": 1.3431299792,
+            "behindSun": true,
+            "error": -6.3222359007
+          }
+        },
+        "swiss": {
+          "count": 171,
+          "mean": 0.0067774467,
+          "median": 0.002517608,
+          "p95": 0.0294688217,
+          "max": 0.0353556527,
+          "worst": {
+            "id": 5,
+            "jdTT": 2491565.4990234375,
+            "minSolarRadii": 2.1309401202,
+            "behindSun": true,
+            "error": 0.0353556527
+          }
+        }
+      }
+    },
+    "farther": {
+      "count": 630,
+      "position": {
+        "limb": {
+          "count": 630,
+          "mean": 0.0781221834,
+          "median": 0.0655509351,
+          "p95": 0.2152124132,
+          "max": 0.6596580114,
+          "worst": {
+            "id": 7,
+            "jdTT": 2378754.4375,
+            "minSolarRadii": 16.8957932354,
+            "behindSun": true,
+            "error": -0.6596580114
+          }
+        },
+        "precise": {
+          "count": 630,
+          "mean": 0.1195827553,
+          "median": 0.1142354659,
+          "p95": 0.2261252714,
+          "max": 0.6596580114,
+          "worst": {
+            "id": 7,
+            "jdTT": 2378754.4375,
+            "minSolarRadii": 16.8957932354,
+            "behindSun": true,
+            "error": -0.6596580114
+          }
+        },
+        "swiss": {
+          "count": 630,
+          "mean": 0.4585803577,
+          "median": 0.4352490061,
+          "p95": 0.9460170804,
+          "max": 1.6908615994,
+          "worst": {
+            "id": 9,
+            "jdTT": 2524088.3837890625,
+            "minSolarRadii": 30.808025975,
+            "behindSun": true,
+            "error": -1.6908615994
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 630,
+          "mean": 0.0004675503,
+          "median": 0.0002458216,
+          "p95": 0.0012528982,
+          "max": 0.0154822001,
+          "worst": {
+            "id": 5,
+            "jdTT": 2378677.4375,
+            "minSolarRadii": 12.7586503365,
+            "behindSun": true,
+            "error": -0.0154822001
+          }
+        },
+        "precise": {
+          "count": 630,
+          "mean": 0.0006739747,
+          "median": 0.0004473427,
+          "p95": 0.0014530628,
+          "max": 0.0154822001,
+          "worst": {
+            "id": 5,
+            "jdTT": 2378677.4375,
+            "minSolarRadii": 12.7586503365,
+            "behindSun": true,
+            "error": -0.0154822001
+          }
+        },
+        "swiss": {
+          "count": 630,
+          "mean": 0.0102612935,
+          "median": 0.0059109563,
+          "p95": 0.0316973096,
+          "max": 0.0727876362,
+          "worst": {
+            "id": 9,
+            "jdTT": 2521886.8466796875,
+            "minSolarRadii": 21.1745328689,
+            "behindSun": true,
+            "error": 0.0727876362
+          }
+        }
+      }
+    },
+    "disk": {
+      "count": 32,
+      "position": {
+        "limb": {
+          "count": 32,
+          "mean": 1.1285851245,
+          "median": 0.6738971709,
+          "p95": 4.4033900241,
+          "max": 5.2095883379,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -5.2095883379
+          }
+        },
+        "precise": {
+          "count": 32,
+          "mean": 1.1826093877,
+          "median": 0.6805809052,
+          "p95": 4.4033900241,
+          "max": 5.2095883379,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -5.2095883379
+          }
+        },
+        "swiss": {
+          "count": 32,
+          "mean": 0.5901312928,
+          "median": 0.4451644654,
+          "p95": 1.4787876744,
+          "max": 3.2220211066,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -3.2220211066
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 32,
+          "mean": 8.8270048887,
+          "median": 5.352760129,
+          "p95": 29.2719456474,
+          "max": 57.6784075696,
+          "worst": {
+            "id": 7,
+            "jdTT": 2400559.5498046875,
+            "minSolarRadii": 0.2821819918,
+            "behindSun": true,
+            "error": 57.6784075696
+          }
+        },
+        "precise": {
+          "count": 32,
+          "mean": 7.952857544,
+          "median": 3.5430310884,
+          "p95": 29.2719456474,
+          "max": 57.6784075696,
+          "worst": {
+            "id": 7,
+            "jdTT": 2400559.5498046875,
+            "minSolarRadii": 0.2821819918,
+            "behindSun": true,
+            "error": 57.6784075696
+          }
+        },
+        "swiss": {
+          "count": 32,
+          "mean": 3.3861634278,
+          "median": 0.0806678492,
+          "p95": 31.462518208,
+          "max": 40.0490633151,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -40.0490633151
+          }
+        }
+      }
+    },
+    "all": {
+      "count": 833,
+      "position": {
+        "limb": {
+          "count": 833,
+          "mean": 0.1024390317,
+          "median": 0.0654143401,
+          "p95": 0.2183986579,
+          "max": 5.2095883379,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -5.2095883379
+          }
+        },
+        "precise": {
+          "count": 833,
+          "mean": 0.1763102234,
+          "median": 0.1142715161,
+          "p95": 0.5427075293,
+          "max": 5.2095883379,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -5.2095883379
+          }
+        },
+        "swiss": {
+          "count": 833,
+          "mean": 0.4474580555,
+          "median": 0.4259842632,
+          "p95": 0.8518175142,
+          "max": 3.2220211066,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -3.2220211066
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 833,
+          "mean": 0.3394464762,
+          "median": 0.0001043519,
+          "p95": 0.002833254,
+          "max": 57.6784075696,
+          "worst": {
+            "id": 7,
+            "jdTT": 2400559.5498046875,
+            "minSolarRadii": 0.2821819918,
+            "behindSun": true,
+            "error": 57.6784075696
+          }
+        },
+        "precise": {
+          "count": 833,
+          "mean": 0.3614983855,
+          "median": 0.0005526676,
+          "p95": 0.7424187664,
+          "max": 57.6784075696,
+          "worst": {
+            "id": 7,
+            "jdTT": 2400559.5498046875,
+            "minSolarRadii": 0.2821819918,
+            "behindSun": true,
+            "error": 57.6784075696
+          }
+        },
+        "swiss": {
+          "count": 833,
+          "mean": 0.1392326386,
+          "median": 0.0056639007,
+          "p95": 0.0345744209,
+          "max": 40.0490633151,
+          "worst": {
+            "id": 7,
+            "jdTT": 2507033.6728515625,
+            "minSolarRadii": 0.1890459158,
+            "behindSun": true,
+            "error": -40.0490633151
+          }
+        }
+      }
+    }
+  },
+  "fresh": {
+    "outside": {
+      "count": 1669,
+      "position": {
+        "limb": {
+          "count": 1669,
+          "mean": 0.0583843839,
+          "median": 0.0654476877,
+          "p95": 0.114472818,
+          "max": 0.2309694184,
+          "worst": {
+            "id": 8,
+            "jdTT": 2523961.2612304688,
+            "minSolarRadii": 6.8497775112,
+            "behindSun": true,
+            "error": -0.2309694184
+          }
+        },
+        "precise": {
+          "count": 1669,
+          "mean": 0.1191048891,
+          "median": 0.1141911771,
+          "p95": 0.3475361214,
+          "max": 1.4315301823,
+          "worst": {
+            "id": 7,
+            "jdTT": 2402038.4096679688,
+            "minSolarRadii": 1.0842701367,
+            "behindSun": true,
+            "error": -1.4315301823
+          }
+        },
+        "swiss": {
+          "count": 1669,
+          "mean": 0.445524824,
+          "median": 0.4364395161,
+          "p95": 0.620204829,
+          "max": 1.6324867487,
+          "worst": {
+            "id": 9,
+            "jdTT": 2523353.5932617188,
+            "minSolarRadii": 27.6840263321,
+            "behindSun": true,
+            "error": -1.6324867487
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 1669,
+          "mean": 0.0003246595,
+          "median": 0.0001657143,
+          "p95": 0.0011232597,
+          "max": 0.0017054006,
+          "worst": {
+            "id": 8,
+            "jdTT": 2403427.6362304688,
+            "minSolarRadii": 6.632503084,
+            "behindSun": true,
+            "error": -0.0017054006
+          }
+        },
+        "precise": {
+          "count": 1669,
+          "mean": 0.0463252218,
+          "median": 0.0005396329,
+          "p95": 0.0370467315,
+          "max": 8.0385317962,
+          "worst": {
+            "id": 7,
+            "jdTT": 2414989.4868164062,
+            "minSolarRadii": 1.1059811991,
+            "behindSun": true,
+            "error": -8.0385317962
+          }
+        },
+        "swiss": {
+          "count": 1669,
+          "mean": 0.0115712092,
+          "median": 0.0093710386,
+          "p95": 0.030239333,
+          "max": 0.0700303991,
+          "worst": {
+            "id": 9,
+            "jdTT": 2519686.3569335938,
+            "minSolarRadii": 11.7735003985,
+            "behindSun": true,
+            "error": -0.0700303991
+          }
+        }
+      }
+    },
+    "justOutside": {
+      "count": 285,
+      "position": {
+        "limb": {
+          "count": 285,
+          "mean": 1.293e-7,
+          "median": 7.24e-8,
+          "p95": 4.51e-7,
+          "max": 0.00000104,
+          "worst": {
+            "id": 2,
+            "jdTT": 2403292.4916992188,
+            "minSolarRadii": 2.5635110276,
+            "behindSun": false,
+            "error": -0.00000104
+          }
+        },
+        "precise": {
+          "count": 285,
+          "mean": 0.1919388968,
+          "median": 0.1142967064,
+          "p95": 0.5547626502,
+          "max": 1.4315301823,
+          "worst": {
+            "id": 7,
+            "jdTT": 2402038.4096679688,
+            "minSolarRadii": 1.0842701367,
+            "behindSun": true,
+            "error": -1.4315301823
+          }
+        },
+        "swiss": {
+          "count": 285,
+          "mean": 0.4056916399,
+          "median": 0.3963163864,
+          "p95": 0.5838658331,
+          "max": 1.2887591648,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517119.5415039062,
+            "minSolarRadii": 1.7611223006,
+            "behindSun": true,
+            "error": -1.2887591648
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 285,
+          "mean": 0.0000014579,
+          "median": 9.456e-7,
+          "p95": 0.0000050644,
+          "max": 0.0000073315,
+          "worst": {
+            "id": 2,
+            "jdTT": 2523283.2924804688,
+            "minSolarRadii": 2.8375294174,
+            "behindSun": true,
+            "error": 0.0000073315
+          }
+        },
+        "precise": {
+          "count": 285,
+          "mean": 0.2656994745,
+          "median": 0.0048364322,
+          "p95": 1.5755491708,
+          "max": 8.0385317962,
+          "worst": {
+            "id": 7,
+            "jdTT": 2414989.4868164062,
+            "minSolarRadii": 1.1059811991,
+            "behindSun": true,
+            "error": -8.0385317962
+          }
+        },
+        "swiss": {
+          "count": 285,
+          "mean": 0.0112606115,
+          "median": 0.0083101485,
+          "p95": 0.0304404976,
+          "max": 0.0594382978,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517486.5151367188,
+            "minSolarRadii": 2.7975338246,
+            "behindSun": true,
+            "error": 0.0594382978
+          }
+        }
+      }
+    },
+    "farther": {
+      "count": 1384,
+      "position": {
+        "limb": {
+          "count": 1384,
+          "mean": 0.0704071531,
+          "median": 0.0655296167,
+          "p95": 0.1145029786,
+          "max": 0.2309694184,
+          "worst": {
+            "id": 8,
+            "jdTT": 2523961.2612304688,
+            "minSolarRadii": 6.8497775112,
+            "behindSun": true,
+            "error": -0.2309694184
+          }
+        },
+        "precise": {
+          "count": 1384,
+          "mean": 0.1041065565,
+          "median": 0.1141794019,
+          "p95": 0.2141804528,
+          "max": 0.6445896741,
+          "worst": {
+            "id": 7,
+            "jdTT": 2379499.0180664062,
+            "minSolarRadii": 3.0015138396,
+            "behindSun": true,
+            "error": -0.6445896741
+          }
+        },
+        "swiss": {
+          "count": 1384,
+          "mean": 0.4537274667,
+          "median": 0.4462803186,
+          "p95": 0.6701214456,
+          "max": 1.6324867487,
+          "worst": {
+            "id": 9,
+            "jdTT": 2523353.5932617188,
+            "minSolarRadii": 27.6840263321,
+            "behindSun": true,
+            "error": -1.6324867487
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 1384,
+          "mean": 0.0003912148,
+          "median": 0.0002866454,
+          "p95": 0.0011548243,
+          "max": 0.0017054006,
+          "worst": {
+            "id": 8,
+            "jdTT": 2403427.6362304688,
+            "minSolarRadii": 6.632503084,
+            "behindSun": true,
+            "error": -0.0017054006
+          }
+        },
+        "precise": {
+          "count": 1384,
+          "mean": 0.0011506105,
+          "median": 0.0004781058,
+          "p95": 0.0013049811,
+          "max": 0.3504608575,
+          "worst": {
+            "id": 7,
+            "jdTT": 2508880.5102539062,
+            "minSolarRadii": 3.1855164283,
+            "behindSun": true,
+            "error": -0.3504608575
+          }
+        },
+        "swiss": {
+          "count": 1384,
+          "mean": 0.0116351689,
+          "median": 0.009512221,
+          "p95": 0.0301964294,
+          "max": 0.0700303991,
+          "worst": {
+            "id": 9,
+            "jdTT": 2519686.3569335938,
+            "minSolarRadii": 11.7735003985,
+            "behindSun": true,
+            "error": -0.0700303991
+          }
+        }
+      }
+    },
+    "disk": {
+      "count": 48,
+      "position": {
+        "limb": {
+          "count": 48,
+          "mean": 1.3067408286,
+          "median": 0.7833367109,
+          "p95": 3.6574309235,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "precise": {
+          "count": 48,
+          "mean": 1.3558845248,
+          "median": 0.8510268972,
+          "p95": 3.6574309235,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "swiss": {
+          "count": 48,
+          "mean": 0.5966019734,
+          "median": 0.441880551,
+          "p95": 1.318284068,
+          "max": 4.5330585778,
+          "worst": {
+            "id": 4,
+            "jdTT": 2506283.5122070312,
+            "minSolarRadii": 0.1449298547,
+            "behindSun": true,
+            "error": -4.5330585778
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 48,
+          "mean": 9.7148033353,
+          "median": 4.3100581444,
+          "p95": 32.1145183331,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "precise": {
+          "count": 48,
+          "mean": 7.8966178061,
+          "median": 4.3142811611,
+          "p95": 17.6177258881,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "swiss": {
+          "count": 48,
+          "mean": 4.3533427509,
+          "median": 0.1753505231,
+          "p95": 12.4469776397,
+          "max": 106.0334746762,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -106.0334746762
+          }
+        }
+      }
+    },
+    "all": {
+      "count": 1717,
+      "position": {
+        "limb": {
+          "count": 1717,
+          "mean": 0.093283108,
+          "median": 0.0654572385,
+          "p95": 0.1533521891,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "precise": {
+          "count": 1717,
+          "mean": 0.153679975,
+          "median": 0.1142051108,
+          "p95": 0.4946136006,
+          "max": 7.0328532878,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -7.0328532878
+          }
+        },
+        "swiss": {
+          "count": 1717,
+          "mean": 0.449748297,
+          "median": 0.4367120135,
+          "p95": 0.6327426259,
+          "max": 4.5330585778,
+          "worst": {
+            "id": 4,
+            "jdTT": 2506283.5122070312,
+            "minSolarRadii": 0.1449298547,
+            "behindSun": true,
+            "error": -4.5330585778
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 1717,
+          "mean": 0.271900068,
+          "median": 0.0001805049,
+          "p95": 0.0012630632,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "precise": {
+          "count": 1717,
+          "mean": 0.2657859347,
+          "median": 0.0005650913,
+          "p95": 0.2369406274,
+          "max": 99.8226477751,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -99.8226477751
+          }
+        },
+        "swiss": {
+          "count": 1717,
+          "mean": 0.1329486314,
+          "median": 0.0097642393,
+          "p95": 0.0308000165,
+          "max": 106.0334746762,
+          "worst": {
+            "id": 7,
+            "jdTT": 2492973.6440429688,
+            "minSolarRadii": 0.2096244245,
+            "behindSun": true,
+            "error": -106.0334746762
+          }
+        }
+      }
+    }
+  },
+  "freshJustOutsideByBody": {
+    "2": {
+      "count": 114,
+      "position": {
+        "limb": {
+          "count": 114,
+          "mean": 2.064e-7,
+          "median": 1.772e-7,
+          "p95": 5.816e-7,
+          "max": 0.00000104,
+          "worst": {
+            "id": 2,
+            "jdTT": 2403292.4916992188,
+            "minSolarRadii": 2.5635110276,
+            "behindSun": false,
+            "error": -0.00000104
+          }
+        },
+        "precise": {
+          "count": 114,
+          "mean": 0.0942223614,
+          "median": 0.1050709758,
+          "p95": 0.157514914,
+          "max": 0.1946355891,
+          "worst": {
+            "id": 2,
+            "jdTT": 2408567.5922851562,
+            "minSolarRadii": 1.15612035,
+            "behindSun": true,
+            "error": 0.1946355891
+          }
+        },
+        "swiss": {
+          "count": 114,
+          "mean": 0.4504890943,
+          "median": 0.4402326623,
+          "p95": 0.5844514699,
+          "max": 0.5907752667,
+          "worst": {
+            "id": 2,
+            "jdTT": 2379364.3813476562,
+            "minSolarRadii": 2.0399285992,
+            "behindSun": true,
+            "error": 0.5907752667
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 114,
+          "mean": 0.0000022808,
+          "median": 0.0000018697,
+          "p95": 0.0000058534,
+          "max": 0.0000073315,
+          "worst": {
+            "id": 2,
+            "jdTT": 2523283.2924804688,
+            "minSolarRadii": 2.8375294174,
+            "behindSun": true,
+            "error": 0.0000073315
+          }
+        },
+        "precise": {
+          "count": 114,
+          "mean": 0.1097669517,
+          "median": 0.0032746268,
+          "p95": 0.479671447,
+          "max": 2.369678504,
+          "worst": {
+            "id": 2,
+            "jdTT": 2514131.9584960938,
+            "minSolarRadii": 1.0063493286,
+            "behindSun": true,
+            "error": 2.369678504
+          }
+        },
+        "swiss": {
+          "count": 114,
+          "mean": 0.0186886473,
+          "median": 0.0125432629,
+          "p95": 0.0305001292,
+          "max": 0.0313423016,
+          "worst": {
+            "id": 2,
+            "jdTT": 2383765.8774414062,
+            "minSolarRadii": 2.9968748042,
+            "behindSun": true,
+            "error": 0.0313423016
+          }
+        }
+      }
+    },
+    "3": {
+      "count": 24,
+      "position": {
+        "limb": {
+          "count": 24,
+          "mean": 1.299e-7,
+          "median": 1.181e-7,
+          "p95": 3.618e-7,
+          "max": 4.78e-7,
+          "worst": {
+            "id": 3,
+            "jdTT": 2513596.2807617188,
+            "minSolarRadii": 1.8492367786,
+            "behindSun": true,
+            "error": -4.78e-7
+          }
+        },
+        "precise": {
+          "count": 24,
+          "mean": 0.0885930164,
+          "median": 0.0899000648,
+          "p95": 0.114440021,
+          "max": 0.1144721919,
+          "worst": {
+            "id": 3,
+            "jdTT": 2492582.6791992188,
+            "minSolarRadii": 2.4667319875,
+            "behindSun": true,
+            "error": -0.1144721919
+          }
+        },
+        "swiss": {
+          "count": 24,
+          "mean": 0.4527699883,
+          "median": 0.4615376094,
+          "p95": 0.5884263894,
+          "max": 0.5902195703,
+          "worst": {
+            "id": 3,
+            "jdTT": 2522945.4370117188,
+            "minSolarRadii": 1.9338116549,
+            "behindSun": true,
+            "error": -0.5902195703
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 24,
+          "mean": 0.0000017793,
+          "median": 0.00000136,
+          "p95": 0.0000042201,
+          "max": 0.0000042226,
+          "worst": {
+            "id": 3,
+            "jdTT": 2513596.2807617188,
+            "minSolarRadii": 1.8492367786,
+            "behindSun": true,
+            "error": 0.0000042226
+          }
+        },
+        "precise": {
+          "count": 24,
+          "mean": 0.083925319,
+          "median": 0.0005352109,
+          "p95": 0.0012276579,
+          "max": 2.0019239811,
+          "worst": {
+            "id": 3,
+            "jdTT": 2501918.3354492188,
+            "minSolarRadii": 1.0687431685,
+            "behindSun": true,
+            "error": 2.0019239811
+          }
+        },
+        "swiss": {
+          "count": 24,
+          "mean": 0.005001307,
+          "median": 0.0055500203,
+          "p95": 0.0060188712,
+          "max": 0.0065612704,
+          "worst": {
+            "id": 3,
+            "jdTT": 2501918.3354492188,
+            "minSolarRadii": 1.0687431685,
+            "behindSun": true,
+            "error": 0.0065612704
+          }
+        }
+      }
+    },
+    "4": {
+      "count": 6,
+      "position": {
+        "limb": {
+          "count": 6,
+          "mean": 6.58e-8,
+          "median": 5.32e-8,
+          "p95": 1.404e-7,
+          "max": 1.404e-7,
+          "worst": {
+            "id": 4,
+            "jdTT": 2514117.2485351562,
+            "minSolarRadii": 1.0251279196,
+            "behindSun": true,
+            "error": 1.404e-7
+          }
+        },
+        "precise": {
+          "count": 6,
+          "mean": 0.0898307785,
+          "median": 0.0899106423,
+          "p95": 0.1142974218,
+          "max": 0.1142974218,
+          "worst": {
+            "id": 4,
+            "jdTT": 2514117.2485351562,
+            "minSolarRadii": 1.0251279196,
+            "behindSun": true,
+            "error": -0.1142974218
+          }
+        },
+        "swiss": {
+          "count": 6,
+          "mean": 0.4870293483,
+          "median": 0.5181189676,
+          "p95": 0.5846055897,
+          "max": 0.5846055897,
+          "worst": {
+            "id": 4,
+            "jdTT": 2519568.5639648438,
+            "minSolarRadii": 2.6767034559,
+            "behindSun": true,
+            "error": -0.5846055897
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 6,
+          "mean": 8.393e-7,
+          "median": 8.829e-7,
+          "p95": 0.0000013127,
+          "max": 0.0000013127,
+          "worst": {
+            "id": 4,
+            "jdTT": 2387772.5151367188,
+            "minSolarRadii": 1.5092339355,
+            "behindSun": true,
+            "error": -0.0000013127
+          }
+        },
+        "precise": {
+          "count": 6,
+          "mean": 0.0005033073,
+          "median": 0.0006055833,
+          "p95": 0.0008522543,
+          "max": 0.0008522543,
+          "worst": {
+            "id": 4,
+            "jdTT": 2519568.5639648438,
+            "minSolarRadii": 2.6767034559,
+            "behindSun": true,
+            "error": -0.0008522543
+          }
+        },
+        "swiss": {
+          "count": 6,
+          "mean": 0.0017760027,
+          "median": 0.0018107481,
+          "p95": 0.0026433125,
+          "max": 0.0026433125,
+          "worst": {
+            "id": 4,
+            "jdTT": 2519568.5639648438,
+            "minSolarRadii": 2.6767034559,
+            "behindSun": true,
+            "error": 0.0026433125
+          }
+        }
+      }
+    },
+    "5": {
+      "count": 38,
+      "position": {
+        "limb": {
+          "count": 38,
+          "mean": 1.397e-7,
+          "median": 8.06e-8,
+          "p95": 5.288e-7,
+          "max": 7.69e-7,
+          "worst": {
+            "id": 5,
+            "jdTT": 2515087.7133789062,
+            "minSolarRadii": 1.2782359435,
+            "behindSun": true,
+            "error": 7.69e-7
+          }
+        },
+        "precise": {
+          "count": 38,
+          "mean": 0.1167661341,
+          "median": 0.0779041385,
+          "p95": 0.4858862689,
+          "max": 0.6559993307,
+          "worst": {
+            "id": 5,
+            "jdTT": 2497934.8471679688,
+            "minSolarRadii": 1.2054578456,
+            "behindSun": true,
+            "error": -0.6559993307
+          }
+        },
+        "swiss": {
+          "count": 38,
+          "mean": 0.4313512541,
+          "median": 0.4286491262,
+          "p95": 0.5773964126,
+          "max": 0.5806575844,
+          "worst": {
+            "id": 5,
+            "jdTT": 2519474.9233398438,
+            "minSolarRadii": 1.3519208878,
+            "behindSun": true,
+            "error": -0.5806575844
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 38,
+          "mean": 0.0000011328,
+          "median": 6.585e-7,
+          "p95": 0.000003002,
+          "max": 0.0000041017,
+          "worst": {
+            "id": 5,
+            "jdTT": 2497934.8471679688,
+            "minSolarRadii": 1.2054578456,
+            "behindSun": true,
+            "error": -0.0000041017
+          }
+        },
+        "precise": {
+          "count": 38,
+          "mean": 0.5403830622,
+          "median": 0.0031966967,
+          "p95": 6.0883552434,
+          "max": 6.9190177942,
+          "worst": {
+            "id": 5,
+            "jdTT": 2497934.8471679688,
+            "minSolarRadii": 1.2054578456,
+            "behindSun": true,
+            "error": -6.9190177942
+          }
+        },
+        "swiss": {
+          "count": 38,
+          "mean": 0.0155995913,
+          "median": 0.0132230553,
+          "p95": 0.0336802704,
+          "max": 0.0372544566,
+          "worst": {
+            "id": 5,
+            "jdTT": 2410979.7436523438,
+            "minSolarRadii": 2.5402360989,
+            "behindSun": true,
+            "error": 0.0372544566
+          }
+        }
+      }
+    },
+    "6": {
+      "count": 18,
+      "position": {
+        "limb": {
+          "count": 18,
+          "mean": 1.32e-8,
+          "median": 1.08e-8,
+          "p95": 4.3e-8,
+          "max": 4.3e-8,
+          "worst": {
+            "id": 6,
+            "jdTT": 2404795.2875976562,
+            "minSolarRadii": 2.1902487715,
+            "behindSun": true,
+            "error": -4.3e-8
+          }
+        },
+        "precise": {
+          "count": 18,
+          "mean": 0.1003997973,
+          "median": 0.1143239615,
+          "p95": 0.1686986017,
+          "max": 0.1686986017,
+          "worst": {
+            "id": 6,
+            "jdTT": 2523139.6499023438,
+            "minSolarRadii": 1.1442775451,
+            "behindSun": true,
+            "error": -0.1686986017
+          }
+        },
+        "swiss": {
+          "count": 18,
+          "mean": 0.4445043678,
+          "median": 0.4144056671,
+          "p95": 0.6389700488,
+          "max": 0.6389700488,
+          "worst": {
+            "id": 6,
+            "jdTT": 2523893.0971679688,
+            "minSolarRadii": 2.6234930996,
+            "behindSun": true,
+            "error": -0.6389700488
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 18,
+          "mean": 2.096e-7,
+          "median": 1.5e-7,
+          "p95": 5.461e-7,
+          "max": 5.461e-7,
+          "worst": {
+            "id": 6,
+            "jdTT": 2399506.6567382812,
+            "minSolarRadii": 2.9312720477,
+            "behindSun": true,
+            "error": 5.461e-7
+          }
+        },
+        "precise": {
+          "count": 18,
+          "mean": 0.1346595893,
+          "median": 0.0074601451,
+          "p95": 1.8157740748,
+          "max": 1.8157740748,
+          "worst": {
+            "id": 6,
+            "jdTT": 2394208.5258789062,
+            "minSolarRadii": 1.4292350246,
+            "behindSun": true,
+            "error": -1.8157740748
+          }
+        },
+        "swiss": {
+          "count": 18,
+          "mean": 0.0090515681,
+          "median": 0.0106892033,
+          "p95": 0.0158158528,
+          "max": 0.0158158528,
+          "worst": {
+            "id": 6,
+            "jdTT": 2495919.0483398438,
+            "minSolarRadii": 2.7492066952,
+            "behindSun": true,
+            "error": 0.0158158528
+          }
+        }
+      }
+    },
+    "7": {
+      "count": 67,
+      "position": {
+        "limb": {
+          "count": 67,
+          "mean": 4.98e-8,
+          "median": 1.92e-8,
+          "p95": 1.359e-7,
+          "max": 5.689e-7,
+          "worst": {
+            "id": 7,
+            "jdTT": 2398710.6469726562,
+            "minSolarRadii": 2.763954647,
+            "behindSun": true,
+            "error": -5.689e-7
+          }
+        },
+        "precise": {
+          "count": 67,
+          "mean": 0.4722674338,
+          "median": 0.4834127758,
+          "p95": 0.6279300612,
+          "max": 1.4315301823,
+          "worst": {
+            "id": 7,
+            "jdTT": 2402038.4096679688,
+            "minSolarRadii": 1.0842701367,
+            "behindSun": true,
+            "error": -1.4315301823
+          }
+        },
+        "swiss": {
+          "count": 67,
+          "mean": 0.3204875741,
+          "median": 0.289538929,
+          "p95": 0.4482956927,
+          "max": 0.4521314317,
+          "worst": {
+            "id": 7,
+            "jdTT": 2520698.6665039062,
+            "minSolarRadii": 1.7428347337,
+            "behindSun": true,
+            "error": -0.4521314317
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 67,
+          "mean": 7.246e-7,
+          "median": 3.664e-7,
+          "p95": 0.0000033386,
+          "max": 0.0000060804,
+          "worst": {
+            "id": 7,
+            "jdTT": 2398710.6469726562,
+            "minSolarRadii": 2.763954647,
+            "behindSun": true,
+            "error": 0.0000060804
+          }
+        },
+        "precise": {
+          "count": 67,
+          "mean": 0.5162003806,
+          "median": 0.013632289,
+          "p95": 3.0313990642,
+          "max": 8.0385317962,
+          "worst": {
+            "id": 7,
+            "jdTT": 2414989.4868164062,
+            "minSolarRadii": 1.1059811991,
+            "behindSun": true,
+            "error": -8.0385317962
+          }
+        },
+        "swiss": {
+          "count": 67,
+          "mean": 0.0006989906,
+          "median": 0.000676611,
+          "p95": 0.0017597551,
+          "max": 0.0031822902,
+          "worst": {
+            "id": 7,
+            "jdTT": 2414989.4868164062,
+            "minSolarRadii": 1.1059811991,
+            "behindSun": true,
+            "error": -0.0031822902
+          }
+        }
+      }
+    },
+    "8": {
+      "count": 16,
+      "position": {
+        "limb": {
+          "count": 16,
+          "mean": 5.73e-8,
+          "median": 5.28e-8,
+          "p95": 1.711e-7,
+          "max": 1.711e-7,
+          "worst": {
+            "id": 8,
+            "jdTT": 2512202.6049804688,
+            "minSolarRadii": 2.8584948895,
+            "behindSun": true,
+            "error": 1.711e-7
+          }
+        },
+        "precise": {
+          "count": 16,
+          "mean": 0.1988735136,
+          "median": 0.213801523,
+          "p95": 0.2572223314,
+          "max": 0.2572223314,
+          "worst": {
+            "id": 8,
+            "jdTT": 2512202.6049804688,
+            "minSolarRadii": 2.8584948895,
+            "behindSun": true,
+            "error": -0.2572223314
+          }
+        },
+        "swiss": {
+          "count": 16,
+          "mean": 0.1295980108,
+          "median": 0.1288316088,
+          "p95": 0.1850722608,
+          "max": 0.1850722608,
+          "worst": {
+            "id": 8,
+            "jdTT": 2516612.2885742188,
+            "minSolarRadii": 2.5218471088,
+            "behindSun": true,
+            "error": -0.1850722608
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 16,
+          "mean": 7.722e-7,
+          "median": 6.176e-7,
+          "p95": 0.0000016901,
+          "max": 0.0000016901,
+          "worst": {
+            "id": 8,
+            "jdTT": 2394606.7690429688,
+            "minSolarRadii": 2.1514280393,
+            "behindSun": true,
+            "error": -0.0000016901
+          }
+        },
+        "precise": {
+          "count": 16,
+          "mean": 0.2277844998,
+          "median": 0.0571523215,
+          "p95": 2.3073302418,
+          "max": 2.3073302418,
+          "worst": {
+            "id": 8,
+            "jdTT": 2391667.4799804688,
+            "minSolarRadii": 1.6022284029,
+            "behindSun": true,
+            "error": -2.3073302418
+          }
+        },
+        "swiss": {
+          "count": 16,
+          "mean": 0.0019966743,
+          "median": 0.0020407193,
+          "p95": 0.0039650881,
+          "max": 0.0039650881,
+          "worst": {
+            "id": 8,
+            "jdTT": 2510734.2104492188,
+            "minSolarRadii": 2.2215643759,
+            "behindSun": true,
+            "error": -0.0039650881
+          }
+        }
+      }
+    },
+    "9": {
+      "count": 2,
+      "position": {
+        "limb": {
+          "count": 2,
+          "mean": 2.9e-9,
+          "median": 2.9e-9,
+          "p95": 3.7e-9,
+          "max": 3.7e-9,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517486.5151367188,
+            "minSolarRadii": 2.7975338246,
+            "behindSun": true,
+            "error": -3.7e-9
+          }
+        },
+        "precise": {
+          "count": 2,
+          "mean": 0.1139077961,
+          "median": 0.1139077961,
+          "p95": 0.1143021767,
+          "max": 0.1143021767,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517486.5151367188,
+            "minSolarRadii": 2.7975338246,
+            "behindSun": true,
+            "error": -0.1143021767
+          }
+        },
+        "swiss": {
+          "count": 2,
+          "mean": 1.2695214484,
+          "median": 1.2695214484,
+          "p95": 1.2887591648,
+          "max": 1.2887591648,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517119.5415039062,
+            "minSolarRadii": 1.7611223006,
+            "behindSun": true,
+            "error": -1.2887591648
+          }
+        }
+      },
+      "speed": {
+        "limb": {
+          "count": 2,
+          "mean": 1.99e-8,
+          "median": 1.99e-8,
+          "p95": 2.34e-8,
+          "max": 2.34e-8,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517486.5151367188,
+            "minSolarRadii": 2.7975338246,
+            "behindSun": true,
+            "error": 2.34e-8
+          }
+        },
+        "precise": {
+          "count": 2,
+          "mean": 0.0026418928,
+          "median": 0.0026418928,
+          "p95": 0.0051749728,
+          "max": 0.0051749728,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517486.5151367188,
+            "minSolarRadii": 2.7975338246,
+            "behindSun": true,
+            "error": 0.0051749728
+          }
+        },
+        "swiss": {
+          "count": 2,
+          "mean": 0.056794619,
+          "median": 0.056794619,
+          "p95": 0.0594382978,
+          "max": 0.0594382978,
+          "worst": {
+            "id": 9,
+            "jdTT": 2517486.5151367188,
+            "minSolarRadii": 2.7975338246,
+            "behindSun": true,
+            "error": 0.0594382978
+          }
+        }
+      }
+    }
+  },
+  "worstFreshJustOutside": {
+    "position": [
+      {
+        "id": 2,
+        "jdTT": 2403292.4916992188,
+        "minSolarRadii": 2.5635110276,
+        "behindSun": false,
+        "position": {
+          "limb": -0.00000104,
+          "precise": 0.065416098,
+          "swiss": 0.3838283002
+        },
+        "speed": {
+          "limb": 2.645e-7,
+          "precise": 0.0001389408,
+          "swiss": -0.0112431604
+        }
+      },
+      {
+        "id": 2,
+        "jdTT": 2379714.7231445312,
+        "minSolarRadii": 2.62498533,
+        "behindSun": true,
+        "position": {
+          "limb": 9.9e-7,
+          "precise": 0.0767970711,
+          "swiss": 0.5897264029
+        },
+        "speed": {
+          "limb": 0.0000072628,
+          "precise": -0.4242043386,
+          "swiss": 0.0289855571
+        }
+      },
+      {
+        "id": 2,
+        "jdTT": 2492578.2670898438,
+        "minSolarRadii": 2.4673999083,
+        "behindSun": true,
+        "position": {
+          "limb": -9.135e-7,
+          "precise": -0.1220778039,
+          "swiss": -0.3378569836
+        },
+        "speed": {
+          "limb": 0.0000070534,
+          "precise": -0.4669736702,
+          "swiss": 0.0283809722
+        }
+      },
+      {
+        "id": 5,
+        "jdTT": 2515087.7133789062,
+        "minSolarRadii": 1.2782359435,
+        "behindSun": true,
+        "position": {
+          "limb": 7.69e-7,
+          "precise": -0.0498826163,
+          "swiss": -0.5009770874
+        },
+        "speed": {
+          "limb": 0.0000028003,
+          "precise": -1.3937565233,
+          "swiss": -0.0072192787
+        }
+      },
+      {
+        "id": 2,
+        "jdTT": 2523283.2924804688,
+        "minSolarRadii": 2.8375294174,
+        "behindSun": true,
+        "position": {
+          "limb": -6.728e-7,
+          "precise": -0.1150263363,
+          "swiss": -0.5844514699
+        },
+        "speed": {
+          "limb": 0.0000073315,
+          "precise": -0.0128177029,
+          "swiss": 0.0305001292
+        }
+      }
+    ],
+    "speed": [
+      {
+        "id": 2,
+        "jdTT": 2523283.2924804688,
+        "minSolarRadii": 2.8375294174,
+        "behindSun": true,
+        "position": {
+          "limb": -6.728e-7,
+          "precise": -0.1150263363,
+          "swiss": -0.5844514699
+        },
+        "speed": {
+          "limb": 0.0000073315,
+          "precise": -0.0128177029,
+          "swiss": 0.0305001292
+        }
+      },
+      {
+        "id": 2,
+        "jdTT": 2379714.7231445312,
+        "minSolarRadii": 2.62498533,
+        "behindSun": true,
+        "position": {
+          "limb": 9.9e-7,
+          "precise": 0.0767970711,
+          "swiss": 0.5897264029
+        },
+        "speed": {
+          "limb": 0.0000072628,
+          "precise": -0.4242043386,
+          "swiss": 0.0289855571
+        }
+      },
+      {
+        "id": 2,
+        "jdTT": 2516681.2983398438,
+        "minSolarRadii": 2.1631764677,
+        "behindSun": true,
+        "position": {
+          "limb": -5.447e-7,
+          "precise": -0.1255379972,
+          "swiss": -0.5269092082
+        },
+        "speed": {
+          "limb": 0.0000072002,
+          "precise": -0.2279598881,
+          "swiss": 0.0276725514
+        }
+      },
+      {
+        "id": 2,
+        "jdTT": 2492578.2670898438,
+        "minSolarRadii": 2.4673999083,
+        "behindSun": true,
+        "position": {
+          "limb": -9.135e-7,
+          "precise": -0.1220778039,
+          "swiss": -0.3378569836
+        },
+        "speed": {
+          "limb": 0.0000070534,
+          "precise": -0.4669736702,
+          "swiss": 0.0283809722
+        }
+      },
+      {
+        "id": 2,
+        "jdTT": 2523633.6342773438,
+        "minSolarRadii": 2.2304442137,
+        "behindSun": true,
+        "position": {
+          "limb": 2.73e-7,
+          "precise": -0.078924297,
+          "swiss": -0.5863605187
+        },
+        "speed": {
+          "limb": 0.0000064919,
+          "precise": -0.1591296805,
+          "swiss": 0.0292692505
+        }
+      }
+    ]
+  }
+}

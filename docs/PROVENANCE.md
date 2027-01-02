@@ -192,3 +192,32 @@ Run `node scripts/holdouts35.mts` to select 32 additional off-grid epochs for ea
 Use the Phase 34 Python environment and DE440 file with `python scripts/limb35.py`. The 321 original barycentric results must reproduce before writing the new fixture. Mercury and Venus are unchanged. For Mars through Pluto, add the geometric ICRF offset from system barycenter to planet center at each of seven retarded TDB epochs, including a first-order light-time adjustment using the center velocity. Apply the same Skyfield apparent-place and ERFA rotations to both sets. The archive in `tests/fixtures/centers35.json` stores the JPL [Horizons](https://ssd.jpl.nasa.gov/horizons/) target and center sources and rows of JD TDB, xyz in km and velocity in km/s. Removing the local archive and cached center responses triggers new queries and can pick up revised kernels. These relative states supplement DE440, so the result is a mixed-kernel reference. It shares JPL inputs with the original model and is independent of Swiss.
 
 Each `limb35.json` fixture row contains body ID, JD TT, base longitude and speed, corrected longitude and speed (degrees and degrees/day), minimum separation in solar radii over the stencil, a behind-Sun flag and an original-sample flag. Run `node scripts/check35.mts` after installing development dependencies. The report compares both readers and Swiss file mode, retaining barycentric speed errors for sensitivity checks. Distances at or below one solar radius stay separate because point-mass deflection there is unreliable. The results characterize reference and interpolation differences, not observed occultation timing or the distribution of typical birth charts.
+
+## Phase 36 solar limb model
+
+The optional table targets both extended intervals covered by windows30. The training code scans the 2,550 conjunction centers in that file, using astrometric DE440 directions at nine quarter-day offsets from −1 to +1 day. It selects all 1,110 windows that reach less than 4.5 solar radii on that grid. Selection and fitting use no Swiss results and no validation observations.
+
+At 32 Chebyshev nodes in each four-day window, compute geocentric directions with the Phase 35 planet-center and light-time conventions. Mercury and Venus use DE440 directly. Mars through Pluto additionally use geometric ICRF satellite offsets from JPL Horizons at emission time (mar099, jup365_merged, sat441l, ura184_merged, nep098_merged, plu060_merged). Compute apparent directions twice, with and without solar deflection. The ecliptic of date uses ERFA pnm80, obl80 and nut80. Model A is smooth unwrapped longitude without solar bending. Fit B to the wrapped longitude difference multiplied by C, the squared astrometric separation in solar radii. D measures squared apparent separation before solar bending. The Sun uses a 695,700 km radius. A degree-20 series represents A, with degree 10 for B, C and D. Storing three float64 coefficients per series and the rest in float32 yields 276 bytes per record plus an eight-byte file header.
+
+The runtime evaluates A + B/C and differentiates it analytically. Smoothstep weights fade into the prior reader over days 1.5–2 on either side, C from 0.8 down to 0.5 and D from 0.99 down to 0.8. The derivative includes the weight derivatives. Model differences can contribute to rates during those fades. The primary holdouts sample the window interiors only.
+
+### Reference checks
+
+1. Retain all 833 earlier rows and take one new off-grid time within 0.75 day of each of the 1,717 remaining centers. Exclude any same-body window within six days of an old epoch. Use the Phase 35 unrounded seven-sample geometry and five-point rate. The models share DE440, Skyfield, satellite sources and rotation conventions. This measures interpolation fidelity at disjoint sample times.
+2. For all 285 fresh cases whose minimum separation exceeds one and is at most three solar radii, also request [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) geocentric observer quantity 31 at TT dates. These outputs use a separate apparent-place calculation, with shared JPL inputs. Rows store ID, JD TT and 13 longitudes at offsets −16, −12, −8, −4, −2, −1, 0, 1, 2, 4, 8, 12, 16 in units of 1/256 day. Derive the primary speed from the middle five positions with a centered fourth-order formula. Rounding to 0.0000001° limits resolution. The relative ranking of small errors can depend on the stencil.
+3. Check sensitivity with the centered nine-point derivative at 1/64-day spacing. Report all 285 and the 278 whose wider sampling stays outside the solar disk. The cutoff uses geometry alone. Seven stencils reach the disk where the point-mass model is unsuitable. The wider all-case maximum is slightly lower for Swiss.
+4. Compare absolute wrapped longitude and absolute speed differences to Swiss WASM using flags 258 and verify file mode on each call. Each gate compares unrounded medians, nearest-rank p95 and maxima on the 285 primary cases. The reports measure agreement with these references, with no claim of observational precision or full coverage of solar contacts.
+
+### Reproduction
+
+With locked development dependencies and Node 24, run `npm run compile` then `node scripts/check36.mts --gate` offline. Reference regeneration additionally uses the Phase 34 Python environment, the pinned DE440 kernel and network access. From the repository root run these commands in order.
+
+```sh
+python scripts/fit36.py
+python scripts/holdouts36.py
+node scripts/horizons36.mts
+python scripts/geometry36.py
+node scripts/check36.mts --gate
+```
+
+The Python scripts cache JPL responses by query digest. Kernel revisions and floating-point library versions can change regenerated coefficients. Review the data and checksums before accepting new files.
