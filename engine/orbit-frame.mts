@@ -26,6 +26,8 @@ export interface CenterModel {
 	terms: readonly CenterTerm[];
 	/** Four-day offset, with cosine then sine series for each axis. */
 	block?: { rate: number; coeff: readonly number[] };
+	/** Further four-day offsets at other rates, in the layout of block. */
+	blocks?: readonly { rate: number; coeff: readonly number[] }[];
 	/** Neptune's two-day offsets in the same quadrature layout. */
 	waves?: readonly { rate: number; coeff: readonly number[] }[];
 }
@@ -405,9 +407,9 @@ export function fixedOrbits(
 				const width = center.waves ? 2 : 4;
 				const start = width * Math.floor((time + 36538.5) / width) - 36538.5;
 				const x = ((time - start) * 2) / width - 1;
-				const count = center.waves?.length ?? 1;
+				const count = center.waves?.length ?? 1 + (center.blocks?.length ?? 0);
 				for (let k = 0; k < count; k++) {
-					const wave = center.waves ? center.waves[k] : center.block;
+					const wave = center.waves ? center.waves[k] : k ? center.blocks?.[k - 1] : center.block;
 					if (!wave) continue;
 					const { rate, coeff } = wave;
 					const n = coeff.length / 6;

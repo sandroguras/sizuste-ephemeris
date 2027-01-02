@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Warm and first-call timings of single heliocentric states, for 0.49.0, 0.50.0, this checkout and
-// stock Swiss WASM. Each planet gets its own process, and the engines take turns inside it.
+// Warm and first-call timings of single heliocentric states, for 0.49.0, 0.50.0, 0.53.0, this
+// checkout and stock Swiss WASM. Each planet gets its own process, and the engines take turns inside it.
 //   node scripts/speed54.mjs [--write]
 // The older releases are read from git history, which needs a full clone. Every engine has its own
 // module graph, so they share no type feedback. Run it on an idle computer.
-// It fails unless a warm call is faster than in all three others for each planet from Jupiter on.
+// It fails unless a warm call is faster than in all four others for each planet from Jupiter on.
 import { registerHooks } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,8 @@ const self = fileURLToPath(import.meta.url),
 	root = resolve(self, '../..');
 const commits = {
 	'0.49.0': '9f16c0ae0b175b85eefedd435d0ada7d174b1182',
-	'0.50.0': 'e4370cf71487e5c872f2ac4529ce67b36b6faa28'
+	'0.50.0': 'e4370cf71487e5c872f2ac4529ce67b36b6faa28',
+	'0.53.0': 'cac99f265881ce5886cc3b44805157e751b9c321'
 };
 const versions = [...Object.keys(commits), 'current'],
 	planets = { Mercury: 2, Venus: 3, Mars: 4, Jupiter: 5, Saturn: 6, Uranus: 7, Neptune: 8, Pluto: 9 };

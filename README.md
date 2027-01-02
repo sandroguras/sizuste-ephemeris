@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**, with [optional data](#phase-53-charts-from-1600) for tropical charts from 1600 through 2198. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-53-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **29.40 ms** in desktop Chrome and 2,000 full charts took **82.05 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-54-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **25.45 ms** in desktop Chrome and 2,000 full charts took **77.55 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Sizuste.com](https://sizuste.com) · [Website source](https://github.com/sandroguras/sizuste-website) · [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -17,10 +17,10 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
-| `sizuste` | 18.43 MB | Standard data for charts, planets, stars, events and orbits |
-| `sizuste-core` | 1.79 MB | Western and Vedic charts with optional calculations loaded separately |
+| `sizuste` | 18.38 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste-core` | 1.80 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.53.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.54.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.53.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.54.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -118,6 +118,53 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 54 outer planets
+
+[Methods, reproduction and limitations](docs/PROVENANCE.md#phase-54) · [Errors on known dates](benchmarks/known54.json) · [Timings](benchmarks/speed54.json)
+
+Phase 54 refits Jupiter and the motion of Uranus around its system center, and evaluates all five outer planets faster. Nothing in the public functions changes. The optional orbital binary shrank from 3,367,011 to 3,298,140 bytes and its metadata from 46,048 to 42,523 bytes.
+
+Each cell shows the **median / worst** absolute difference from JPL Horizons on the 96 dates of [Phase 50](#phase-50-outer-planets).
+
+| Quantity | v0.53.0 | Phase 54 |
+| --- | ---: | ---: |
+| Jupiter position (m) | 39.84 / 77.27 | 3.25 / 8.23 |
+| Jupiter velocity (mm/s) | 0.0990 / 0.264 | 0.0417 / 0.150 |
+| Jupiter minimum distance (km) | 3.92 / 29.74 | 2.52 / 28.99 |
+| Jupiter maximum distance (km) | 4.93 / 38.85 | 1.81 / 20.26 |
+| Uranus position (m) | 0.85 / 2.35 | 0.35 / 1.19 |
+| Uranus velocity (mm/s) | 0.0177 / 0.117 | 0.0063 / 0.0281 |
+| Uranus minimum distance (km) | 4.58 / 86.35 | 1.43 / 32.83 |
+| Uranus maximum distance (km) | 5.85 / 64.32 | 1.76 / 23.29 |
+
+Every Jupiter and Uranus statistic also improved on the Phase 49 dates. Saturn, Neptune and Pluto are unchanged. Saturn now has the largest errors, 12.63 m and 42.48 km.
+
+**This is not a blind test.** Both date sets were known during development. The models were fitted to JPL Horizons, which also supplies the reference.
+
+**Speed.** Medians in µs for one warm heliocentric state.
+
+| Planet | v0.49.0 | v0.50.0 | v0.53.0 | Phase 54 | Swiss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Jupiter | 2.78 | 2.67 | 2.67 | 1.22 | 5.47 |
+| Saturn | 2.46 | 3.57 | 3.56 | 1.40 | 5.30 |
+| Uranus | 3.75 | 5.00 | 4.97 | 2.50 | 5.08 |
+| Neptune | 3.01 | 2.58 | 2.61 | 1.67 | 4.97 |
+| Pluto | 1.49 | 1.65 | 1.67 | 0.92 | 5.05 |
+| Sum from Mercury to Pluto | 15.02 | 16.62 | 16.65 | 8.93 | 42.53 |
+
+This recovers the Saturn calls that became slower in Phase 50. The larger Uranus model takes about 21% longer than the previous one would in the same engine. The first state of Jupiter, Saturn or Uranus in a new process takes 0.3 to 0.4 ms longer than in v0.53.0, once. Mercury, Venus and Mars did not change. These are measurements from one computer.
+
+### Phase 54 chart results
+
+[Chrome medians](benchmarks/browser54.json) in ms for Sizuste / Swiss WASM across 30 fresh contexts per profile and engine. Cold includes the first chart. Warm columns cover 2,000 charts. Brotli transfer was 1,401,445 / 2,089,987 bytes.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 25.45 / 40.10 | 77.55 / 180.30 | 47.45 / 123.50 |
+| 4× CPU slowdown | 44.90 / 73.60 | 326.40 / 758.50 | 201.10 / 524.85 |
+
+Charts do not load the orbital tables. Their bundle only has other variable names, and its tables are byte-identical to v0.53.0. Both engines ran faster than in the Phase 53 run, so this is not a speedup of the chart engine. These are desktop Chrome runs with simulated throttling, not measurements on phones.
 
 ## Phase 53 charts from 1600
 
@@ -1077,7 +1124,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.53.0.tgz ./sizuste-data-motion-0.53.0.tgz
+npm install --offline ./sizuste-core-0.54.0.tgz ./sizuste-data-motion-0.54.0.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |

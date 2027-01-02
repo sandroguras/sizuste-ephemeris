@@ -23,9 +23,11 @@ export const measure = (runtime = live, version: string = label): Record<DateSet
 	orbits50: audit(loadRows('orbits50.json'), runtime, version)
 });
 
+const refitted = ['Jupiter', 'Uranus'];
+
 /**
- * Jupiter must improve in every statistic. Every other planet must be no worse, within the
- * tolerances that the audits allow for rounding. Returns the failures.
+ * Jupiter and Uranus, which were refitted, must improve in every statistic. Every other planet must
+ * be no worse, within the tolerances that the audits allow for rounding. Returns the failures.
  */
 export function failures(before: Audit, after: Audit): string[] {
 	assert.deepEqual(
@@ -37,7 +39,7 @@ export function failures(before: Audit, after: Audit): string[] {
 			stats.flatMap((stat) => {
 				const old = before.planets[i][metric][stat],
 					now = planet[metric][stat],
-					pass = planet.name === 'Jupiter' ? now < old : now <= old + tolerances[metric];
+					pass = refitted.includes(planet.name) ? now < old : now <= old + tolerances[metric];
 				return pass ? [] : [`${planet.name} ${metric} ${stat}: ${now} against ${old}`];
 			})
 		)

@@ -264,9 +264,9 @@ export function fixedOrbits({ start, end }, meta, bytes, series, displacement) {
                 const width = center.waves ? 2 : 4;
                 const start = width * Math.floor((time + 36538.5) / width) - 36538.5;
                 const x = ((time - start) * 2) / width - 1;
-                const count = center.waves?.length ?? 1;
+                const count = center.waves?.length ?? 1 + (center.blocks?.length ?? 0);
                 for (let k = 0; k < count; k++) {
-                    const wave = center.waves ? center.waves[k] : center.block;
+                    const wave = center.waves ? center.waves[k] : k ? center.blocks?.[k - 1] : center.block;
                     if (!wave)
                         continue;
                     const { rate, coeff } = wave;

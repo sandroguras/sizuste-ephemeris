@@ -23,12 +23,15 @@ for (const set of dateSets)
 		assert.deepEqual(failures(known.before[set], now[set]), []);
 	});
 
-test('the comparison rejects an unchanged Jupiter and any worse planet', () => {
+test('the comparison rejects an unchanged Jupiter or Uranus and any worse planet', () => {
 	const { orbits50: old } = known.before;
-	assert.equal(failures(old, old).length, 12);
+	const same = failures(old, old);
+	assert.equal(same.length, 24);
+	for (const name of ['Jupiter', 'Uranus']) assert.equal(same.filter((x) => x.startsWith(name)).length, 12);
 	for (const [i, metric, stat, amount] of [
 		[1, 'position', 'max', 0.02],
-		[2, 'velocity', 'median', 2e-6],
+		[2, 'velocity', 'median', 0],
+		[2, 'minimum', 'max', 0],
 		[3, 'minimum', 'p95', 0.003],
 		[4, 'maximum', 'max', NaN]
 	]) {
