@@ -151,12 +151,19 @@ An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase na
 | --- | --- |
 | `extendedMinorTT` with (jdTT, id) for Ceres (1), Pallas (2), Juno (3), Vesta (4), Chiron (2060) | minor30 |
 | `futureHousesUT` with (jdUT1, deltaTSeconds, lat, lon, system) | rotation30 |
+| `boundaryLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 from Phase 37 |
 | `limbLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 from Phase 36 |
 | `preciseLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 |
 | Historical chart | history28, orientation29, rates29, windows30, minor30 |
 | Future chart | future29, rotation30, rates29, windows30, minor30 |
 
 Use the `sizuste-data-` prefix for archive names. The Git checkout contains the tables. For applications supplying their own bytes, `createExtendedMinor` in `sizuste/history` takes a minor table and `'past'` or `'future'`. The root APIs read only the period requested. The standard browser build never requests these packs.
+
+### Solar disk boundary
+
+Use `boundaryLongitudeTT(jdTT, id)` with the matching rates29 and windows30 packs for the two extended intervals. The result has `lon` in degrees and `speed` in degrees per day. This opt-in reader models the Horizons geocentric apparent ecliptic observer convention, including the solar light-bending switch. It loads an extra 17,768 bytes of corrections alongside the Phase 36 coefficients.
+
+Longitude can jump at either switch. The returned speed differentiates the selected branch, using the interior branch at ingress and the exterior branch at egress. Do not interpret differences across a switch as an instantaneous speed, a retrograde station or a physical contact time. Positions inside the disk are numerical observer coordinates. The reader makes no visibility determination. It blends with `preciseLongitudeTT` from 1.5 to 2 days on either side of each fitted center and delegates to that reader elsewhere. Existing chart and event functions keep their original readers.
 
 ### Solar limb refinement
 
