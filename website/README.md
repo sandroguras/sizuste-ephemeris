@@ -5,3 +5,9 @@
 ![Sizuste almanac on desktop](preview.jpg)
 
 Run `node website/generate.mjs` from the repository root to refresh the embedded positions after changing the engine. The page works offline and makes no requests until you follow an external link.
+
+## Logo options
+
+Open [the comparison page](logos/index.html) locally and select any of the four SVGs to preview it at header size. The main mockup keeps the original logo until a selection is made.
+
+![Meridian, Eclipse, Solstice and Transit](logos/options.png)
