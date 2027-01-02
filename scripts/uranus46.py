@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Resolve shorter-period Uranus motion using two-hour Horizons offsets."""
+"""Resolve outer planet center motion using two-hour Horizons offsets."""
 
 import json
 from pathlib import Path
@@ -7,11 +7,12 @@ import numpy as np
 from scipy.fft import rfft, next_fast_len
 
 
-def refine(center, rotation, cache):
+def refine(center, rotation, cache, *, body=7, terms_limit=146, precision=7):
+    grid = {7: "uranus46", 8: "neptune47"}[body]
     # Adjacent Horizons chunks share one endpoint. Drop it in each chunk
     # so that the DFT covers an integer number of days without duplicates.
     parts = [
-        np.fromfile(cache / f"uranus46-{i}.bin", "<f8").reshape(-1, 7)[:-1]
+        np.fromfile(cache / f"{grid}-{i}.bin", "<f8").reshape(-1, 7)[:-1]
         for i in range(12)
     ]
     states = np.vstack(parts)
@@ -21,10 +22,10 @@ def refine(center, rotation, cache):
     p = states[:, 1:4] @ rotation.T
     v = states[:, 4:] @ rotation.T * 86400
     freq = np.array(center["terms"])[:, 0]
-    assert len(freq) == 75
+    assert len(freq) == (75 if body == 7 else 67)
     # Keep the long-period and previously resolved terms, discard the
     # daily-grid aliases. Fit on a deterministic spread of off-grid samples.
-    freq = freq[:42]
+    freq = freq[: 42 if body == 7 else 19]
     sample = np.random.default_rng(46).choice(len(t), 180000, replace=False)
     sample.sort()
 
@@ -50,7 +51,7 @@ def refine(center, rotation, cache):
         residual[:, :3] -= np.cos(phase) * c + np.sin(phase) * s
         residual[:, 3:] -= w * (np.cos(phase) * s - np.sin(phase) * c)
     n = next_fast_len(len(t), real=True)
-    while len(freq) < 146:
+    while len(freq) < terms_limit:
         spectrum = rfft(residual, n=n, axis=0)
         peak = np.argmax(np.sum(abs(spectrum[2:]) ** 2, axis=1)) + 2
         w = peak * 24 * np.pi / n
@@ -69,10 +70,12 @@ def refine(center, rotation, cache):
         residual -= (ph[:, None] * (ph.conj() @ residual) * (2 / len(t))).real
     coef = solve()
     assert np.isfinite(coef).all()
-    # Sub-millimetre amplitude precision. Preserve phase across the full span.
+    # Millimetre or finer amplitude precision. Preserve phase across the full span.
     cos, sin = np.split(coef[1:], 2)
-    terms = np.column_stack((freq.round(13), cos.round(7), sin.round(7)))
-    return dict(mean=coef[0].round(7).tolist(), terms=terms.tolist())
+    terms = np.column_stack(
+        (freq.round(13), cos.round(precision), sin.round(precision))
+    )
+    return dict(mean=coef[0].round(precision).tolist(), terms=terms.tolist())
 
 
 if __name__ == "__main__":

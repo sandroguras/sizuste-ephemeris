@@ -23,6 +23,18 @@ if '--phase46' in sys.argv:
 if '--phase46-validation' in sys.argv:
     suffix = '46b'
     epochs = [2415020.5 + (k + .93614)*73414/24 for k in range(24)]
+if '--phase47' in sys.argv:
+    suffix = '47'
+    epochs = [2415020.5 + (k + .17463)*73414/40 for k in range(40)]
+if '--phase47-validation' in sys.argv:
+    suffix = '47b'
+    epochs = [2415020.5 + (k + .50213)*73414/24 for k in range(24)]
+if '--phase47-edges' in sys.argv:
+    suffix = '47edges'
+    # Six four-day boundaries spanning 1900–2100, sampled on both sides.
+    epochs = [2451546.5 + 4*k + offset/1440
+              for k in (-9125, -6031, -3079, 0, 4127, 9119)
+              for offset in (-43, -1, 1, 43)]
 for target in range(199, 1000, 100):
     for mode in ('VECTORS', 'ELEMENTS'):
         path = Path(f'.cache/lab/{mode}{suffix}-{target}.txt')

@@ -19,6 +19,11 @@ export type CenterTerm = readonly [
 export interface CenterModel {
     mean: Readonly<Vector3>;
     terms: readonly CenterTerm[];
+    /** Four-day offset, with cosine then sine series for each axis. */
+    block?: {
+        rate: number;
+        coeff: readonly number[];
+    };
 }
 /** Center models by body ID. Bodies without a correction are absent. */
 export type CenterModels = Readonly<Record<number, CenterModel | undefined>>;

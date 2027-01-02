@@ -368,3 +368,26 @@ python3 scripts/reference44.py --phase46-validation
 Run `node scripts/check46.mts --write` to compare the archived and current Uranus centers against seven sets of off-grid heliocentric states and independently optimized bounds. The new dates use separate 40 and 24 epoch grids. These are numerical checks against the same ephemeris family used for fitting. Earlier grids informed model development. Pooled medians, p95 and maxima must improve, as must medians on each new grid.
 
 Use `node scripts/check42.mts --phase46 --bench` for stock Swiss timings and repeat with `--satellites` instead of `--bench` for the matched state comparison using the Phase 45 satellite files. State comparisons depend on the available center corrections. The browser benchmark measures the ordinary chart path separately.
+
+## Phase 47
+
+Use the Phase 46 Python environment with NumPy and SciPy. The [grid downloader](../scripts/grid46.mjs) uses JPL Horizons geometric center offsets in J2000 equatorial coordinates. The Neptune run changes the target and center to 899 and 8. Each grid has 881,280 distinct two-hour samples after dropping repeated right endpoints.
+
+```sh
+mkdir -p .cache/lab
+node scripts/grid46.mjs
+node scripts/grid46.mjs --neptune
+python3 scripts/outer47.py .cache/lab data/orbits.json
+python3 scripts/reference44.py --phase47
+python3 scripts/reference44.py --phase47-validation
+python3 scripts/reference44.py --phase47-edges
+node scripts/check47.mts --write
+node scripts/check42.mts --phase47 --bench
+node scripts/check42.mts --phase47 --satellites
+```
+
+Start with the v0.46.0 orbital tracks and the archived centers in tests/fixtures/outer46.json. The state comparison requires the Swiss satellite files described for Phase 45. The reference commands query Horizons and independently optimize ellipse distances. No network or Python dependency is needed to use the engine.
+
+The [Neptune fit](../scripts/uranus46.py) keeps 19 seed frequencies and adds 105 through a joint position and velocity search. The [Uranus fit](../scripts/outer47.py) replaces 43 harmonics whose rates coincide modulo half a turn per two days, up to sign. Each four-day interval uses the phase at its left endpoint. Six degree-15 Chebyshev series encode cosine and sine quadratures for three axes. The velocity is the analytic derivative within each interval. This approximates the sampled JPL behavior and does not establish a physical four-day oscillation.
+
+The 318-date comparison includes 254 earlier dates, 40 new dates and a 24-date validation set. The separate stress grid samples 1 and 43 minutes before and after six boundaries spanning 1900–2100. Its clustered dates are excluded from the pooled statistics. The propagation tests use 128 Simpson panels per day to resolve the steeper slopes near boundaries while retaining the two-metre tolerance. The benchmarks compare agreement with Horizons, which also supplied the training data.
