@@ -151,6 +151,7 @@ An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase na
 | --- | --- |
 | `extendedMinorTT` with (jdTT, id) for Ceres (1), Pallas (2), Juno (3), Vesta (4), Chiron (2060) | minor30 |
 | `futureHousesUT` with (jdUT1, deltaTSeconds, lat, lon, system) | rotation30 |
+| `solarContactsTT` with (startTT, endTT, id?, scale?) for Mercury through Pluto (2–9) | windows30 from Phase 38 |
 | `boundaryLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 from Phase 37 |
 | `limbLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 from Phase 36 |
 | `preciseLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 |
@@ -158,6 +159,17 @@ An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase na
 | Future chart | future29, rotation30, rates29, windows30, minor30 |
 
 Use the `sizuste-data-` prefix for archive names. The Git checkout contains the tables. For applications supplying their own bytes, `createExtendedMinor` in `sizuste/history` takes a minor table and `'past'` or `'future'`. The root APIs read only the period requested. The standard browser build never requests these packs.
+
+### Geocentric planetary contacts with the Sun
+
+`solarContactsTT(startTT, endTT, id?, scale?)` returns events sorted by first exterior contact. Both dates are Julian days in terrestrial time, from 2378527.5 (1800-02-01) to 2524228.5 (2199-01-01). The interval includes its start and excludes its end. Omit the ID for all eight planets. Use 2 through 9 for Mercury through Pluto. The optional angular solar-radius multiplier defaults to 1 and accepts 0.999 through 1.001. The matching windows30 pack loads on first use.
+
+```ts
+import { solarContactsTT } from 'sizuste';
+const [mercury] = solarContactsTT(2458798, 2458800, 2);
+```
+
+Each result includes `id`, `kind` (transit in front or occultation behind), `center` (a search seed), and TT times `c1` through `c4`. First and last external tangencies are C1 and C4. Interior tangencies C2 and C3 are null if the disks only partially overlap. The search is selected by C1, so later contacts can fall beyond the requested end. Contact calculations use disk radii and geocentric astrometric directions. Times at a particular observing site will differ. This function excludes the Moon and makes no local visibility determination.
 
 ### Solar disk boundary
 

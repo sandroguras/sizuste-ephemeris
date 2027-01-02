@@ -18,17 +18,20 @@ ts = load.timescale(builtin=True)
 data = Path('tests/fixtures')
 
 
-def correction(body, times):
+def correction(body, times, origin=None):
+    """Return geometric states relative to the system barycenter or a named numeric origin."""
+    if origin is None:
+        origin = body
     # Keep queries within Horizons file API limits. No concurrent requests.
     if len(times) > 5000:
-        return np.hstack([correction(body, chunk) for chunk in np.array_split(times, 2)])
+        return np.hstack([correction(body, chunk, origin) for chunk in np.array_split(times, 2)])
     target = body * 100 + 99
     dates, index = np.unique(times, return_inverse=True)
     query = f"""!$$SOF
 COMMAND='{target}'
 OBJ_DATA='NO'
 EPHEM_TYPE='VECTORS'
-CENTER='500@{body}'
+CENTER='500@{origin}'
 TIME_TYPE='TDB'
 VEC_TABLE='2'
 REF_PLANE='FRAME'
@@ -47,7 +50,7 @@ TLIST=""" + ''.join(f"'{jd:.9f}'\n" for jd in dates)
         cache.write_text(response)
     header, table = cache.read_text().split('$$SOE')
     sources = [s.strip() for s in header.splitlines() if 'body name:' in s]
-    if not (f'({target})' in sources[0] and f'({body})' in sources[1]
+    if not (f'({target})' in sources[0] and f'({origin})' in sources[1]
             and 'ICRF' in header and 'KM-S' in header and 'GEOMETRIC' in header):
         raise ValueError(header[:1600])
     rows = [s.split(',') for s in table.split('$$EOE')[0].strip().splitlines()]

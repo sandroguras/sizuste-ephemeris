@@ -484,3 +484,11 @@ let boundaryModel: ReturnType<typeof createBoundaryReader> | undefined;
 export function boundaryLongitudeTT(jdTT: number, id: number) {
 	return (boundaryModel ??= createBoundaryReader(read('limb36.bin'), read('edge37.bin'), preciseLongitudeTT))(jdTT, id);
 }
+
+import { createContactReader38, type Contact38 } from './contacts38.mjs';
+export type { Contact38 as SolarContact } from './contacts38.mjs';
+let contactReader: ReturnType<typeof createContactReader38> | undefined;
+/** Geocentric astrometric solar transits and occultations starting in [startTT, endTT). */
+export function solarContactsTT(startTT: number, endTT: number, id?: number, scale = 1): Contact38[] {
+	return (contactReader ??= createContactReader38(read('contacts38.bin')))(startTT, endTT, id, scale);
+}

@@ -1,0 +1,552 @@
+{
+  "note": "Statistics use absolute timing errors on contacts present in the reference and in both engines. Listed errors are signed, model minus reference. Missing and extra contacts include those of missing and extra events. Swiss is solved at the fixture centers only, so it cannot report events away from them. Grazing means a minimum separation above 0.95 solar radii.",
+  "unit": "seconds",
+  "counts": {
+    "rows": 569,
+    "events": 455,
+    "nearMisses": 114,
+    "contacts": 1812,
+    "commonContacts": 1812,
+    "found": {
+      "sizuste": 455,
+      "swiss": 455
+    }
+  },
+  "swissCallsVerified": 278628,
+  "timing": {
+    "all": {
+      "sizuste": {
+        "count": 1812,
+        "median": 0.000161,
+        "p95": 0.000885,
+        "max": 0.006276,
+        "mean": 0.000286
+      },
+      "swiss": {
+        "count": 1812,
+        "median": 0.13639,
+        "p95": 12.205365,
+        "max": 16.95879,
+        "mean": 2.467372
+      }
+    },
+    "transit": {
+      "sizuste": {
+        "count": 236,
+        "median": 0.000362,
+        "p95": 0.001851,
+        "max": 0.006276,
+        "mean": 0.000653
+      },
+      "swiss": {
+        "count": 236,
+        "median": 0.031845,
+        "p95": 0.122108,
+        "max": 0.149788,
+        "mean": 0.041369
+      }
+    },
+    "occultation": {
+      "sizuste": {
+        "count": 1576,
+        "median": 0.000121,
+        "p95": 0.000724,
+        "max": 0.003903,
+        "mean": 0.000232
+      },
+      "swiss": {
+        "count": 1576,
+        "median": 0.390402,
+        "p95": 12.269497,
+        "max": 16.95879,
+        "mean": 2.830656
+      }
+    },
+    "grazing": {
+      "sizuste": {
+        "count": 108,
+        "median": 0.000443,
+        "p95": 0.00338,
+        "max": 0.006276,
+        "mean": 0.000859
+      },
+      "swiss": {
+        "count": 108,
+        "median": 0.145121,
+        "p95": 12.990756,
+        "max": 16.005948,
+        "mean": 3.041535
+      }
+    },
+    "byBody": {
+      "2": {
+        "sizuste": {
+          "count": 668,
+          "median": 0.00008,
+          "p95": 0.001167,
+          "max": 0.006276,
+          "mean": 0.000289
+        },
+        "swiss": {
+          "count": 668,
+          "median": 0.031543,
+          "p95": 0.119412,
+          "max": 0.760487,
+          "mean": 0.043547
+        }
+      },
+      "3": {
+        "sizuste": {
+          "count": 136,
+          "median": 0.000121,
+          "p95": 0.000402,
+          "max": 0.003903,
+          "mean": 0.000179
+        },
+        "swiss": {
+          "count": 136,
+          "median": 0.032126,
+          "p95": 0.115187,
+          "max": 0.360288,
+          "mean": 0.045018
+        }
+      },
+      "4": {
+        "sizuste": {
+          "count": 108,
+          "median": 0.000121,
+          "p95": 0.000362,
+          "max": 0.000885,
+          "mean": 0.000161
+        },
+        "swiss": {
+          "count": 108,
+          "median": 0.345804,
+          "p95": 1.487258,
+          "max": 1.65845,
+          "mean": 0.478413
+        }
+      },
+      "5": {
+        "sizuste": {
+          "count": 230,
+          "median": 0.000121,
+          "p95": 0.000402,
+          "max": 0.002253,
+          "mean": 0.000165
+        },
+        "swiss": {
+          "count": 230,
+          "median": 0.579518,
+          "p95": 1.68778,
+          "max": 4.218324,
+          "mean": 0.712448
+        }
+      },
+      "6": {
+        "sizuste": {
+          "count": 112,
+          "median": 0.00004,
+          "p95": 0.000121,
+          "max": 0.000201,
+          "mean": 0.000048
+        },
+        "swiss": {
+          "count": 112,
+          "median": 0.674971,
+          "p95": 1.312847,
+          "max": 1.575288,
+          "mean": 0.692818
+        }
+      },
+      "7": {
+        "sizuste": {
+          "count": 378,
+          "median": 0.000523,
+          "p95": 0.000845,
+          "max": 0.003138,
+          "mean": 0.000508
+        },
+        "swiss": {
+          "count": 378,
+          "median": 6.673108,
+          "p95": 13.75587,
+          "max": 14.994004,
+          "mean": 7.560341
+        }
+      },
+      "8": {
+        "sizuste": {
+          "count": 168,
+          "median": 0.000241,
+          "p95": 0.000603,
+          "max": 0.000885,
+          "mean": 0.000287
+        },
+        "swiss": {
+          "count": 168,
+          "median": 8.743465,
+          "p95": 12.069136,
+          "max": 16.005948,
+          "mean": 7.159119
+        }
+      },
+      "9": {
+        "sizuste": {
+          "count": 12,
+          "median": 0.00004,
+          "p95": 0.000121,
+          "max": 0.000121,
+          "mean": 0.000047
+        },
+        "swiss": {
+          "count": 12,
+          "median": 2.304292,
+          "p95": 16.95879,
+          "max": 16.95879,
+          "mean": 6.833092
+        }
+      }
+    },
+    "byContact": {
+      "c1": {
+        "sizuste": {
+          "count": 455,
+          "median": 0.000161,
+          "p95": 0.000885,
+          "max": 0.003138,
+          "mean": 0.000278
+        },
+        "swiss": {
+          "count": 455,
+          "median": 0.155903,
+          "p95": 12.240972,
+          "max": 15.884887,
+          "mean": 2.469079
+        }
+      },
+      "c2": {
+        "sizuste": {
+          "count": 451,
+          "median": 0.000161,
+          "p95": 0.000925,
+          "max": 0.006276,
+          "mean": 0.000303
+        },
+        "swiss": {
+          "count": 451,
+          "median": 0.149788,
+          "p95": 12.240811,
+          "max": 16.005948,
+          "mean": 2.474316
+        }
+      },
+      "c3": {
+        "sizuste": {
+          "count": 451,
+          "median": 0.000161,
+          "p95": 0.000966,
+          "max": 0.006276,
+          "mean": 0.000295
+        },
+        "swiss": {
+          "count": 451,
+          "median": 0.129913,
+          "p95": 12.183639,
+          "max": 16.95879,
+          "mean": 2.47234
+        }
+      },
+      "c4": {
+        "sizuste": {
+          "count": 455,
+          "median": 0.000121,
+          "p95": 0.000885,
+          "max": 0.003058,
+          "mean": 0.000271
+        },
+        "swiss": {
+          "count": 455,
+          "median": 0.127338,
+          "p95": 12.183921,
+          "max": 16.958749,
+          "mean": 2.453856
+        }
+      }
+    }
+  },
+  "issueCounts": {
+    "sizuste": {
+      "missingEvents": 0,
+      "extraEvents": 0,
+      "missingContacts": 0,
+      "extraContacts": 0
+    },
+    "swiss": {
+      "missingEvents": 0,
+      "extraEvents": 0,
+      "missingContacts": 0,
+      "extraContacts": 0
+    }
+  },
+  "issues": {
+    "sizuste": {
+      "missingEvents": [],
+      "extraEvents": [],
+      "missingContacts": [],
+      "extraContacts": []
+    },
+    "swiss": {
+      "missingEvents": [],
+      "extraEvents": [],
+      "missingContacts": [],
+      "extraContacts": []
+    }
+  },
+  "worst": {
+    "sizuste": [
+      {
+        "id": 2,
+        "center": 2451498.404296875,
+        "kind": "transit",
+        "minimum": 0.992943865623503,
+        "contact": "c2",
+        "jdTT": 2451498.3971221885,
+        "error": {
+          "sizuste": -0.006276,
+          "swiss": 0.044779
+        }
+      },
+      {
+        "id": 2,
+        "center": 2451498.404296875,
+        "kind": "transit",
+        "minimum": 0.992943865623503,
+        "contact": "c3",
+        "jdTT": 2451498.4111586288,
+        "error": {
+          "sizuste": 0.006276,
+          "swiss": -0.051257
+        }
+      },
+      {
+        "id": 2,
+        "center": 2404734.0537109375,
+        "kind": "occultation",
+        "minimum": 0.9973318468615855,
+        "contact": "c2",
+        "jdTT": 2404734.0443853824,
+        "error": {
+          "sizuste": 0.003903,
+          "swiss": -0.760487
+        }
+      },
+      {
+        "id": 3,
+        "center": 2481482.8740234375,
+        "kind": "occultation",
+        "minimum": 0.9940843187191649,
+        "contact": "c3",
+        "jdTT": 2481482.921247318,
+        "error": {
+          "sizuste": -0.003903,
+          "swiss": 0.339085
+        }
+      },
+      {
+        "id": 2,
+        "center": 2449297.6650390625,
+        "kind": "transit",
+        "minimum": 0.9576141301869274,
+        "contact": "c3",
+        "jdTT": 2449297.6958767693,
+        "error": {
+          "sizuste": -0.00342,
+          "swiss": 0.012834
+        }
+      },
+      {
+        "id": 2,
+        "center": 2449297.6650390625,
+        "kind": "transit",
+        "minimum": 0.9576141301869274,
+        "contact": "c2",
+        "jdTT": 2449297.634027896,
+        "error": {
+          "sizuste": 0.00338,
+          "swiss": -0.01895
+        }
+      },
+      {
+        "id": 7,
+        "center": 2460443.884765625,
+        "kind": "occultation",
+        "minimum": 1.000471720688799,
+        "contact": "c1",
+        "jdTT": 2460443.8702458777,
+        "error": {
+          "sizuste": -0.003138,
+          "swiss": -2.56623
+        }
+      },
+      {
+        "id": 2,
+        "center": 2449297.6650390625,
+        "kind": "transit",
+        "minimum": 0.9576141301869274,
+        "contact": "c4",
+        "jdTT": 2449297.6999866487,
+        "error": {
+          "sizuste": -0.003058,
+          "swiss": 0.010943
+        }
+      },
+      {
+        "id": 2,
+        "center": 2449297.6650390625,
+        "kind": "transit",
+        "minimum": 0.9576141301869274,
+        "contact": "c1",
+        "jdTT": 2449297.6299182153,
+        "error": {
+          "sizuste": 0.003017,
+          "swiss": -0.017019
+        }
+      },
+      {
+        "id": 7,
+        "center": 2460443.884765625,
+        "kind": "occultation",
+        "minimum": 1.000471720688799,
+        "contact": "c4",
+        "jdTT": 2460443.9000894013,
+        "error": {
+          "sizuste": 0.002615,
+          "swiss": 0.957347
+        }
+      }
+    ],
+    "swiss": [
+      {
+        "id": 9,
+        "center": 2516753.3017578125,
+        "kind": "occultation",
+        "minimum": 0.08509538575915375,
+        "contact": "c3",
+        "jdTT": 2516753.5831521815,
+        "error": {
+          "sizuste": 0.00004,
+          "swiss": -16.95879
+        }
+      },
+      {
+        "id": 9,
+        "center": 2516753.3017578125,
+        "kind": "occultation",
+        "minimum": 0.08509538575915375,
+        "contact": "c4",
+        "jdTT": 2516753.583175504,
+        "error": {
+          "sizuste": -0.00004,
+          "swiss": -16.958749
+        }
+      },
+      {
+        "id": 8,
+        "center": 2394239.8203125,
+        "kind": "occultation",
+        "minimum": 0.9919583829810127,
+        "contact": "c2",
+        "jdTT": 2394239.787494784,
+        "error": {
+          "sizuste": 0.000443,
+          "swiss": -16.005948
+        }
+      },
+      {
+        "id": 9,
+        "center": 2516753.3017578125,
+        "kind": "occultation",
+        "minimum": 0.08509538575915375,
+        "contact": "c2",
+        "jdTT": 2516753.0202209423,
+        "error": {
+          "sizuste": -0.00004,
+          "swiss": -15.884967
+        }
+      },
+      {
+        "id": 9,
+        "center": 2516753.3017578125,
+        "kind": "occultation",
+        "minimum": 0.08509538575915375,
+        "contact": "c1",
+        "jdTT": 2516753.020197619,
+        "error": {
+          "sizuste": 0.00004,
+          "swiss": -15.884887
+        }
+      },
+      {
+        "id": 8,
+        "center": 2394239.8203125,
+        "kind": "occultation",
+        "minimum": 0.9919583829810127,
+        "contact": "c1",
+        "jdTT": 2394239.782553645,
+        "error": {
+          "sizuste": 0.000885,
+          "swiss": -15.445259
+        }
+      },
+      {
+        "id": 7,
+        "center": 2524024.9306640625,
+        "kind": "occultation",
+        "minimum": 0.2947045896040217,
+        "contact": "c2",
+        "jdTT": 2524024.6516130148,
+        "error": {
+          "sizuste": -0.000925,
+          "swiss": -14.994004
+        }
+      },
+      {
+        "id": 7,
+        "center": 2524024.9306640625,
+        "kind": "occultation",
+        "minimum": 0.2947045896040217,
+        "contact": "c1",
+        "jdTT": 2524024.650491634,
+        "error": {
+          "sizuste": -0.000925,
+          "swiss": -14.993763
+        }
+      },
+      {
+        "id": 7,
+        "center": 2524024.9306640625,
+        "kind": "occultation",
+        "minimum": 0.2947045896040217,
+        "contact": "c4",
+        "jdTT": 2524025.21063722,
+        "error": {
+          "sizuste": -0.000845,
+          "swiss": -14.909032
+        }
+      },
+      {
+        "id": 7,
+        "center": 2524024.9306640625,
+        "kind": "occultation",
+        "minimum": 0.2947045896040217,
+        "contact": "c3",
+        "jdTT": 2524025.209515697,
+        "error": {
+          "sizuste": -0.000925,
+          "swiss": -14.908871
+        }
+      }
+    ]
+  }
+}

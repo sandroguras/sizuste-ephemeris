@@ -1,0 +1,23 @@
+# Sizuste and Swiss Ephemeris
+
+Sizuste targets offline chart calculations in TypeScript. Swiss offers a larger catalog, a longer time span and more control over scientific conventions. A migration needs explicit choices for dates, time scales, bodies, reference frames and calculation flags.
+
+| Area | Sizuste | Swiss Ephemeris |
+| --- | --- | --- |
+| Runtime | TypeScript source, compiled ECMAScript modules and a paged browser chart build. No Swiss dependency at runtime. | C library with a C API. We benchmark a WebAssembly build in Chrome. |
+| Time coverage | Standard natal chart range 1900–2100. Some readers extend to 1 February 1800 through 2198. Check the range of each function. | Planetary and lunar files cover roughly 13,000 BCE through 16,997 CE. Individual bodies and backends have their own limits. |
+| Data selection | Tasks select specific tables. Optional packs are loaded on demand. | Swiss files, JPL and Moshier are selectable where supported. |
+| Coordinates | Named calculations and result objects. Some conversions require separate calls. | Bit flags select centers, coordinates, effects and velocity options. |
+| Fixed stars | 1,784 catalog entries, 7,293 stored aliases and caller-supplied stars. | Separate fixed-star catalog and naming conventions. Resolve names explicitly when migrating. |
+| Small bodies | Fourteen numbered asteroids in the minor and minor26 packs, with other supported bodies in chart and extended data. | Hundreds of thousands of downloadable asteroid files. |
+| Houses | 18 systems in the precision API, 15 in the compact chart. Rates are available for a subset of angles. | Additional house methods and conventions, including Sunshine and Krusinski. |
+| Sidereal | 12 named origins and custom anchors. | 47 predefined modes in the upstream header and user-defined settings. |
+| Events | Planetary and lunar positions, stations, eclipses, occultations, conjunctions and visibility with function-specific restrictions. Phase 38 adds geocentric planet–Sun contacts. | Broader options for observing conditions and event searches, including the geographic location of lunar occultations. |
+| Utilities | Some calendar, timezone, angle and string operations are left to the caller. | Includes calendar conversion, date validation, UTC conversion, angle formatting and helpers. |
+| Distribution | GPL-3.0-only code. The adapted HYG data has separate CC BY-SA 4.0 terms. | AGPL or Swiss Ephemeris Professional License. |
+
+The [function matrix](COMPATIBILITY.md) maps 107 C declarations and 27 flag names. Of the declarations, 12 have corresponding operations, 53 are partial, 29 are absent and 13 concern Swiss infrastructure. Several declarations map to one task. The counts are not a percentage of astronomical capability. Examples without direct public equivalents include arbitrary planet-centered calculations, the global location of a lunar occultation, orbital distance extrema and several date conversions.
+
+For NatalView's supported charts the [browser measurements](../README.md#phase-38-chart-results) favor Sizuste. The [contact comparison](../README.md#phase-38-planetary-solar-contacts) tests a specific astrometric geometry. Neither is a general ranking of all Swiss functions. A smaller standard browser transfer does not imply a smaller complete installation.
+
+See the [Sizuste API](API.md), [distribution notices](../NOTICE.md), Swiss [technical guide](https://github.com/aloistr/swisseph/blob/master/doc/swisseph.md), [programming manual](https://github.com/aloistr/swisseph/blob/master/doc/swephprg.md), [header](https://github.com/aloistr/swisseph/blob/master/swephexp.h) and [license](https://github.com/aloistr/swisseph/blob/master/LICENSE).
