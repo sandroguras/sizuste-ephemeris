@@ -20,7 +20,8 @@ export type RotationHouses = (
 	deltaTSeconds: number,
 	lat: number,
 	lon: number,
-	system?: string
+	system?: string,
+	solarDeclination?: number
 ) => ReturnType<typeof housesARMC>;
 
 function decode(bytes: Uint8Array, pack: RotationPack): { first: number; rows: DataView } {
@@ -46,7 +47,7 @@ function decode(bytes: Uint8Array, pack: RotationPack): { first: number; rows: D
 export function createRotationHouses(bytes: Uint8Array, pack: RotationPack): RotationHouses {
 	const { firstDate, endDate } = pack;
 	const { first, rows } = decode(bytes, pack);
-	return (jdUT1, deltaTSeconds, lat, lon, system = 'placidus') => {
+	return (jdUT1, deltaTSeconds, lat, lon, system = 'placidus', solarDeclination) => {
 		if (!Number.isFinite(jdUT1) || jdUT1 < firstDate || jdUT1 >= endDate) {
 			throw RangeError('Unsupported UT1 date');
 		}
@@ -71,6 +72,6 @@ export function createRotationHouses(bytes: Uint8Array, pack: RotationPack): Rot
 			(0.014506 +
 				x * (4612.156534 + x * (1.3915817 + x * (-0.00000044 + x * (-0.000029956 - 0.0000000368 * x))))) /
 			3600;
-		return housesARMC(rotation + precession + equinoxes + lon, lat, obliquity, system);
+		return housesARMC(rotation + precession + equinoxes + lon, lat, obliquity, system, 0, solarDeclination);
 	};
 }

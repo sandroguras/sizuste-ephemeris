@@ -1,6 +1,10 @@
 // Compile against the package exports, including the browser entry point.
 import {
 	positionTT,
+	houseCodes,
+	siderealModes,
+	housesUT,
+	ayanamshaTT,
 	coordinatesTT,
 	localOccultationUT,
 	orbitalElementsTT,
@@ -75,3 +79,6 @@ const nodeSpeed: number = extendedNodeTT(2400000, 'mean').speed;
 const aspects: ExtendedAspect[] = extendedAspects(
 	extendedChartWithAspectsUT(2400000, 5, 40, 20, { node: false }).bodies
 );
+
+const sectors40: number[] = housesUT(2451545, 47, 28, houseCodes.G, 1).cusps;
+const angle40: number = ayanamshaTT(2451545, siderealModes[35]);

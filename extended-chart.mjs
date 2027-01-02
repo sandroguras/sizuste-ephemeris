@@ -62,7 +62,7 @@ function houseAt(lon, cusps, direction) {
  *
  * @throws RangeError for an unsupported date, Delta T, site or house system.
  */
-export function extendedChartUT(jdUT1, deltaTSeconds, lat, lon, system = 'placidus') {
+export function extendedChartUT(jdUT1, deltaTSeconds, lat, lon, system = 'placidus', solarDeclination) {
     if (!Number.isFinite(jdUT1))
         throw RangeError('Unsupported UT1 date');
     if (!Number.isFinite(deltaTSeconds))
@@ -75,7 +75,9 @@ export function extendedChartUT(jdUT1, deltaTSeconds, lat, lon, system = 'placid
         throw RangeError('Unsupported TT date');
     const housesUT = range === past ? historicalHousesUT : futureHousesUT;
     const luminaryTT = range === past ? historicalLongitudeTT : futureLongitudeTT;
-    const houses = housesUT(jdUT1, deltaTSeconds, lat, lon, system);
+    if (system === 'gauquelin')
+        throw RangeError('Use the house reader for 36 Gauquelin sectors');
+    const houses = housesUT(jdUT1, deltaTSeconds, lat, lon, system, solarDeclination);
     const direction = cuspDirection(houses.cusps);
     const body = (name, state) => ({
         name,
@@ -97,7 +99,7 @@ export function extendedChartUT(jdUT1, deltaTSeconds, lat, lon, system = 'placid
 }
 import { extendedAspects } from './extended-aspects.mjs';
 export function extendedChartWithAspectsUT(jdUT1, deltaTSeconds, lat, lon, options = {}) {
-    const chart = extendedChartUT(jdUT1, deltaTSeconds, lat, lon, options.system);
+    const chart = extendedChartUT(jdUT1, deltaTSeconds, lat, lon, options.system, options.solarDeclination);
     if (options.node !== false) {
         const north = extendedNodeTT(chart.jdTT, options.node);
         const { cusps } = chart.houses;

@@ -89,7 +89,8 @@ export function extendedChartUT(
 	deltaTSeconds: number,
 	lat: number,
 	lon: number,
-	system = 'placidus'
+	system = 'placidus',
+	solarDeclination?: number
 ): ExtendedChart {
 	if (!Number.isFinite(jdUT1)) throw RangeError('Unsupported UT1 date');
 	if (!Number.isFinite(deltaTSeconds)) throw RangeError('Invalid deltaTSeconds: expected a finite number');
@@ -100,7 +101,8 @@ export function extendedChartUT(
 
 	const housesUT = range === past ? historicalHousesUT : futureHousesUT;
 	const luminaryTT = range === past ? historicalLongitudeTT : futureLongitudeTT;
-	const houses = housesUT(jdUT1, deltaTSeconds, lat, lon, system);
+	if (system === 'gauquelin') throw RangeError('Use the house reader for 36 Gauquelin sectors');
+	const houses = housesUT(jdUT1, deltaTSeconds, lat, lon, system, solarDeclination);
 	const direction = cuspDirection(houses.cusps);
 	const body = (name: string, state: { lon: number; speed: number }): ExtendedChartBody => ({
 		name,
@@ -125,6 +127,7 @@ export function extendedChartUT(
 import { extendedAspects, type ExtendedAspectOptions } from './extended-aspects.mjs';
 export interface ExtendedChartOptions {
 	system?: string;
+	solarDeclination?: number;
 	node?: 'true' | 'mean' | false;
 	aspects?: ExtendedAspectOptions;
 }
@@ -135,7 +138,7 @@ export function extendedChartWithAspectsUT(
 	lon: number,
 	options: ExtendedChartOptions = {}
 ) {
-	const chart = extendedChartUT(jdUT1, deltaTSeconds, lat, lon, options.system);
+	const chart = extendedChartUT(jdUT1, deltaTSeconds, lat, lon, options.system, options.solarDeclination);
 	if (options.node !== false) {
 		const north = extendedNodeTT(chart.jdTT, options.node);
 		const { cusps } = chart.houses;

@@ -5,6 +5,6 @@ export type RotationPack = {
     firstDate: number;
     endDate: number;
 };
-export type RotationHouses = (jdUT1: number, deltaTSeconds: number, lat: number, lon: number, system?: string) => ReturnType<typeof housesARMC>;
+export type RotationHouses = (jdUT1: number, deltaTSeconds: number, lat: number, lon: number, system?: string, solarDeclination?: number) => ReturnType<typeof housesARMC>;
 /** Create a house calculator for the half-open UT1 and TT range of the pack. */
 export declare function createRotationHouses(bytes: Uint8Array, pack: RotationPack): RotationHouses;

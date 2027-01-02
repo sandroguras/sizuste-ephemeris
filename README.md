@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-39-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.15 ms** in desktop Chrome and 2,000 full charts took **81.00 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-40-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.35 ms** in desktop Chrome and 2,000 full charts took **80.85 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -17,10 +17,10 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
-| `sizuste` | 18.48 MB | Standard data for charts, planets, stars, events and orbits |
-| `sizuste-core` | 1.71 MB | Western and Vedic charts with optional calculations loaded separately |
+| `sizuste` | 18.50 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste-core` | 1.72 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.39.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.40.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.39.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.40.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -113,6 +113,38 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 40 houses and ayanamshas
+
+The precision API now covers the Swiss house codes and all **47 numbered sidereal origins**. It retains three extra stellar origins and custom anchors. The compact natal chart keeps its 15 systems and existing payload.
+
+| Code | New precision choice | Construction |
+| --- | --- | --- |
+| H | Azimuthal | Equal divisions of the horizon |
+| U | Krusinski | Divisions of the ascendant–zenith circle |
+| Y | APC | Diurnal and nocturnal arcs of the ascendant |
+| I | Sunshine | Solar arcs with the Treindl polar convention |
+| i | Sunshine Makransky | Solar arcs with Porphyry fallback for a circumpolar Sun |
+| G | Gauquelin | 36 clockwise sectors |
+
+```ts
+import { houseCodes, housesUT, ayanamshaTT, siderealModes } from 'sizuste'
+const houses = housesUT(2451545, 47.01, 28.86, houseCodes.I, 'lahiri')
+const offset = ayanamshaTT(2451545, siderealModes[35]) // True Mula
+```
+
+[Comparison with Swiss](benchmarks/coverage40.json) covers **16,128 cusp and sector values** across the six new choices and **3,807 offsets** across all 47 presets. Maximum differences were 0.000389″ and 0.830″ respectively. These are agreement checks at sampled dates and geometries. The cusp sample stops at 60° absolute latitude. Check `systemUsed` near polar limits. [API and fallback rules](docs/API.md#house-codes-and-numbered-origins) · [Methods and limitations](docs/PROVENANCE.md#phase-40-conventions)
+
+### Phase 40 chart results
+
+[Chrome medians](benchmarks/browser40.json) in milliseconds for Sizuste / Swiss WASM across 30 fresh contexts per engine and profile. Cold includes the first chart. Each warm batch contains 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.35 / 42.05 | 80.85 / 188.20 | 50.95 / 128.25 |
+| Simulated 4× CPU slowdown | 49.35 / 82.95 | 353.65 / 838.75 | 224.00 / 577.20 |
+
+The standard chart transferred 1,401,467 / 2,089,987 Brotli bytes. No additional data pack is required. These timings cover the existing chart workload. The new precision methods are measured separately for agreement.
 
 ## Phase 39 local solar contacts
 
@@ -446,7 +478,7 @@ The standard chart transferred 1,411,282 vs 2,089,987 Brotli bytes. Across 7,395
 
 [GitHub releases](https://github.com/sandroguras/sizuste-ephemeris/releases) use `v0.<phase>.<patch>` starting with Phase 25. The suffix `-rc.N` identifies review builds. A GitHub tag does not imply an npm publication or a NatalView deployment.
 
-- Supply right ascension of the midheaven and true obliquity to `housesARMC`, or use `housesWithSpeedUT` for cusp rates. All 18 existing systems have names. Choose from 12 named sidereal origins or define an epoch or star anchor.
+- Supply right ascension of the midheaven and true obliquity to `housesARMC`, or use `housesWithSpeedUT` for cusp rates. All 24 choices have names. Choose from 50 named sidereal origins or define an epoch or star anchor.
 - On [9,504 cusps across 11 systems](benchmarks/armc27.json), both engines matched the rounded independent grid to within 0.00000019 arcseconds. This is a tie at fixture precision. Both received identical [ERFA angles](scripts/armc27-reference.py). Run `node scripts/armc27.mts` to repeat the comparison and `node scripts/check27.mts` for storage timings.
 - Use `coordinatesTT` for spherical or Cartesian positions in either frame of date, with optional daily rates. See the [API examples](docs/API.md#phase-27).
 - Pass a star name or catalog row to `timedGauquelinUT` for methods 2–5. Fixed stars are point sources. A missing rise or set yields `null`.
@@ -593,13 +625,13 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.39.0.tgz ./sizuste-data-motion-0.39.0.tgz
+npm install --offline ./sizuste-core-0.40.0-rc.1.tgz ./sizuste-data-motion-0.40.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste | 18.48 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-core | 1.71 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste | 18.50 | Standard tables, excluding minor26 and the extended date packs |
+| sizuste-core | 1.72 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.33 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.81 | Heliocentric vectors |
 | sizuste-data-sky | 1.96 | Orientation, limb and lunar tables |
@@ -828,7 +860,7 @@ const spica = localStarOccultationUT(2460505.5, { lat: 30, lon: -120 }, 'Spica')
 const dawn = heliacalUT(2460310.5, 'Sirius', { lat: 30, lon: 31.2 }, 'dawn');
 ```
 
-- **Houses and sidereal origins.** The precision `housesUT` API supports **18 systems** with `carter`, `pullen-sd` and `pullen-sr`. The compact chart keeps its 15 systems. The ten ayanamshas include `true-revati`, `true-pushya` and `true-aldebaran`, which hold apparent Revati at 359°50′, Asellus Australis at 106° and Aldebaran at 45° respectively. These are live star anchors. A custom browser star callback must resolve the supplied name. See [Astrodienst’s discussion of the conventions](https://www.astro.com/swisseph/swisseph.htm).
+- **Houses and sidereal origins.** The precision `housesUT` API supports **24 choices** including 36 clockwise Gauquelin sectors. The compact chart keeps its 15 systems. The 50 named ayanamshas include `true-revati`, `true-pushya` and `true-aldebaran`, which hold apparent Revati at 359°50′, Asellus Australis at 106° and Aldebaran at 45° respectively. These are live star anchors. A custom browser star callback must resolve the supplied name. See [Astrodienst’s discussion of the conventions](https://www.astro.com/swisseph/swisseph.htm).
 - **Gauquelin sectors.** Pass a body ID or catalog name. Method 0 uses ecliptic latitude and method 1 sets it to zero. Results are continuous from 1 up to 37 exclusive, with rising, culmination, setting and lower culmination at 1, 10, 19 and 28. Circumpolar directions return null. No refraction, parallax or actual rise-time calculation enters this geometric definition.
 - **Osculating elements.** IDs 2–9 and 14 use heliocentric geometric states, AU, days and the fixed J2000 ecliptic. Phase 20 evaluates these states directly in the fixed frame. `a` and `e` denote semimajor axis and eccentricity. The result includes inclination, ascending node, argument of perihelion, true and mean anomaly, perihelion and aphelion distances and period. The node of a nearly coplanar orbit is poorly conditioned. See [JPL mass parameters](https://ssd.jpl.nasa.gov/astro_par.html).
 - **Visual magnitude.** Mercury through Neptune use approximations to [Mallama and Hilton’s visual phase laws](https://www.sciencedirect.com/science/article/pii/S221313371830009X), including an approximate Saturn ring tilt. Pluto uses a linear phase correction. The estimate omits Mars surface rotation and seasonal corrections. Atmospheric extinction is excluded.
