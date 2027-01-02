@@ -20,7 +20,7 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 | `sizuste` | 18.45 MB | Standard data for charts, planets, stars, events and orbits |
 | `sizuste-core` | 1.68 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Once [version 0.33.0 is available on npm](https://www.npmjs.com/package/sizuste/v/0.33.0), install the standard package with `npm install --save-exact sizuste@0.33.0`. For just charts, install `sizuste-core@0.33.0` and change the import below to `sizuste-core`.
+Once [version 0.33.1 is available on npm](https://www.npmjs.com/package/sizuste/v/0.33.1), install the standard package with `npm install --save-exact sizuste@0.33.1`. For just charts, install `sizuste-core@0.33.1` and change the import below to `sizuste-core`.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.33.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.33.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### From source
 
@@ -403,7 +403,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.33.0.tgz ./sizuste-data-motion-0.33.0.tgz
+npm install --offline ./sizuste-core-0.33.1.tgz ./sizuste-data-motion-0.33.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
