@@ -3,13 +3,13 @@
 Use Node 24 and ESM. The [declarations](../index.d.mts) give the argument order, overloads and result fields. The [examples checked by TypeScript](../tests/api.mts) run through strict NodeNext resolution in both installation layouts. Browser users should follow the [initialization instructions](../README.md#browser) for the smaller chart API.
 
 ```ts
-import { julianTT, positionTT, findStations } from 'sizuste-ephemeris'
+import { julianTT, positionTT, findStations } from 'sizuste'
 const start = julianTT(2451545)
 const mercury = positionTT(start, 2, true)
 const stations = findStations(positionTT, 2, start, start + 365)
 ```
 
-In a core installation, import from `sizuste-ephemeris-core` and install the motion pack for this example. Missing tables raise an error naming the pack. A mismatched external file fails its SHA-256 check. Tables load on demand. Multi-step searches may use several packs and need dates on both sides of the input.
+In a core installation, import from `sizuste-core` and install the motion pack for this example. Missing tables raise an error naming the pack. A mismatched external file fails its SHA-256 check. Tables load on demand. Multi-step searches may use several packs and need dates on both sides of the input.
 
 ## Choosing a function
 
@@ -34,7 +34,7 @@ See the [compatibility matrix](COMPATIBILITY.md) before translating a Swiss call
 ## Naked-eye visibility
 
 ```ts
-import { heliacalVisibilityUT, visibilityUT, visibilityLimit } from 'sizuste-ephemeris'
+import { heliacalVisibilityUT, visibilityUT, visibilityLimit } from 'sizuste'
 const site = { lat: 40, lon: -75 }
 const options = { extinction: 0.2, nightSky: 21.6, observerGain: 0, minAltitude: 0 }
 const first = heliacalVisibilityUT(2460676.5, 'Sirius', site, 'dawn', options)
@@ -51,7 +51,7 @@ const limit = visibilityLimit(30, -10, options)
 ## Solar eclipse paths and maps
 
 ```ts
-import { solarPathUT, solarMapUT } from 'sizuste-ephemeris'
+import { solarPathUT, solarMapUT } from 'sizuste'
 const seed = 2460409.26
 const path = solarPathUT(seed, 2)
 const cities = solarMapUT(seed, [{ lat: 32.78, lon: -96.8 }])
@@ -67,7 +67,7 @@ const cities = solarMapUT(seed, [{ lat: 32.78, lon: -96.8 }])
 `lookupStar` returns a canonical HYG key and a read-only catalog row. The same resolver is used for fixed positions, occultations and visibility. Pass a string containing a name or a qualified identifier. Bare numbers are ambiguous across catalogs. Unknown or ambiguous keys raise RangeError.
 
 ```ts
-import {lookupStar, fixedStarTT, asteroidTT} from 'sizuste-ephemeris'
+import {lookupStar, fixedStarTT, asteroidTT} from 'sizuste'
 const sirius = lookupStar('HIP 32349')
 const spica = fixedStarTT(2451545, 'α Virginis')
 const flora = asteroidTT(2451545, 8)
@@ -80,7 +80,7 @@ The `stars` pack contains all catalog entries. Asteroid numbers 5, 6, 7, 10, 16 
 ## Phase 27
 
 ```ts
-import { coordinatesTT, timedGauquelinUT } from 'sizuste-ephemeris'
+import { coordinatesTT, timedGauquelinUT } from 'sizuste'
 
 const vector = coordinatesTT(2451545, 4, { form: 'cartesian', velocity: true })
 const angles = coordinatesTT(2451545, 4, { frame: 'equatorial', angle: 'radians' })
@@ -91,7 +91,7 @@ const sector = timedGauquelinUT(2451545, 'Spica', { lat: 42, lon: 44 }, 3)
 
 `timedGauquelinUT` accepts star names, catalog rows and body IDs. Methods 2 and 4 use the geometric horizon for stars. Methods 3 and 5 include fixed refraction. Stars have zero limb radius. If the search cannot bracket the relevant rise and set, the result is `null`.
 
-The Node entry point unpacks the eight new asteroid tables automatically. For direct use of `asteroidModel`, decode MN27 files first with `unpackMinor` from `sizuste-ephemeris/minor-codec`. Original raw tables require no decoding.
+The Node entry point unpacks the eight new asteroid tables automatically. For direct use of `asteroidModel`, decode MN27 files first with `unpackMinor` from `sizuste/minor-codec`. Original raw tables require no decoding.
 
 ### Houses and sidereal origins
 
@@ -104,7 +104,7 @@ For `ayanamshaTT`, `siderealPositionTT` and houses, a `SiderealOrigin` may speci
 ## Phase 28 historical longitudes
 
 ```ts
-import { historicalTT, historicalLongitudeTT } from 'sizuste-ephemeris'
+import { historicalTT, historicalLongitudeTT } from 'sizuste'
 
 // Illustrative UT1 noon and a caller-supplied ΔT of 7 ± 2 seconds.
 const time = historicalTT(1850, 1, 1, 43200, 7, 2)
@@ -113,7 +113,7 @@ const moon = historicalLongitudeTT(time.jdTT, 1)
 
 `historicalTT` accepts a proleptic Gregorian year, month and day, seconds since UT1 midnight, TT minus UT1 in seconds and a nonnegative uncertainty in seconds. It returns `jdTT`, `earliestTT` and `latestTT`. Supply your own historical Earth rotation estimate. The example is synthetic. All three times must be in [2378527.5, 2415020.5) TT. Civil time zones and Julian-calendar conversion are outside this helper.
 
-`historicalLongitudeTT` takes a TT Julian day and an integer from 0 through 9 (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto). It returns apparent geocentric ecliptic longitude of date in degrees as `lon` and its interpolated derivative in degrees per TT day as `speed`. It loads the optional `history28` table once. For an application managing its own data, import `createHistory` from `sizuste-ephemeris/history` and pass the bytes of `history28.bin` to get the same evaluator. The raw factory checks structure. Verify the checksum before calling it with external bytes.
+`historicalLongitudeTT` takes a TT Julian day and an integer from 0 through 9 (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto). It returns apparent geocentric ecliptic longitude of date in degrees as `lon` and its interpolated derivative in degrees per TT day as `speed`. It loads the optional `history28` table once. For an application managing its own data, import `createHistory` from `sizuste/history` and pass the bytes of `history28.bin` to get the same evaluator. The raw factory checks structure. Verify the checksum before calling it with external bytes.
 
 The standard chart and `positionTT` ranges are unchanged. Treat rates as estimates near stationary points. Only longitude has independent reference scores.
 
@@ -122,12 +122,12 @@ The standard chart and `positionTT` ranges are unchanged. Treat rates as estimat
 The optional Node entry points use Julian days and the same body IDs as Phase 28.
 
 - `historicalHousesUT` takes UT1, TT minus UT1 in seconds, latitude, east longitude and a house system (default Placidus). Both UT1 and TT must be in [2378527.5, 2415020.5). The orientation29 table supplies daily nutation and equinox corrections. The 18 house systems use the same polar fallback rules as `housesARMC`. To study uncertainty in UT1 at fixed TT, shift UT1 by the time error and subtract the same seconds from ΔT.
-- `futureLongitudeTT` uses future29 for IDs 0–9 in [2488434.5, 2524228.5), January 2101 through December 2198. Its result matches the shape of `historicalLongitudeTT`. For portable use pass the binary table to `createFuture` from `sizuste-ephemeris/history`.
+- `futureLongitudeTT` uses future29 for IDs 0–9 in [2488434.5, 2524228.5), January 2101 through December 2198. Its result matches the shape of `historicalLongitudeTT`. For portable use pass the binary table to `createFuture` from `sizuste/history`.
 - `dailyLongitudeTT` uses rates29 for IDs 2–9 in either extended range. It returns longitude in degrees and speed in degrees per TT day. The daily grid is denser than the compact longitude tables, so the two results can differ slightly. Pass each daily table separately to `createDaily(bytes, period)` using period `'past'` or `'future'`.
 - `historicalStationsTT` and `futureStationsTT` take a planet ID 2–9, inclusive start TT and exclusive end TT within their respective period. Each returns an ordered array of `{ jdTT, lon, retrograde }` where the boolean gives the new direction. Both use only rates29.
 
 ```ts
-import { historicalHousesUT, futureStationsTT } from 'sizuste-ephemeris'
+import { historicalHousesUT, futureStationsTT } from 'sizuste'
 const houses = historicalHousesUT(2400000, 5, 40, 20, 'equal')
 const mercury = futureStationsTT(2, 2500000, 2500365)
 ```
@@ -137,7 +137,7 @@ The sample ΔT is illustrative. No time zone, civil-calendar reform or predicted
 ## Phase 30 extended tropical charts
 
 ```ts
-import { extendedChartUT } from 'sizuste-ephemeris'
+import { extendedChartUT } from 'sizuste'
 
 const chart = extendedChartUT(2500000, 100, 40, 20, 'placidus')
 const { jdTT, houses, bodies } = chart
@@ -155,7 +155,7 @@ An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase na
 | Historical chart | history28, orientation29, rates29, windows30, minor30 |
 | Future chart | future29, rotation30, rates29, windows30, minor30 |
 
-Use the `sizuste-data-` prefix for archive names. The Git checkout contains the tables. For applications supplying their own bytes, `createExtendedMinor` in `sizuste-ephemeris/history` takes a minor table and `'past'` or `'future'`. The root APIs read only the period requested. The standard browser build never requests these packs.
+Use the `sizuste-data-` prefix for archive names. The Git checkout contains the tables. For applications supplying their own bytes, `createExtendedMinor` in `sizuste/history` takes a minor table and `'past'` or `'future'`. The root APIs read only the period requested. The standard browser build never requests these packs.
 
 ## Phase 31 lunar nodes and aspects
 
@@ -164,7 +164,7 @@ In either Phase 30 interval, `extendedNodeTT` takes TT and an optional kind (`'t
 `extendedChartWithAspectsUT` accepts UT1, TT minus UT1 in seconds, latitude, east longitude and an options object. It needs the same packs as `extendedChartUT`, plus nodes31 unless node is false. The descending node is opposite the ascending node and shares its speed. Both follow the chart's cusp direction and house rules.
 
 ```ts
-import { extendedChartWithAspectsUT } from 'sizuste-ephemeris'
+import { extendedChartWithAspectsUT } from 'sizuste'
 const chart = extendedChartWithAspectsUT(2400000, 5, 40, 20, {
   system: 'placidus', node: 'mean', aspects: { minor: true, orbs: { square: 5 } }
 })

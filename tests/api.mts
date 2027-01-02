@@ -7,9 +7,9 @@ import {
 	buildChart,
 	buildVedicChart,
 	type Site
-} from 'sizuste-ephemeris';
-import { skyFrame } from 'sizuste-ephemeris/browser';
-import { makeMotion } from 'sizuste-ephemeris/motion';
+} from 'sizuste';
+import { skyFrame } from 'sizuste/browser';
+import { makeMotion } from 'sizuste/motion';
 const site: Site = { lat: 35, lon: -90 };
 const altitude: number | undefined = localOccultationUT(2451545, site, 'Spica')?.peak.altitude;
 const period: number = orbitalElementsTT(2451545, 8, { mass: 'horizons' }).period;
@@ -26,22 +26,22 @@ positionTT(2451545, 0).ra;
 localOccultationUT(2451545, { lat: 12 }, 4);
 // @ts-expect-error Unsupported mass convention.
 orbitalElementsTT(2451545, 8, { mass: 'other' });
-import { timedGauquelinUT } from 'sizuste-ephemeris';
+import { timedGauquelinUT } from 'sizuste';
 const sector: number | null = timedGauquelinUT(2451545, 1, site, 3);
 // @ts-expect-error Geometric methods use gauquelinUT.
 timedGauquelinUT(2451545, 1, site, 0);
-import { visibilityUT, heliacalVisibilityUT, type VisibilityOptions } from 'sizuste-ephemeris';
+import { visibilityUT, heliacalVisibilityUT, type VisibilityOptions } from 'sizuste';
 const observing: VisibilityOptions = { extinction: 0.25 };
 const visible: boolean = visibilityUT(2451545, 'Sirius', site, observing).visible;
 const first: number | undefined = heliacalVisibilityUT(2451545, 3, site, 'dawn')?.jdUT;
 // @ts-expect-error A custom source needs its visual magnitude.
 visibilityUT(2451545, { ra: 1, dec: 1 }, site);
-import { solarPathUT, solarMapUT, type SolarPath } from 'sizuste-ephemeris';
+import { solarPathUT, solarMapUT, type SolarPath } from 'sizuste';
 const track: SolarPath | null = solarPathUT(2460409.26, 2, { limbs: 'traditional' });
 const coverage: number | undefined = solarMapUT(2460409.26, [site])[0]?.maximumVisible?.obscuration;
 // @ts-expect-error Unknown limb conventions are not supported.
 solarPathUT(2460409.26, 2, { limbs: 'other' });
-import { lookupStar, asteroidTT } from 'sizuste-ephemeris';
+import { lookupStar, asteroidTT } from 'sizuste';
 const canonical: string = lookupStar('HIP 32349').key;
 const floraDistance: number = asteroidTT(2451545, 8).distance;
 // @ts-expect-error Catalog numbers need a namespace, e.g. HIP 32349.
@@ -54,23 +54,23 @@ timedGauquelinUT(2451545, 'Spica', site, 3);
 coordinatesTT(2451545, 4, { form: 'cartesian', angle: 'degrees' });
 // @ts-expect-error Rates must be explicitly requested.
 coordinatesTT(2451545, 4).lonSpeed;
-import { historicalLongitudeTT, historicalTT } from 'sizuste-ephemeris';
-import { createHistory } from 'sizuste-ephemeris/history';
+import { historicalLongitudeTT, historicalTT } from 'sizuste';
+import { createHistory } from 'sizuste/history';
 const epoch = historicalTT(1850, 1, 1, 0, 7, 2);
 const historicSpeed: number = historicalLongitudeTT(epoch.jdTT, 1).speed;
 const loadHistory: typeof createHistory = createHistory;
 // @ts-expect-error A UT1 date needs explicit time-scale inputs.
 historicalTT(1850, 1, 1, 0);
-import { historicalHousesUT, historicalStationsTT, futureStationsTT, futureLongitudeTT } from 'sizuste-ephemeris';
+import { historicalHousesUT, historicalStationsTT, futureStationsTT, futureLongitudeTT } from 'sizuste';
 const historicCusp: number = historicalHousesUT(2400000, 5, 40, 20).cusps[0];
 const stationDirection: boolean = historicalStationsTT(2, 2400000, 2400365)[0].retrograde;
 const futureSpeed: number = futureLongitudeTT(futureStationsTT(2, 2500000, 2500365)[0].jdTT, 2).speed;
-import { extendedChartUT, extendedMinorTT, preciseLongitudeTT, futureHousesUT } from 'sizuste-ephemeris';
+import { extendedChartUT, extendedMinorTT, preciseLongitudeTT, futureHousesUT } from 'sizuste';
 const extendedHouse: number | null = extendedChartUT(2500000, 100, 40, 20).bodies[1].house;
 const extendedMinorSpeed: number = extendedMinorTT(2400000, 2060).speed;
 const preciseSpeed: number = preciseLongitudeTT(2500000, 2).speed;
 const futureCusp: number = futureHousesUT(2500000, 100, 40, 20).cusps[1];
-import { extendedChartWithAspectsUT, extendedNodeTT, extendedAspects, type ExtendedAspect } from 'sizuste-ephemeris';
+import { extendedChartWithAspectsUT, extendedNodeTT, extendedAspects, type ExtendedAspect } from 'sizuste';
 const nodeSpeed: number = extendedNodeTT(2400000, 'mean').speed;
 const aspects: ExtendedAspect[] = extendedAspects(
 	extendedChartWithAspectsUT(2400000, 5, 40, 20, { node: false }).bodies
