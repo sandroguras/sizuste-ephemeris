@@ -24,6 +24,11 @@ export interface CenterModel {
         rate: number;
         coeff: readonly number[];
     };
+    /** Further four-day offsets at other rates, in the layout of block. */
+    blocks?: readonly {
+        rate: number;
+        coeff: readonly number[];
+    }[];
     /** Neptune's two-day offsets in the same quadrature layout. */
     waves?: readonly {
         rate: number;

@@ -53,6 +53,23 @@ jobs:
       - run: node scripts/spread52.mts
       - run: node scripts/envelope52.mts
       - run: node scripts/check53.mts
+      # Recompute the saved 0.50.0 errors with that release, then compare the current runtime with them.
+      - uses: actions/checkout@v6
+        with:
+          ref: e4370cf71487e5c872f2ac4529ce67b36b6faa28
+          path: .cache/base50
+          persist-credentials: false
+      - run: node scripts/check50.mts --runtime .cache/base50
+      - run: node scripts/check54.mts --runtime .cache/base50
+      - run: node scripts/check54.mts
+      # Recompute the Phase 54 blind comparison. The Swiss satellite files are not available here.
+      - uses: actions/checkout@v6
+        with:
+          ref: cac99f265881ce5886cc3b44805157e751b9c321
+          path: .cache/base53
+          persist-credentials: false
+      - run: python3 scripts/reference54.py dates
+      - run: node scripts/blind54.mjs --swiss --runtime .cache/base49 --runtime .cache/base50 --runtime .cache/base53
       - run: sha256sum -c data/SHA256SUMS
       - run: npm run release:dry-run
       - run: bun scripts/consumer33.mts

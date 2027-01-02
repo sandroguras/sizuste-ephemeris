@@ -47,8 +47,11 @@ const selected = requested[0]?.slice(7) ?? '42',
 	phase = selected === '43' ? '42' : selected,
 	epochs = workloads[phase];
 assert.ok(epochs, 'Unknown phase ' + selected);
-/** Older results describe older releases. Those dates are still checked, but never saved again. */
-const save = selected === '50';
+/**
+ * Older results describe older releases. Those dates are still checked, but never saved again.
+ * Phase 54 has no workload until its validation dates are added above.
+ */
+const save = selected === '54';
 const rows: { tt: number; states: number[][]; pairs: number[][] }[] = JSON.parse(
 	readFileSync(`tests/fixtures/orbits${phase}.json`, 'utf8')
 );

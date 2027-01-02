@@ -146,18 +146,19 @@ for (const file of full.paths) if (file !== 'package.json' && !optional.has(file
 const provenance = readFileSync('docs/PROVENANCE.md', 'utf8');
 const orbitNotes = provenance.indexOf('\n## Phase 42\n') + 1;
 const laterNotes = provenance.indexOf('\n## Phase 52\n') + 1;
-assert(orbitNotes > 0 && laterNotes > orbitNotes, 'Provenance sections not found');
-const omitted = provenance.slice(orbitNotes, laterNotes);
+const lastNotes = provenance.indexOf('\n## Phase 54\n') + 1;
+assert(orbitNotes > 0 && laterNotes > orbitNotes && lastNotes > laterNotes, 'Provenance sections not found');
+const omitted = provenance.slice(orbitNotes, laterNotes) + provenance.slice(lastNotes);
 assert.deepEqual(
 	omitted.match(/^## .+$/gm),
-	[42, 43, 44, 45, 46, 47, 48, 49, 50].map((n) => '## Phase ' + n)
+	[42, 43, 44, 45, 46, 47, 48, 49, 50, 54].map((n) => '## Phase ' + n)
 );
 assert.doesNotMatch(omitted, /licen[cs]e|copyright|permission|courtesy|\bCC[- ]BY/i, 'Core must keep legal notices');
 writeFileSync(
 	resolve(coreDir, 'docs/PROVENANCE.md'),
 	provenance.slice(0, orbitNotes) +
-		'## Phases 42 to 50\n\nThese phases rebuilt and checked the orbital tables, which are in `sizuste-data-orbits`. See the [full notes](https://github.com/sandroguras/sizuste-ephemeris/blob/main/docs/PROVENANCE.md#phase-42).\n\n' +
-		provenance.slice(laterNotes)
+		'## Phases 42 to 50 and 54\n\nThese phases rebuilt and checked the orbital tables, which are in `sizuste-data-orbits`. See the [full notes](https://github.com/sandroguras/sizuste-ephemeris/blob/main/docs/PROVENANCE.md#phase-42).\n\n' +
+		provenance.slice(laterNotes, lastNotes)
 );
 const coreDescription = 'Compact offline Western and Vedic chart engine with optional Sizuste data packs';
 json(resolve(coreDir, 'package.json'), {
