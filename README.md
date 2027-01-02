@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-29-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.55 ms** in desktop Chrome and 2,000 full charts took **79.90 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-30-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **27.30 ms** in desktop Chrome and 2,000 full charts took **85.65 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -82,6 +82,48 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 30 extended charts
+
+[Chart API and required packs](docs/API.md#phase-30-extended-tropical-charts) · [Reproduction](docs/PROVENANCE.md#phase-30-reference-generation) · [Station results](benchmarks/census30.json) · [Velocity results](benchmarks/precision30.json)
+
+`extendedChartUT` computes tropical houses, longitudes, daily motion and house membership for 15 bodies in two ranges, February 1800 through 1899 and 2101 through 2198. Supply UT1 and ΔT explicitly. These snapshots omit aspects, nodes and sidereal calculations. The standard chart API retains its 1900–2100 coverage.
+
+The five additional bodies had a median longitude error of 0.00469″ across 970 held-out JPL samples. The largest angle difference in the 240 future house cases was 0.00000148″ against ERFA and independent geometry at the same UT1 and TT. Future Earth rotation is uncertain, so this measures the calculation given those times.
+
+### Independent station search
+
+A separate three-day JPL survey and follow-up samples located **3,605 direction changes** of Mercury through Pluto across the two intervals. Both engines found 3,605 matches with no missing or extra events. The [comparison](scripts/census30.mts) matches direction and body within two days. Reference epochs were never supplied to the engines.
+
+| Station metric | Sizuste | Swiss WASM |
+| --- | ---: | ---: |
+| Median absolute timing error | 1.48 s | 7.08 s |
+| 95th percentile | 73.33 s | 1,632.06 s |
+| Maximum | 210.29 s | 4,906.51 s |
+| Warm search of both periods, six alternating rounds, median | 237.84 ms | 1,609.00 ms |
+
+### Velocity near the Sun
+
+The two largest Phase 29 speed errors were within 1° of solar conjunction in longitude. `preciseLongitudeTT` adds six-hour samples around every solar conjunction in these periods. On the original 256 epochs the worst error fell from 0.16952 to **0.02730 arcseconds/day**. Swiss measured 0.07584. An additional 321 off-grid epochs concentrated near conjunctions gave the following absolute errors in arcseconds/day.
+
+| Reader | Median | 95th percentile | Maximum |
+| --- | ---: | ---: | ---: |
+| Sizuste daily | 0.00102 | 0.42177 | 4.29930 |
+| Sizuste precise | 0.00084 | 0.03294 | 5.23801 |
+| Swiss WASM | 0.00802 | 0.03467 | 9.62412 |
+
+The precise reader improves typical and 95th-percentile errors but has a larger maximum than the daily reader on the conjunction set. Rates are estimated from finite differences of rounded Horizons longitudes. Near solar alignment, treat individual estimates with caution.
+
+### Phase 30 chart results
+
+[Chrome measurements](benchmarks/browser30.json) used 30 fresh contexts per engine per profile. Medians in milliseconds show Sizuste / Swiss WASM. Cold includes the first chart and each warm batch contains 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 27.30 / 43.45 | 85.65 / 198.25 | 54.35 / 136.85 |
+| 4× CPU slowdown | 48.00 / 82.90 | 348.40 / 827.20 | 222.10 / 567.15 |
+
+The standard chart transferred 1,411,282 vs 2,089,987 Brotli bytes. Median longitude error over 7,395 JPL samples stayed at 0.00242″ vs the recorded Swiss baseline of 0.10835″. The three new optional archives total about 1.22 MB. Standard chart measurements exclude their download and first-use costs.
 
 ## Phase 29 stations and extended dates
 
@@ -287,18 +329,21 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates eight archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.29.0.tgz ./sizuste-data-motion-0.29.0.tgz
+npm install --offline ./sizuste-ephemeris-core-0.30.0-rc.1.tgz ./sizuste-data-motion-0.30.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
 | sizuste-ephemeris | 18.4 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-ephemeris-core | 1.69 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste-ephemeris-core | 1.70 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.32 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.80 | Heliocentric vectors |
 | sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
 | sizuste-data-stars | 4.68 | Stellar catalog and stellar corrections |
 | sizuste-data-minor | 5.09 | Six original minor planets |
+| sizuste-data-minor30 | 0.39 | Ceres, Pallas, Juno, Vesta and Chiron in both periods |
+| sizuste-data-rotation30 | 0.29 | Future house orientation |
+| sizuste-data-windows30 | 0.54 | Six-hour samples near solar conjunctions |
 | sizuste-data-rates29 | 2.34 | Daily Mercury–Pluto grids for both extended periods |
 | sizuste-data-orientation29 | 0.30 | Historical house orientation |
 | sizuste-data-future29 | 0.53 | Compact 2101–2198 longitudes |

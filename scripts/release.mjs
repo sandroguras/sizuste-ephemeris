@@ -46,9 +46,16 @@ const optional = new Set(
 		.map((f) => 'data/' + f)
 );
 const external = new Set(
-	[...packs.minor26, ...packs.history28, ...packs.rates29, ...packs.future29, ...packs.orientation29].map(
-		(f) => 'data/' + f
-	)
+	[
+		...packs.minor26,
+		...packs.history28,
+		...packs.rates29,
+		...packs.future29,
+		...packs.orientation29,
+		...packs.minor30,
+		...packs.windows30,
+		...packs.rotation30
+	].map((f) => 'data/' + f)
 );
 for (const file of optional) assert.equal(full.paths.includes(file), !external.has(file), file);
 for (const file of full.paths) if (file !== 'package.json' && !optional.has(file)) copy(coreDir, file);
@@ -73,7 +80,7 @@ for (const [group, files] of Object.entries(packs)) {
 	});
 	extras[group] = pack(dir).archive;
 }
-const { history28, minor26, rates29, future29, orientation29, ...bundled } = extras;
+const { history28, minor26, rates29, future29, orientation29, minor30, windows30, rotation30, ...bundled } = extras;
 const sample = `
  import assert from 'node:assert/strict';
  import * as s from 'PACKAGE';
@@ -129,6 +136,13 @@ for (const [name, archive] of [
 	npm(dir, 'install', rates29, future29, orientation29);
 	run(
 		'assert.equal(s.historicalHousesUT(2400000,5,40,20).cusps.length,12);assert(s.futureStationsTT(2,2500000,2500365).length>0);assert(s.historicalStationsTT(2,2400000,2400365).length>0);'
+	);
+	run(
+		'assert.throws(()=>s.extendedMinorTT(2400000,1),/sizuste-data-minor30/);assert.throws(()=>s.preciseLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.futureHousesUT(2500000,100,40,20),/sizuste-data-rotation30/);'
+	);
+	npm(dir, 'install', windows30, rotation30, minor30);
+	run(
+		'assert.equal(s.extendedChartUT(2400000,5,40,20).bodies.length,15);assert.equal(s.extendedChartUT(2500000,100,40,20).bodies.length,15);'
 	);
 	const api = readFileSync('tests/api.mts', 'utf8').replaceAll(pkg.name, name);
 	writeFileSync(resolve(dir, 'api.mts'), api);

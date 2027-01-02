@@ -1,6 +1,6 @@
 {
   "name": "sizuste-ephemeris",
-  "version": "0.29.0",
+  "version": "0.30.0-rc.1",
   "description": "Offline TypeScript ephemeris for planetary states, stations and natal charts from 1900 to 2100",
   "license": "GPL-3.0-only",
   "repository": "github:sandroguras/sizuste-ephemeris",
@@ -31,7 +31,7 @@
     "bench": "npm run build:browser && node scripts/ephemeris-lab/natal/browser.mjs",
     "accuracy": "npm run build && node scripts/ephemeris-lab/swiss-centers.mjs && node scripts/ephemeris-lab/natal/reference.mjs && node scripts/ephemeris-lab/natal/check.mjs",
     "compile": "node scripts/compile.mjs",
-    "test:catalog-types": "tsc --noEmit --strict --allowImportingTsExtensions --target es2023 --module nodenext scripts/catalog26.mts scripts/check26.mts scripts/horizons26.mts scripts/minor26.mts scripts/check27.mts scripts/armc27.mts scripts/history28.mts scripts/check28.mts scripts/reference29.mts scripts/check29.mts scripts/future29.mts scripts/daily29.mts",
+    "test:catalog-types": "tsc --noEmit --strict --allowImportingTsExtensions --target es2023 --module nodenext scripts/catalog26.mts scripts/check26.mts scripts/horizons26.mts scripts/minor26.mts scripts/check27.mts scripts/armc27.mts scripts/history28.mts scripts/check28.mts scripts/reference29.mts scripts/check29.mts scripts/future29.mts scripts/daily29.mts scripts/minor30.mts scripts/check30.mts scripts/census30.mts scripts/grid30.mts scripts/stations30.mts scripts/windows30.mts scripts/velocity30.mts",
     "test:types": "tsc --noEmit --strict --target es2023 --module nodenext tests/api.mts",
     "pack:release": "node scripts/release.mjs",
     "bench:gate": "npm run bench && node scripts/performance.mjs .cache/lab/natal-browser.json"

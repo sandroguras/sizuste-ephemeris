@@ -43,7 +43,9 @@ export function findMutualOccultations(a, b, startTT, endTT) {
 }
 export * from './coordinates.mjs';
 export { historicalTT } from './historical-time.mjs';
-import { createHistory, createFuture, createDaily } from './history.mjs';
+import { createFutureHouses } from './future-houses.mjs';
+import { createSolarWindow } from './solar-window.mjs';
+import { createHistory, createFuture, createDaily, createExtendedMinor } from './history.mjs';
 import { createHistoricalHouses } from './historical-houses.mjs';
 import { extendedStations } from './extended-stations.mjs';
 let futureModel;
@@ -72,6 +74,23 @@ export function futureStationsTT(id, startTT, endTT) {
     if (startTT < 2488434.5 || endTT > 2524228.5)
         throw RangeError('Unsupported future interval');
     return extendedStations(dailyLongitudeTT, id, startTT, endTT);
+}
+let futureHouses;
+export function futureHousesUT(...args) {
+    return (futureHouses ??= createFutureHouses(read('rotation30.bin')))(...args);
+}
+let minorPast;
+let minorFuture;
+export function extendedMinorTT(jdTT, id) {
+    if (jdTT >= 2378527.5 && jdTT < 2415020.5)
+        return (minorPast ??= createExtendedMinor(read('past-minor30.bin'), 'past'))(jdTT, id);
+    if (jdTT >= 2488434.5 && jdTT < 2524228.5)
+        return (minorFuture ??= createExtendedMinor(read('future-minor30.bin'), 'future'))(jdTT, id);
+    throw RangeError('Unsupported extended minor date');
+}
+let preciseModel;
+export function preciseLongitudeTT(jdTT, id) {
+    return (preciseModel ??= createSolarWindow(read('windows30.bin'), dailyLongitudeTT))(jdTT, id);
 }
 let historicalModel;
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
@@ -363,3 +382,4 @@ export function visibilityUT(jdUT, target, site, options = {}) {
 export function heliacalVisibilityUT(start, target, site, event, options = {}) {
     return observing(target, site, options).search(start, event, typeof target === 'object');
 }
+export { extendedChartUT } from './extended-chart.mjs';

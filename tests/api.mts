@@ -65,3 +65,8 @@ import { historicalHousesUT, historicalStationsTT, futureStationsTT, futureLongi
 const historicCusp: number = historicalHousesUT(2400000, 5, 40, 20).cusps[0];
 const stationDirection: boolean = historicalStationsTT(2, 2400000, 2400365)[0].retrograde;
 const futureSpeed: number = futureLongitudeTT(futureStationsTT(2, 2500000, 2500365)[0].jdTT, 2).speed;
+import { extendedChartUT, extendedMinorTT, preciseLongitudeTT, futureHousesUT } from 'sizuste-ephemeris';
+const extendedHouse: number | null = extendedChartUT(2500000, 100, 40, 20).bodies[1].house;
+const extendedMinorSpeed: number = extendedMinorTT(2400000, 2060).speed;
+const preciseSpeed: number = preciseLongitudeTT(2500000, 2).speed;
+const futureCusp: number = futureHousesUT(2500000, 100, 40, 20).cusps[1];

@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Geocentric apparent ecliptic longitude of date for two optional packs:
-// "SZHIST28" covers 1800-02-01 to 1900-01-01, "SZFUTR29" covers 2101-01-01 to 2199-01-01.
-// File: the signature, then one record for each ID from 0 (Sun) to 9 (Pluto).
+// Geocentric apparent ecliptic longitude of date for optional packs in two periods:
+// past, 1800-02-01 to 1900-01-01, and future, 2101-01-01 to 2199-01-01.
+// File: an eight-byte signature, then one record for each body ID of the pack, in order.
+// "SZHIST28" and "SZFUTR29" hold 0 (Sun) to 9 (Pluto), "SZDAILYP" and "SZDAILYF" hold 2 to 9,
+// "SZMINORP" and "SZMINORF" hold the minor planets 1, 2, 3, 4 and 2060.
 // Record: float64 first JD TT, uint32 step in days, uint32 count, count int32 longitudes.
 // Longitudes are signed, in units of 1e-7 degree. All numbers are little endian.
 
 interface Pack {
 	name: string;
 	signature: string;
+	/** Body IDs in file order. */
+	ids: readonly number[];
 	/** First supported JD TT, inclusive. */
-	firstBody?: number;
 	firstDate: number;
 	/** End of the supported range in JD TT, exclusive. */
 	endDate: number;
@@ -17,9 +20,22 @@ interface Pack {
 
 type Reader = (jdTT: number, id: number) => { lon: number; speed: number };
 
-const historyPack: Pack = { name: 'history', signature: 'SZHIST28', firstDate: 2378527.5, endDate: 2415020.5 };
-const futurePack: Pack = { name: 'future', signature: 'SZFUTR29', firstDate: 2488434.5, endDate: 2524228.5 };
-const bodies = 10;
+const bodies = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const minorBodies = [1, 2, 3, 4, 2060];
+const historyPack: Pack = {
+	name: 'history',
+	signature: 'SZHIST28',
+	ids: bodies,
+	firstDate: 2378527.5,
+	endDate: 2415020.5
+};
+const futurePack: Pack = {
+	name: 'future',
+	signature: 'SZFUTR29',
+	ids: bodies,
+	firstDate: 2488434.5,
+	endDate: 2524228.5
+};
 const recordHeader = 16;
 const unitsPerDegree = 1e7;
 const halfTurn = 180 * unitsPerDegree;
@@ -33,7 +49,7 @@ interface Series {
 	values: Int32Array;
 }
 
-function decode(bytes: Uint8Array, { name, signature, firstDate, endDate, firstBody = 0 }: Pack): Series[] {
+function decode(bytes: Uint8Array, { name, signature, ids, firstDate, endDate }: Pack): Series[] {
 	const invalid = `Invalid ${name} data: `;
 	if (!(bytes instanceof Uint8Array)) throw RangeError(invalid + 'expected a Uint8Array');
 	const size = bytes.byteLength;
@@ -44,7 +60,7 @@ function decode(bytes: Uint8Array, { name, signature, firstDate, endDate, firstB
 	const view = new DataView(bytes.buffer, bytes.byteOffset, size);
 	const series: Series[] = [];
 	let offset = signature.length;
-	for (let id = firstBody; id < bodies; id++) {
+	for (const id of ids) {
 		if (size - offset < recordHeader) throw RangeError(invalid + 'truncated');
 		const first = view.getFloat64(offset, true);
 		const step = view.getUint32(offset + 8, true);
@@ -76,19 +92,13 @@ function decode(bytes: Uint8Array, { name, signature, firstDate, endDate, firstB
 
 function createReader(bytes: Uint8Array, pack: Pack): Reader {
 	const series = decode(bytes, pack);
-	const { firstDate, endDate } = pack;
+	const { ids, firstDate, endDate } = pack;
 	return (jdTT, id) => {
-		if (
-			!Number.isFinite(jdTT) ||
-			jdTT < firstDate ||
-			jdTT >= endDate ||
-			!Number.isInteger(id) ||
-			id < (pack.firstBody ?? 0) ||
-			id >= bodies
-		) {
+		const index = ids.indexOf(id);
+		if (!Number.isFinite(jdTT) || jdTT < firstDate || jdTT >= endDate || index < 0) {
 			throw RangeError('Unsupported date or body');
 		}
-		const { first, step, values } = series[id - (pack.firstBody ?? 0)];
+		const { first, step, values } = series[index];
 		const interval = Math.floor((jdTT - first) / step);
 		// Centre the window on the date, or shift it inward at the ends of the table.
 		const start = Math.max(0, Math.min(interval - points / 2 + 1, values.length - points));
@@ -153,7 +163,31 @@ export function createDaily(bytes: Uint8Array, period: 'past' | 'future'): Reade
 	if (period !== 'past' && period !== 'future') throw RangeError('Invalid period');
 	return createReader(bytes, {
 		...(period === 'past' ? historyPack : futurePack),
-		firstBody: 2,
+		ids: bodies.slice(2),
 		signature: period === 'past' ? 'SZDAILYP' : 'SZDAILYF'
+	});
+}
+
+/**
+ * Create a longitude reader from the contents of past-minor30.bin or future-minor30.bin.
+ *
+ * The reader takes a TT Julian date in [2378527.5, 2415020.5) for 'past' or
+ * [2488434.5, 2524228.5) for 'future', and a minor planet number: 1 (Ceres),
+ * 2 (Pallas), 3 (Juno), 4 (Vesta) or 2060 (Chiron). These numbers are not the
+ * body IDs of createHistory. The result has the same form.
+ *
+ * @throws RangeError for an invalid period, malformed data or incomplete coverage.
+ * The reader throws RangeError for an unsupported date or body.
+ */
+export function createExtendedMinor(
+	bytes: Uint8Array,
+	period: 'past' | 'future'
+): (jdTT: number, id: number) => { lon: number; speed: number } {
+	if (period !== 'past' && period !== 'future') throw RangeError('Invalid period');
+	return createReader(bytes, {
+		...(period === 'past' ? historyPack : futurePack),
+		name: period + ' minor',
+		ids: minorBodies,
+		signature: period === 'past' ? 'SZMINORP' : 'SZMINORF'
 	});
 }
