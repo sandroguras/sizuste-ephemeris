@@ -394,3 +394,9 @@ export function extendedNodeTT(jdTT, kind = 'true') {
     throw RangeError('Unsupported extended node date');
 }
 export { extendedChartWithAspectsUT, extendedChartUT } from './extended-chart.mjs';
+import { createLimbReader } from './limb.mjs';
+let limbModel;
+/** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */
+export function limbLongitudeTT(jdTT, id) {
+    return (limbModel ??= createLimbReader(read('limb36.bin'), preciseLongitudeTT))(jdTT, id);
+}
