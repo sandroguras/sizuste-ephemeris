@@ -20,7 +20,7 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 | `sizuste` | 18.50 MB | Standard data for charts, planets, stars, events and orbits |
 | `sizuste-core` | 1.73 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.44.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.44.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.44.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.44.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -745,7 +745,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.44.0-rc.1.tgz ./sizuste-data-motion-0.44.0-rc.1.tgz
+npm install --offline ./sizuste-core-0.44.0.tgz ./sizuste-data-motion-0.44.0.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
