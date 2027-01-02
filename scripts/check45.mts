@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Compare the current Uranus and Neptune centers with the Phase 44 ones against JPL Horizons.
-import { readFileSync, writeFileSync } from 'node:fs';
+// Compare the current Uranus and Neptune with the Phase 44 ones against JPL Horizons.
+//   node scripts/check45.mts                          reads the 0.49.0 data from git history
+//   node scripts/check45.mts --base .cache/base49     reads it from a 0.49.0 checkout, as in CI
+// The archived tracks only fit the 0.49.0 layout of orbits.bin, so the baseline never uses current
+// data. Its checksums and its errors must match the saved Phase 45 results, which stay unchanged.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { makeHeliocentric } from './ephemeris-lab/longitude.mjs';
 import type { HeliocentricMetadata } from './ephemeris-lab/longitude.mjs';
@@ -42,21 +49,39 @@ for (const id of outer) {
 	assert.notDeepEqual(orbits.centers[id], model, 'Unchanged center ' + id);
 }
 
-// Restore only the two changed tracks and their previous center models.
+const release = '9f16c0ae0b175b85eefedd435d0ada7d174b1182';
+const option = process.argv.indexOf('--base'),
+	base = option < 0 ? undefined : process.argv[option + 1];
+assert.ok(option < 0 || (base && !base.startsWith('--')), 'Missing --base path');
+/** Read a 0.49.0 file and check it against the SHA-256 published with that release. */
+function pinned(path: string, sum: string): Buffer {
+	const data = base
+		? readFileSync(resolve(base, path))
+		: execFileSync('git', ['show', `${release}:${path}`], { maxBuffer: 2 ** 24 });
+	assert.equal(createHash('sha256').update(data).digest('hex'), sum, 'Not the 0.49.0 ' + path);
+	return data;
+}
+const oldBytes = pinned('data/orbits.bin', '4539a5662557b3198bc2f35f9de2586fee159fc3197ffc7f2371958dbd7e0399'),
+	oldOrbits = JSON.parse(
+		pinned('data/orbits.json', 'c66d89947a2ba50a48dd5e8c7861e6e6848bf62a930e93028bf9c7c68858f29b').toString()
+	) as FixedOrbitMetadata;
+
+// Restore the two Phase 44 tracks and center models in the 0.49.0 data.
 const tracks = load<FixedOrbitMetadata['tracks']>('tests/fixtures/tracks44.json');
-const start = orbits.tracks[7].offset,
-	end = orbits.tracks[9].offset;
+const start = oldOrbits.tracks[7].offset,
+	end = oldOrbits.tracks[9].offset;
+assert.equal(tracks[7].offset, start, 'Misplaced archived tracks');
 const old = Buffer.concat([
-	bytes.subarray(0, start),
+	oldBytes.subarray(0, start),
 	readFileSync('tests/fixtures/outer44.bin'),
-	bytes.subarray(end)
+	oldBytes.subarray(end)
 ]);
-const shift = old.length - bytes.length;
+const shift = old.length - oldBytes.length;
 const baseline = {
-	...orbits,
-	nutationOffset: orbits.nutationOffset + shift,
-	tracks: { ...orbits.tracks, ...tracks, 9: { ...orbits.tracks[9], offset: end + shift } },
-	centers: { ...orbits.centers, ...previous }
+	...oldOrbits,
+	nutationOffset: oldOrbits.nutationOffset + shift,
+	tracks: { ...oldOrbits.tracks, ...tracks, 9: { ...oldOrbits.tracks[9], offset: end + shift } },
+	centers: { ...oldOrbits.centers, ...previous }
 };
 assert.ok(shift >= 0);
 const engines: Record<string, OrbitFunction> = {
@@ -155,6 +180,17 @@ for (const name of names)
 		name + ' coverage'
 	);
 
+// The rebuilt baseline must give the errors recorded in Phase 45.
+type Errors = Record<string, ReturnType<typeof summary>>;
+const recorded = load<{ errors: { baseline: Errors } }>('benchmarks/outer45.json').errors.baseline;
+assert.deepEqual(Object.keys(errors.baseline).sort(), Object.keys(recorded).sort(), 'Recorded metrics');
+for (const [key, saved] of Object.entries(recorded))
+	for (const stat of ['n', 'median', 'p95', 'max'] as const) {
+		const actual = errors.baseline[key][stat],
+			tolerance = key.endsWith('/mps') ? 1e-8 : 1e-5;
+		assert.ok(Math.abs(actual - saved[stat]) <= tolerance, `Baseline ${key} ${stat}: ${actual}`);
+	}
+
 for (const fixture of Object.keys(fixtures)) {
 	for (const key of ['sun/7/km', 'sun/8/km', 'sun/8/mps', 'maximum/8']) {
 		const path = fixture + '/' + key;
@@ -169,17 +205,3 @@ console.table(
 		})
 	)
 );
-if (process.argv.includes('--write'))
-	writeFileSync(
-		'benchmarks/outer45.json',
-		JSON.stringify(
-			{
-				node: process.version,
-				mass: options.mass,
-				epochs: Object.fromEntries(Object.entries(fixtures).map(([key, rows]) => [key, rows.length])),
-				errors
-			},
-			null,
-			2
-		) + '\n'
-	);

@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-49-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **25.85 ms** in desktop Chrome and 2,000 full charts took **81.10 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-50-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **25.10 ms** in desktop Chrome and 2,000 full charts took **79.50 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Sizuste.com](https://sizuste.com) · [Website source](https://github.com/sandroguras/sizuste-website) · [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -17,10 +17,10 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
-| `sizuste` | 18.50 MB | Standard data for charts, planets, stars, events and orbits |
-| `sizuste-core` | 1.73 MB | Western and Vedic charts with optional calculations loaded separately |
+| `sizuste` | 18.37 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste-core` | 1.75 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.49.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.50.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.49.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.50.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -113,6 +113,56 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 50 outer planets
+
+[Interactive accuracy report](https://sizuste.com/accuracy.html) · [Full results](benchmarks/audit50.json) · [v0.49.0 baseline](benchmarks/baseline50.json) · [Reference data](tests/fixtures/orbits50.json)
+
+Phase 50 refits the orbital tracks of Saturn, Uranus, Neptune and Pluto, along with the motion of Saturn and Pluto around their system centers. Saturn and Pluto now join Neptune in storing their difference from the Uranus track. The Saturn center grew from 72 to 109 terms. Even so, the optional orbital binary shrank from 3,531,438 to 3,367,011 bytes and its metadata from 46,672 to 43,000 bytes.
+
+We compared v0.49.0 with this version on 96 new dates across 1900–2100, one per equal time interval. Each cell shows the **median / worst** absolute difference from JPL Horizons, measured as in [Phase 49](#phase-49-outer-planet-audit). The distance rows compare Earth-relative bounds on frozen ellipses and do not describe actual encounters.
+
+| Quantity | v0.49.0 | Phase 50 |
+| --- | ---: | ---: |
+| Saturn position (m) | 205.77 / 305.08 | 5.49 / 12.63 |
+| Saturn velocity (mm/s) | 0.120 / 0.411 | 0.0427 / 0.122 |
+| Saturn minimum distance (km) | 9.54 / 123.98 | 4.23 / 42.29 |
+| Saturn maximum distance (km) | 13.64 / 90.32 | 4.26 / 42.48 |
+| Uranus position (m) | 1.50 / 3.51 | 1.49 / 3.92 |
+| Uranus velocity (mm/s) | 0.0284 / 0.230 | 0.0284 / 0.227 |
+| Uranus minimum distance (km) | 10.14 / 161.08 | 9.53 / 158.66 |
+| Uranus maximum distance (km) | 13.79 / 92.85 | 12.59 / 92.85 |
+| Neptune position (m) | 0.126 / 0.921 | 0.081 / 0.275 |
+| Neptune velocity (mm/s) | 0.00196 / 0.0107 | 0.00131 / 0.00686 |
+| Neptune minimum distance (km) | 1.06 / 18.03 | 0.62 / 4.50 |
+| Neptune maximum distance (km) | 1.26 / 12.63 | 0.76 / 8.37 |
+| Pluto position (m) | 9.07 / 41.60 | 0.157 / 0.341 |
+| Pluto velocity (mm/s) | 0.0485 / 0.171 | 0.00152 / 0.00458 |
+| Pluto minimum distance (km) | 37.44 / 294.93 | 1.20 / 8.22 |
+| Pluto maximum distance (km) | 105.41 / 966.20 | 2.40 / 12.95 |
+
+**Regressions.** Six of the 60 audited statistics got worse. The only sizable one is Uranus' worst position error, up 12% from 3.51 to 3.92 m. Its 95th percentile maximum-distance error rose by 12 m to 45.29 km, and the worst case by 3 cm. The other three are rounding-level changes for Jupiter, whose data did not change. Jupiter now has the largest position errors of the outer planets, at 39.84 m median and 77.27 m worst. Uranus has the largest distance errors, up to 158.66 km.
+
+**Phase 49 dates.** Neptune missed the 30 km target there. Its worst maximum-distance error fell from **33.61 to 11.44 km**, with the median down from 1.00 to 0.88 km. The worst minimum-distance error fell from 10.14 to 4.31 km. Uranus was mixed on these dates. Its worst position error fell from 4.09 to 3.93 m, while the median minimum-distance error rose from 8.50 to 9.32 km and the 95th percentile maximum-distance error from 41.70 to 45.48 km.
+
+**This was not a blind test.** The new dates were never used as fitting data. However, prototypes were compared on them during development. The final Saturn model was preferred over a 72-term version whose worst position error was 37.30 m on these dates. The Phase 49 outliers were also known in advance. The model and reference both come from JPL Horizons, and the sampled maxima are not guarantees. [Methods, reproduction and limitations](docs/PROVENANCE.md#phase-50).
+
+[Comparison with Swiss satellite files](benchmarks/centers50.json) across all 6,912 directed vectors on these dates, including inner planets. Median differences from Horizons were 0.00152 vs 429.57 km and 0.0349 vs 1.673 mm/s. With the same solver, the median Earth-relative maximum-distance difference was 0.86 vs 89.41 km. Sizuste was fitted to Horizons, which also supplies the reference, and the center corrections available to each engine differ. This measures agreement with Horizons, not general accuracy.
+
+**Speed.** The larger center makes single Saturn calls slower. One warm `planetCenteredTT` call took 3.56 µs for Saturn, up 44% from 2.47 µs, and 1.60 µs for Pluto, up 10% from 1.46 µs. Neptune calls were 12% faster, and Jupiter and Uranus 4% faster. Across all eight planets the time fell by about 2%. These are measurements from one computer.
+
+[Warm Node batches](benchmarks/orbits50.json) in ms for Sizuste / stock Swiss WASM. Grouped vectors took **3.06 / 4.00**, changing epochs **21.29 / 39.39**, Earth-relative bounds **32.54 / 717.49** and solar bounds **1.50 / 1.74**. Both engines ran faster than in Phase 49, so these separate runs do not show a speedup from this phase. They exclude loading and decoding the optional tables.
+
+### Phase 50 chart results
+
+[Chrome medians](benchmarks/browser50.json) in ms for Sizuste / Swiss WASM across 30 fresh contexts per profile and engine. Cold includes the first chart. Warm columns cover 2,000 charts. Brotli transfer was 1,401,472 / 2,089,987 bytes.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 25.10 / 40.25 | 79.50 / 181.80 | 49.45 / 124.75 |
+| 4× CPU slowdown | 47.25 / 77.00 | 338.75 / 780.00 | 213.70 / 539.95 |
+
+Charts do not load the orbital tables, so Phase 50 does not change their accuracy. Swiss timings moved by a similar amount since Phase 49, so the small differences are not evidence of a faster chart engine. These are desktop Chrome runs with simulated throttling, not measurements on phones.
 
 ## Phase 49 outer planet audit
 
@@ -896,26 +946,26 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.49.0.tgz ./sizuste-data-motion-0.49.0.tgz
+npm install --offline ./sizuste-core-0.50.0-rc.1.tgz ./sizuste-data-motion-0.50.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste | 18.50 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-core | 1.73 | Standard and Vedic chart engine, declarations and compact chart data |
-| sizuste-data-motion | 2.33 | Geocentric series and station corrections |
-| sizuste-data-orbits | 2.81 | Heliocentric vectors |
-| sizuste-data-sky | 1.96 | Orientation, limb and lunar tables |
+| sizuste | 18.37 | Standard tables, excluding minor26 and the extended date packs |
+| sizuste-core | 1.75 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste-data-motion | 2.34 | Geocentric series and station corrections |
+| sizuste-data-orbits | 2.65 | Heliocentric vectors |
+| sizuste-data-sky | 1.97 | Orientation, limb and lunar tables |
 | sizuste-data-stars | 4.69 | Stellar catalog and stellar corrections |
-| sizuste-data-minor | 5.10 | Six original minor planets |
-| sizuste-data-nodes31 | 1.16 | True and mean lunar nodes in both extended periods |
-| sizuste-data-minor30 | 0.40 | Ceres, Pallas, Juno, Vesta and Chiron in both periods |
-| sizuste-data-rotation30 | 0.30 | Future house orientation |
-| sizuste-data-windows30 | 1.12 | Solar conjunction, limb and contact tables |
-| sizuste-data-rates29 | 2.35 | Daily Mercury–Pluto grids for both extended periods |
-| sizuste-data-orientation29 | 0.31 | Historical house orientation |
-| sizuste-data-future29 | 0.54 | Compact 2101–2198 longitudes |
-| sizuste-data-history28 | 0.55 | Optional nineteenth-century longitudes |
+| sizuste-data-minor | 5.11 | Six original minor planets |
+| sizuste-data-nodes31 | 1.17 | True and mean lunar nodes in both extended periods |
+| sizuste-data-minor30 | 0.41 | Ceres, Pallas, Juno, Vesta and Chiron in both periods |
+| sizuste-data-rotation30 | 0.31 | Future house orientation |
+| sizuste-data-windows30 | 1.13 | Solar conjunction, limb and contact tables |
+| sizuste-data-rates29 | 2.36 | Daily Mercury–Pluto grids for both extended periods |
+| sizuste-data-orientation29 | 0.32 | Historical house orientation |
+| sizuste-data-future29 | 0.55 | Compact 2101–2198 longitudes |
+| sizuste-data-history28 | 0.56 | Optional nineteenth-century longitudes |
 | sizuste-data-minor26 | 1.86 | Eight additional minor planets |
 
 The core package resolves external tables on demand and verifies each against the bundled checksum manifest. It never fetches packages. Composite events may require several packs. The normal Git installation remains self-contained. The browser download is measured separately from npm archives.

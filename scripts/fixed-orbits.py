@@ -1,4 +1,6 @@
-"""Build fixed J2000 ecliptic states from DE440s. Input files from the planetary lab."""
+"""Build fixed J2000 ecliptic states from DE440s. Input files from the planetary lab.
+
+Run scripts/outer50.mjs pack on the result to install the Phase 50 tracks and centers."""
 import sys,json
 import numpy as np
 import erfa
