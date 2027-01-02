@@ -384,7 +384,7 @@ Values to 2004 are NASA polynomials by Espenak and Meeus (2006). Values from 200
 - `lunarAcceleration` adjusts ΔT before 1955 to another tidal acceleration of the Moon, in arcseconds per century squared. The default is −26. To match the NASA eclipse catalogs pass `{ lunarAcceleration: -25.858 }`.
 - `model` can only be `'2006'`, the default. Other values throw a RangeError.
 
-Before −720 there are no observations and ΔT is an extrapolated parabola. Around 1514 an eclipse record suggests that the model is at least 93 s too low. Within 1900–2100 use `julianTT`, which matches the clock of the standard charts.
+Before −720 there are no observations and ΔT is an extrapolated parabola. Eclipse records suggest that the model is at least 93 s too low in 1514 and slightly too low in 1567. Within 1900–2100 use `julianTT`, which matches the clock of the standard charts.
 
 `historicalInstant(calendar, year, month, day, secondsUT1, estimate?)` returns `jdUT1`, `jdTT`, `jdTDB`, the ΔT estimate, and `earliestTT` and `latestTT` one uncertainty away. Pass your own `{ deltaTSeconds, uncertaintySeconds }` to replace the built-in model and its date limits, for example after 2100. Its `uncertaintyKind` is then `'supplied'`. For local mean time, subtract 240 seconds per degree of east longitude. If the result is outside [0, 86400), change the day yourself. A sundial shows apparent time, which differs from mean time by up to about 16 minutes.
 

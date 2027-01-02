@@ -4,7 +4,8 @@
 //
 // The list of records was fixed before any limit was calculated, and none was removed afterwards.
 // Positions are from the Moshier ephemeris in Swiss Ephemeris, independent of our Delta T model.
-// Places are modern city coordinates. The records are well known and listed from general knowledge.
+// Places are modern city coordinates and the Moon is round. docs/PROVENANCE.md says which records
+// were checked against the original reports. Published limits for 1567 are 14 to 16 s lower.
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
 import { calendarToJD } from '../calendar.mjs';
@@ -33,7 +34,7 @@ const records = [
 	['Babylon, total (cuneiform diaries)', -135, 4, 15, 32.54, 44.42, 6000, 18000],
 	['Arezzo, total (Ristoro d’Arezzo)', 1239, 6, 3, 43.46, 11.88, -12000, 12000],
 	['Coimbra, total (Clavius)', 1560, 8, 21, 40.21, -8.43, -3000, 4000],
-	['Rome, ring (Clavius)', 1567, 4, 9, 41.9, 12.48, -3000, 4000],
+	['Rome, ring or total (Clavius)', 1567, 4, 9, 41.9, 12.48, -3000, 4000],
 	['London, total (Halley)', 1715, 4, 22, 51.51, -0.11, -3000, 3000]
 ] as const;
 

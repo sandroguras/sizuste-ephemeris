@@ -9,7 +9,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 5. **Conventions follow-up.** Validate cusp rates near polar boundaries against independent references.
 6. **Outer planet follow-up.** After [Phase 50](README.md#phase-50-outer-planets), Uranus has the largest distance errors, up to 159 km, and Jupiter the largest position errors, up to 77 m. Single Saturn calls also became slower. Any new fit needs fresh validation dates that are kept out of prototype comparisons.
 7. **Unified chart follow-up.** [Unified charts](docs/API.md#unified-charts) cover 1800-02-01 through 2198-12-31 in one call. Outside 1900–2100 they lack mean Lilith, sidereal and Vedic charts, which need independent references first. Measure the optional first load on mobile.
-8. **Historical time follow-up.** The [ΔT model](docs/PROVENANCE.md#phase-52) is from 2006 and misses the 1514 eclipse. Consider a newer analysis with clear terms of use. Check the eclipse records against the original reports and add more. Compare the observed values with a fresh USNO download. Houses before 1800 need an orientation table or model.
+8. **Historical time follow-up.** The [ΔT model](docs/PROVENANCE.md#phase-52) is from 2006 and misses the 1514 and 1567 eclipses. Consider a newer analysis with clear terms of use. Read the edition of the Babylonian tablets for the −135 eclipse, and add more records. Compare the older USNO rows in the tests with a fresh download. Houses before 1800 need an orientation table or model.
 
 ## Optional performance experiments
 

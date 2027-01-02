@@ -99,6 +99,28 @@ test('observed values from 2005 to 2018 are copied correctly and interpolate wel
 	assert.ok(largest < historicalDeltaT(2458484).uncertaintySeconds);
 });
 
+test('observed values match UT1 - UTC published by the IERS', (t) => {
+	// Read from the IERS itself, not from the Skyfield copy: TT - UT1 = 32.184 + (TAI - UTC) - (UT1 - UTC).
+	const official = load('iers52.json');
+	const copied = erfa.iers.filter(([jdTT]) => jdTT > 2453200);
+	assert.equal(official.ut1.length, 30);
+	assert.equal(copied.length, 30);
+	let largest = 0;
+	official.ut1.forEach(([mjd, ut1MinusUTC], i) => {
+		const taiMinusUTC = official.leap.findLast(([start]) => mjd >= start)[1];
+		const expected = 32.184 + taiMinusUTC - ut1MinusUTC;
+		const [jdTT, skyfield] = copied[i];
+		// The same instant, and the same value to the last digit.
+		assert.ok(Math.abs((jdTT - 2400000.5 - mjd) * 86400 - 32.184 - taiMinusUTC) < 0.001, String(mjd));
+		assert.ok(Math.abs(skyfield - expected) < 1e-7, `${mjd}: ${skyfield} vs ${expected}`);
+		if (mjd < 53371) return; // The first row is before 2005, where the polynomial applies.
+		const gap = Math.abs(historicalDeltaTFromTT(jdTT).deltaTSeconds - expected);
+		largest = Math.max(largest, gap);
+		assert.ok(gap < 0.001, `${mjd}: ${gap}`);
+	});
+	t.diagnostic(`model: max ${largest.toFixed(6)} s`);
+});
+
 test('observed values agree with UTC, which stays within 0.9 s of UT1', () => {
 	// A separate source: the leap seconds in julianTT.
 	for (let jd = 2453371.5; jd < 2458484.5; jd += 30.3) {
@@ -163,8 +185,10 @@ for (const [year, low, high] of fixture.constraints) {
 	});
 }
 
-// Our own limits for a fixed list of records. The model itself must lie inside, without using its
-// uncertainty. The Moshier Moon follows DE404 with -25.58, and Swiss Ephemeris reports -25.8.
+// Our own limits for a fixed list of records, for a round Moon. In 1567 the model is only 6 s inside,
+// less than the 14 s between our lower limit and a published one, so that row is weak. The model
+// itself must lie inside, without using its uncertainty. The Moshier Moon follows DE404 with
+// -25.58, and Swiss Ephemeris reports -25.8.
 for (const [year, month, day, place, low, high] of fixture.eclipses) {
 	test(`eclipse of ${year} at ${place}: the model is inside the limits`, (t) => {
 		const jdTT = calendarToJD('julian', year, month, day, 43200);
@@ -175,6 +199,54 @@ for (const [year, month, day, place, low, high] of fixture.eclipses) {
 		}
 	});
 }
+
+// Published limits for the two reports of Clavius. They allow for the mountains of the Moon, which
+// our own limits above do not. In 1567 they contradict the model, although our wider ones do not.
+// The size of the miss depends on the lunar acceleration, which the paper does not state.
+const claviusMiss = { 1560: [0, 0], 1567: [1, 6.7] };
+for (const [year, month, day, low, high] of fixture.clavius) {
+	const known = claviusMiss[year];
+	test(`published limits of ${year}: the model is ${known[0] ? `${known.join(' to ')} s outside` : 'inside'}`, (t) => {
+		[-26, -25.58].forEach((lunarAcceleration, i) => {
+			const x = historicalDeltaTFromTT(calendarToJD('julian', year, month, day, 43200), { lunarAcceleration });
+			const gap = outside(x, low, high);
+			t.diagnostic(`${x.deltaTSeconds.toFixed(1)} s with ${lunarAcceleration}, limits ${low} to ${high}`);
+			assert.ok(Math.abs(gap - known[i]) < 0.1, String(gap));
+		});
+	});
+}
+
+test('the date of the 1239 eclipse fits the report of Ristoro', (t) => {
+	// He gives a Friday and the Sun at 20 degrees in Gemini, but neither the day nor the year.
+	const jd = calendarToJD('julian', 1239, 6, 3, 43200);
+	assert.equal((Math.floor(jd + 0.5) + 1) % 7, 5); // 0 is Sunday
+	// Low-precision solar longitude.
+	const d = jd - 2451545;
+	const g = ((357.528 + 0.9856003 * d) * Math.PI) / 180;
+	const sun = ((280.46 + 0.9856474 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) % 360) + 360;
+	t.diagnostic(`Sun at ${(sun - 60).toFixed(1)} degrees in Gemini`);
+	// The Friday before or after would be 7 degrees away, so less than half of that is enough.
+	assert.ok(Math.abs(sun - 80) < 3.5, String(sun));
+});
+
+test('no eclipse row is used twice or contradicts another row of the same year', () => {
+	// Two records of one eclipse that exclude each other, as known for year 65, are a conflict and
+	// not evidence for any model. Such rows must not enter the fixture.
+	const own = fixture.eclipses.map(([year, , , , low, high]) => [year, low, high]);
+	const published = [...fixture.constraints, ...fixture.clavius.map(([year, , , low, high]) => [year, low, high])];
+	for (const rows of [own, published]) {
+		assert.equal(new Set(rows.map(([year]) => year)).size, rows.length);
+		for (const [year, low, high] of rows) {
+			assert.ok(low < high, String(year));
+			assert.notEqual(year, 65);
+		}
+	}
+	for (const [year, low, high] of own) {
+		for (const [other, from, to] of published) {
+			if (other === year) assert.ok(Math.max(low, from) < Math.min(high, to), String(year));
+		}
+	}
+});
 
 // The spread table was fitted to these differences, so this only guards against later changes.
 test('the uncertainty covers the differences from Swiss Ephemeris that it was fitted to', () => {

@@ -6,16 +6,18 @@
     "sigma": "https://eclipse.gsfc.nasa.gov/SEcat5/uncertainty.html Tables 1 to 3. Rows: year, sigma seconds, longitude degrees",
     "eclipses": "Our own limits from scripts/eclipse52.mts with the Moshier ephemeris in Swiss Ephemeris 2.10.03. Rows: year, month, day (Julian calendar), observer, lowest and highest Delta T in seconds for which the eclipse was total or annular there",
     "constraints": "Abstract of Hayakawa, Soma and Li (2026), https://arxiv.org/abs/2604.06705, read 2027-01-02. Limits on Delta T from Chinese eclipse records. Rows: year, lower, upper limit in seconds",
+    "clavius": "Abstract of Hayakawa et al. (2026), https://arxiv.org/abs/2607.02347, read 2027-01-02. Limits for a total eclipse with the lunar limb profile and a solar radius of 696000 km. Rows: year, month, day (Julian calendar), lower, upper limit in seconds",
     "swiss": "swe_deltat in Swiss Ephemeris 2.10.03 (swisseph-wasm 0.1.0), from scripts/swiss52.mts. Rows: Julian year 2000 + (JD - 2451545) / 365.25, Delta T in seconds"
   },
   "eclipses": [
     [-135, 4, 15, "Babylon, total (cuneiform diaries)", 11142.5, 12072.1],
     [1239, 6, 3, "Arezzo, total (Ristoro d’Arezzo)", -4370.3, 3552.3],
     [1560, 8, 21, "Coimbra, total (Clavius)", -497.8, 206.6],
-    [1567, 4, 9, "Rome, ring (Clavius)", 127.3, 197.2],
+    [1567, 4, 9, "Rome, ring or total (Clavius)", 127.3, 197.2],
     [1715, 4, 22, "London, total (Halley)", -368.6, 1385.1]
   ],
   "constraints": [[1361, -408, 601], [1514, 277, 890], [1542, -328, 332], [1575, -1762, 1091]],
+  "clavius": [[1560, 8, 21, -492, 200], [1567, 4, 9, 140, 151]],
   "swiss": [
     [-1998.9, 46953.359], [-1500, 35378.285], [-1000, 25398.696], [-500, 16769.54],
     [0, 10557.323], [500, 5590.41], [700, 3649.27], [850, 2398.323], [1000, 1463.605],
