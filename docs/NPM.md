@@ -1,0 +1,36 @@
+# npm release guide
+
+Phase 32 prepares local archives. GitHub tags and npm versions are separate. There is no registry write in CI. The repository root is private to npm so that an unprepared checkout cannot be published by accident.
+
+## Choose a layout
+
+- Use `sizuste-ephemeris-core` for Western and Vedic chart calculations. Add individual packs only for the other calculations you use.
+- Use `sizuste-ephemeris` for the standard data including motion, orbits, sky, stars and minor. Extended dates and minor26 remain separate.
+- Install one engine. Match every pack to its exact version. Use Node 24 ESM and the explicit browser subpath for browser integrations. The browser needs the matching metadata and binary as shown in the repository README.
+
+## Rehearse from a clean checkout
+
+Use the Node version in .tool-versions and the committed lockfile. The first install fetches development dependencies. Packing, clean consumer installs and npm dry runs work offline.
+
+```sh
+npm ci --ignore-scripts
+npm run verify
+shasum -a 256 -c data/SHA256SUMS
+npm run release:dry-run
+```
+
+The manifest in .cache/release/manifest.json lists the exact filenames, versions, licenses, byte counts and SHA-256 hashes. Use only files listed for this build. Older archives may remain in that directory. The audit checks the actual tarballs. Consumer tests cover both layouts, declarations, missing packs, corrupt data and optional loading. The final step invokes [npm publish in dry-run mode](https://docs.npmjs.com/cli/v11/commands/npm-publish/#dry-run) with offline mode and lifecycle scripts disabled. A login warning during rehearsal is expected without credentials.
+
+For an isolated trial copy the desired files to a new project and install by relative path. For example, from a directory containing the candidate core and lunar node archives:
+
+```sh
+npm install --offline --ignore-scripts ./sizuste-ephemeris-core-0.32.0-rc.1.tgz ./sizuste-data-nodes31-0.32.0-rc.1.tgz
+node --input-type=module -e "import { extendedNodeTT } from 'sizuste-ephemeris-core'; console.log(extendedNodeTT(2400000))"
+```
+
+## Before the first registry release
+
+1. Close the outstanding source permission checks in [the distribution review](PROVENANCE.md#phase-32-distribution-review). Confirm npm account ownership, two-factor access and names. A registry 404 does not reserve a name. If names change, update the resolver, examples and tests together.
+2. Review the exact tag, test results, sizes and archive manifest. Keep the reviewed tarballs immutable. For a candidate use the next tag. Keep latest for approved stable releases.
+3. After explicit publication approval, release the selected optional packs first, then the engine packages. Verify registry integrity and clean installs of exact versions before promoting tags. Record any partial completion by package and version. Never retry a name/version with different bytes.
+4. For later automation configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for each package with a protected release environment and a separate reviewed workflow. Keep pull request checks read-only. If a bad release escapes, move the affected tag back to the verified version and issue a corrected version.
