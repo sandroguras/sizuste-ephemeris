@@ -33,6 +33,8 @@ jobs:
       - run: node scripts/check46.mts
       - run: node scripts/check42.mts --phase47
       - run: node scripts/check47.mts
+      - run: node scripts/check42.mts --phase48
+      - run: node scripts/check48.mts
       - run: sha256sum -c data/SHA256SUMS
       - run: npm run release:dry-run
       - run: bun scripts/consumer33.mts

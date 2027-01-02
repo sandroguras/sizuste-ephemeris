@@ -24,6 +24,11 @@ export interface CenterModel {
         rate: number;
         coeff: readonly number[];
     };
+    /** Neptune's two-day offsets in the same quadrature layout. */
+    waves?: readonly {
+        rate: number;
+        coeff: readonly number[];
+    }[];
 }
 /** Center models by body ID. Bodies without a correction are absent. */
 export type CenterModels = Readonly<Record<number, CenterModel | undefined>>;

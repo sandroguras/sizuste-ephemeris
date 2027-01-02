@@ -391,3 +391,26 @@ Start with the v0.46.0 orbital tracks and the archived centers in tests/fixtures
 The [Neptune fit](../scripts/uranus46.py) keeps 19 seed frequencies and adds 105 through a joint position and velocity search. The [Uranus fit](../scripts/outer47.py) replaces 43 harmonics whose rates coincide modulo half a turn per two days, up to sign. Each four-day interval uses the phase at its left endpoint. Six degree-15 Chebyshev series encode cosine and sine quadratures for three axes. The velocity is the analytic derivative within each interval. This approximates the sampled JPL behavior and does not establish a physical four-day oscillation.
 
 The 318-date comparison includes 254 earlier dates, 40 new dates and a 24-date validation set. The separate stress grid samples 1 and 43 minutes before and after six boundaries spanning 1900–2100. Its clustered dates are excluded from the pooled statistics. The propagation tests use 128 Simpson panels per day to resolve the steeper slopes near boundaries while retaining the two-metre tolerance. The benchmarks compare agreement with Horizons, which also supplied the training data.
+
+## Phase 48
+
+The [Neptune generator](../scripts/neptune48.py) reads the Phase 47 two-hour JPL grid and the archived v0.47 Neptune center. It takes the 36,719 complete two-day intervals aligned to JD 2415004.5 TDB. The first and last partial intervals are omitted. Six groups of frequencies spaced by π radians per day share a phase within each interval. For each group the generator estimates the phase rate, then fits degree-10 Chebyshev series for sine and cosine amplitudes on each axis. Analytic slopes and positions share coefficients. The remaining 54 harmonic terms include slow modulation around the strongest frequencies. Least squares uses 150,000 grid samples selected with seed 48.
+
+Use the Phase 46 Python environment, v0.47 orbital data, and Phase 45 Swiss satellite files for the matched comparison.
+
+```sh
+mkdir -p .cache/lab
+node scripts/grid46.mjs --neptune
+python3 scripts/neptune48.py .cache/lab data/orbits.json
+python3 scripts/reference44.py --phase48
+python3 scripts/reference44.py --phase48-validation
+python3 scripts/reference44.py --phase48-edges
+python3 scripts/reference44.py --phase48-extra
+node scripts/check48.mts --write
+node scripts/check42.mts --phase48 --bench
+node scripts/check42.mts --phase48 --satellites
+```
+
+The regular comparison adds 40 and 24 dates to 318 previous dates. The two boundary sets and 32 stratified follow-up dates remain separate. The latter helped select the final fit after an earlier model missed the 30 km test target. The checks require lower median, p95 and maximum errors than the archived Neptune center across the pooled set, both new regular groups and each separate set.
+
+The Phase 44 regression check now fixes Neptune at v0.47 on both sides of its Jupiter and Pluto comparison. Otherwise a change to Neptune alone could determine both middle observations of the all-planet distribution. An additional check requires the current maximum-distance median to improve on v0.47 on all three historical grids.

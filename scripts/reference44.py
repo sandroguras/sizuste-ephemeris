@@ -35,6 +35,23 @@ if '--phase47-edges' in sys.argv:
     epochs = [2451546.5 + 4*k + offset/1440
               for k in (-9125, -6031, -3079, 0, 4127, 9119)
               for offset in (-43, -1, 1, 43)]
+if '--phase48' in sys.argv:
+    suffix = '48'
+    epochs = [2415020.5 + (k + .72963)*73414/40 for k in range(40)]
+if '--phase48-validation' in sys.argv:
+    suffix = '48b'
+    epochs = [2415020.5 + (k + .31281)*73414/24 for k in range(24)]
+if '--phase48-edges' in sys.argv:
+    suffix = '48edges'
+    epochs = [2451546.5 + 2*k + offset/1440
+              for k in (-18203, -12176, -5851, 346, 9031, 18108)
+              for offset in (-29, -2, 2, 29)]
+if '--phase48-extra' in sys.argv:
+    # Stratified dates for follow-up checks on the initial candidate.
+    from random import Random
+    rng = Random(480032)
+    suffix = '48extra'
+    epochs = [2415020.5 + (k + rng.random())*73414/32 for k in range(32)]
 for target in range(199, 1000, 100):
     for mode in ('VECTORS', 'ELEMENTS'):
         path = Path(f'.cache/lab/{mode}{suffix}-{target}.txt')
