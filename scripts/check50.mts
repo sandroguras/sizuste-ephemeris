@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { audit, live, loadRows, loadRuntime, metrics, priorEpochs, validate, verify } from './check49.mts';
 import type { Audit, Metric, Row } from './check49.mts';
 
-export const versions = { baseline: '0.49.0', current: '0.50.0-rc.1' } as const;
+export const versions = { baseline: '0.49.0', current: '0.50.0' } as const;
 const paths = {
 	baseline: new URL('../benchmarks/baseline50.json', import.meta.url),
 	current: new URL('../benchmarks/audit50.json', import.meta.url),
