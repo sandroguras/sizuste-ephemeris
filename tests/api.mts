@@ -54,3 +54,10 @@ timedGauquelinUT(2451545, 'Spica', site, 3);
 coordinatesTT(2451545, 4, { form: 'cartesian', angle: 'degrees' });
 // @ts-expect-error Rates must be explicitly requested.
 coordinatesTT(2451545, 4).lonSpeed;
+import { historicalLongitudeTT, historicalTT } from 'sizuste-ephemeris';
+import { createHistory } from 'sizuste-ephemeris/history';
+const epoch = historicalTT(1850, 1, 1, 0, 7, 2);
+const historicSpeed: number = historicalLongitudeTT(epoch.jdTT, 1).speed;
+const loadHistory: typeof createHistory = createHistory;
+// @ts-expect-error A UT1 date needs explicit time-scale inputs.
+historicalTT(1850, 1, 1, 0);

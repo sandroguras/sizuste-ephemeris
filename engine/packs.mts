@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 
 // The compact distribution includes the same checksum manifest as the full build.
 export const packs: Record<string, readonly string[]> = {
+	history28: ['history28.bin'],
 	motion: ['series.json', 'series.bin', 'stations.bin'],
 	orbits: ['orbits.bin', 'orbits.json'],
 	sky: ['orientation.bin', 'limbs.bin', 'lunar.bin'],

@@ -57,6 +57,12 @@ export declare function findMutualOccultations(a: number, b: number, startTT: nu
     endTT: number | null;
 }[];
 export * from './coordinates.mjs';
+export { historicalTT, type HistoricalTT } from './historical-time.mjs';
+/** Optional historical longitude and daily rate. This does not extend positionTT. */
+export declare function historicalLongitudeTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};
 import { asteroids, propagateStar } from './stellar.mjs';
 export { asteroids, propagateStar };
 export declare function asteroidTT(t: number, id: number): {
