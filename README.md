@@ -3,9 +3,9 @@
 [![Verify](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml/badge.svg)](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml)
 [![Code license](https://img.shields.io/badge/code-GPL--3.0--only-blue)](LICENSE)
 
-Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
+Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**, with [optional data](#phase-51-unified-charts) for tropical charts from February 1800 through 2198. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-50-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **25.10 ms** in desktop Chrome and 2,000 full charts took **79.50 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-51-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.95 ms** in desktop Chrome and 2,000 full charts took **83.60 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Sizuste.com](https://sizuste.com) · [Website source](https://github.com/sandroguras/sizuste-website) · [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -17,10 +17,10 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
-| `sizuste` | 18.37 MB | Standard data for charts, planets, stars, events and orbits |
-| `sizuste-core` | 1.75 MB | Western and Vedic charts with optional calculations loaded separately |
+| `sizuste` | 18.39 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste-core` | 1.77 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.50.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.51.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.50.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.51.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -116,6 +116,45 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 51 unified charts
+
+[API, limits and browser example](docs/API.md#unified-charts) · [Node and portable tests](tests/unified51.test.mjs) · [Chrome loading test](scripts/browser51.mts)
+
+One call now builds charts from 1800-02-01 through 2198-12-31. Use `buildUnifiedChart` in Node, or `createUnifiedChart` from `sizuste/unified` in browsers. Dates from 1900 to 2100 give the same chart as `buildChart`. Other dates use the optional tables of their own period, loaded when a chart first needs them.
+
+| Browser download | Files | Raw bytes | Brotli bytes |
+| --- | ---: | ---: | ---: |
+| Standard chart in the paged build, as in Phase 50 | 3 | 2,608,586 | 1,401,472 |
+| `sizuste/unified` with its imports, only if used | 17 | 72,605 | 24,486 |
+| Tables for 1800–1899, on first use | 6 | 3,309,292 | 3,236,897 |
+| Tables for 2101–2198, on first use | 6 | 3,242,172 | 3,084,368 |
+
+The standard bundle and its tables are byte-identical to v0.50.0. Both extended periods share `windows30.bin`, so it loads once. Charts without a birth time skip the house table. The Chrome test checks each request: standard charts fetch no optional table, and extended charts do not load the standard engine.
+
+**Accuracy.** This phase adds no data and fits nothing. Outside 1900–2100, longitudes and houses equal those of the existing functions, so the earlier results still apply for [1800–1899](#phase-28-historical-longitudes), [2101–2198](#phase-29-stations-and-extended-dates), and [minor planets and velocities](#phase-30-extended-charts). There was no new comparison with JPL or Swiss.
+
+**Period boundaries.** The two models meet with small steps. For one chart location with ΔT matched on both sides, the largest longitude steps in arcseconds were:
+
+| Boundary | Planets, Sun and Moon | Minor planets | True node | Angles and Fortune |
+| --- | ---: | ---: | ---: | ---: |
+| Start of 1900 | 0.023 | 0.006 | 0.034 | 0.262 |
+| Start of 2101 | 0.020 | 0.028 | 0.117 | 0.213 |
+
+These are differences between our own models, not errors against a reference. With a different ΔT the step is larger.
+
+**Limits outside 1900–2100.** You must supply ΔT, and its uncertainty can exceed every numerical error above. Charts are tropical only, without mean Lilith or Vedic charts. UT1 and TT must fall in the same period. Optional first-load time was not benchmarked.
+
+### Phase 51 chart results
+
+[Chrome medians](benchmarks/browser51.json) in ms for Sizuste / Swiss WASM across 30 fresh contexts per profile and engine. Cold includes the first chart. Warm columns cover 2,000 charts from 1900–2100 through the standard engine. Brotli transfer was 1,401,472 / 2,089,987 bytes.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.95 / 45.35 | 83.60 / 193.05 | 53.25 / 133.40 |
+| 4× CPU slowdown | 50.25 / 86.75 | 349.85 / 815.25 | 222.80 / 572.40 |
+
+Both engines ran 3–13% slower than in the Phase 50 run. The Sizuste bundle did not change, so this reflects the test session. These are desktop Chrome runs with simulated throttling, not measurements on phones.
 
 ## Phase 50 outer planets
 
@@ -949,13 +988,13 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.50.0.tgz ./sizuste-data-motion-0.50.0.tgz
+npm install --offline ./sizuste-core-0.51.0.tgz ./sizuste-data-motion-0.51.0.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste | 18.37 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-core | 1.75 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste | 18.39 | Standard tables, excluding minor26 and the extended date packs |
+| sizuste-core | 1.77 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.34 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.66 | Heliocentric vectors |
 | sizuste-data-sky | 1.97 | Orientation, limb and lunar tables |
