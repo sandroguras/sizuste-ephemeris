@@ -17,6 +17,7 @@ jobs:
       - run: npm test
       - run: npm ci --ignore-scripts
       - run: npm run verify
+      - run: npm run test:browser
       - run: node scripts/check36.mts --gate
       - run: node scripts/check37.mts --gate
       - run: node scripts/check38.mts --gate

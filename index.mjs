@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { stationFit } from './scripts/ephemeris-lab/station-fit.mjs';
 import { readTable as read } from './packs.mjs';
-import { initEphemeris, skyFrame } from './data/standalone.mjs';
+import { initEphemeris, skyFrame, buildChart } from './data/standalone.mjs';
 import { makeMotion, makeHeliocentric, toTT } from './scripts/ephemeris-lab/longitude.mjs';
 export { skyFrame, buildChart, buildVedicChart, bodyPosition, houseData } from './data/standalone.mjs';
 export { illumination } from './scripts/ephemeris-lab/longitude.mjs';
@@ -394,6 +394,27 @@ export function extendedNodeTT(jdTT, kind = 'true') {
     throw RangeError('Unsupported extended node date');
 }
 export { extendedChartWithAspectsUT, extendedChartUT } from './extended-chart.mjs';
+import { extendedChart, prepareChart, standardChart } from './unified-assembly.mjs';
+export { chartPeriod, UnifiedChartError } from './unified-assembly.mjs';
+/**
+ * One chart call for 1800-02-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
+ * result of buildChart. Other dates need `deltaTSeconds` and read their optional tables on demand.
+ *
+ * @throws UnifiedChartError for invalid input, before any optional table is read.
+ */
+export function buildUnifiedChart(input) {
+    const request = prepareChart(input);
+    if (request.period === 'standard')
+        return standardChart(request, { buildChart, skyFrame });
+    const past = request.period === 'historical';
+    return extendedChart(request, {
+        luminary: past ? historicalLongitudeTT : futureLongitudeTT,
+        planet: preciseLongitudeTT,
+        minor: extendedMinorTT,
+        node: extendedNodeTT,
+        houses: past ? historicalHousesUT : futureHousesUT
+    });
+}
 import { createBoundaryReader, createLimbReader } from './limb.mjs';
 let limbModel;
 /** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */

@@ -46,11 +46,12 @@ See [Phase 32](#phase-32-distribution-review) for the current status.
 | `data/stars.json` | [stellar-source.py](../scripts/stellar-source.py) and [catalog26.mts](../scripts/catalog26.mts) | Adapted HYG rows, CC BY-SA 4.0 per the notice |
 | `data/stations.bin` | **None here** | NatalView, see above |
 | `data/standalone.mjs` | [build.mjs](../scripts/ephemeris-lab/natal/build.mjs) | Bundled from `src/lib/` and the compiled engine |
+| `data/chart-core.mjs` | [build.mjs](../scripts/ephemeris-lab/natal/build.mjs) | Aspect and sign rules bundled from `src/lib/` for unified charts |
 | Runtime `.mjs` files and declarations | [compile.mjs](../scripts/compile.mjs) | Compiled from `engine/` and `src/lib/` |
 
 - The `minor-*`, `limbs` and `lunar` tables stay close to Horizons output, so its redistribution terms matter most there.
 - The `series` and `natal` generators write to `.cache/lab`. Copying their tables into `data/` is not scripted. The lab's `generate.py` also writes an older, different `orbits` format under the same names.
-- [SHA256SUMS](../data/SHA256SUMS) covers the tables and browser bundle, but not other modules, declarations or fixtures. It detects changes and does not prove origin. CI is configured to check it.
+- [SHA256SUMS](../data/SHA256SUMS) covers the tables and both bundles in `data`, but not other modules, declarations or fixtures. It detects changes and does not prove origin. CI is configured to check it. The [API snapshot](api-snapshot.json) holds the hashes of the declarations, which `scripts/gates.mjs` checks.
 
 ## Test and development dependencies
 

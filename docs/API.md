@@ -18,6 +18,7 @@ Use Julian days within 1900–2100. UT denotes Universal Time and TT denotes Ter
 | Goal | Entry points and conventions |
 | --- | --- |
 | Chart | Pass a UT chart input to `buildChart` or `buildVedicChart`. For a single point or house set use `bodyPosition` or `houseData`. See [chart options and polar behavior](../README.md#api). |
+| Chart from 1800 to 2198 | Pass a chart input to `buildUnifiedChart`, with ΔT outside 1900–2100. Browsers use `sizuste/unified`. See [unified charts](#unified-charts). |
 | Positions | Index `bodies` for `positionTT`. Pass true for equatorial fields. Use `heliocentricTT` for Sun-centered vectors and `orbitalElementsTT` for elements. |
 | Brightness | Use simultaneous geocentric states for `illumination`, or request `magnitudeTT` and `phenomenaTT` by body ID. |
 | Stars and asteroids | Inspect `starCatalog` and `asteroids`. Use `fixedStarTT` for a named or supplied star, `propagateStar` for proper motion and `asteroidTT` for numbered minor planets. |
@@ -30,6 +31,78 @@ Use Julian days within 1900–2100. UT denotes Universal Time and TT denotes Ter
 | Sectors | Choose `semiArcSector` for geometry, `gauquelinUT` for instantaneous sectors or `timedGauquelinUT` for horizon timing (default method 2). |
 
 See the [compatibility matrix](COMPATIBILITY.md) before translating a Swiss call. Model agreement, supported dates and contact conventions vary by operation.
+
+## Unified charts
+
+`buildUnifiedChart` takes the input of `buildChart` for any date from 1800-02-01 through 2198-12-31. It returns points, cusps, aspects, elements and modes in the same form for every date, and reads optional tables only when a date needs them. Use `chartPeriod` to find out whether a date needs ΔT. The existing chart functions are unchanged.
+
+```ts
+import { buildUnifiedChart, chartPeriod } from 'sizuste'
+const input = {
+  lat: 40, lon: 20, timeKnown: true,
+  settings: { zodiac: 'tropical', houseSystem: 'placidus', node: 'mean' }
+} as const
+const modern = buildUnifiedChart({ ...input, jdUT: 2451545 })
+// Illustrative ΔT of 5 seconds. Supply your own estimate.
+const old = buildUnifiedChart({ ...input, jdUT: 2400000, deltaTSeconds: 5 })
+const period = chartPeriod(2400000) // 'historical'
+```
+
+| `chartPeriod(jdUT)` | `jdUT`, end excluded | Time scale | Packs |
+| --- | --- | --- | --- |
+| `'historical'` | 2378527.5 to 2415020.5 | UT1 and your `deltaTSeconds` | history28, rates29, windows30, minor30, nodes31, orientation29 |
+| `'standard'` | 2415020.5 to 2488434.5 | The built-in clock of `buildChart` | none |
+| `'future'` | 2488434.5 to 2524228.5 | UT1 and your `deltaTSeconds` | future29, rates29, windows30, minor30, nodes31, rotation30 |
+
+The orientation29 and rotation30 packs are needed only with `timeKnown: true`.
+
+**Time.** `deltaTSeconds` is TT minus UT1. It is required outside 1900–2100 and has no default, since Sizuste does not model past or future Earth rotation there. It is rejected within 1900–2100, where the built-in clock would otherwise ignore it. UT1 and TT must fall in the same period. With a positive ΔT, that leaves out the last ΔT seconds before 1900-01-01 and before 2199-01-01.
+
+**Result.** The fields of a standard chart, plus:
+
+- `period`
+- `jdTT` and `deltaTSeconds`. From 1900 to 2100 these come from the built-in clock.
+- `unavailable`, the standard bodies this period lacks. It is `['lilith']` outside 1900–2100 and empty within.
+- `input`, a copy of the input.
+
+Outside 1900–2100 the `node` point is the ascending node. Longitudes, speeds and houses equal those of `extendedChartWithAspectsUT`. Aspects use the orbs of `buildChart`, which differ from those of `extendedAspects`. A `house` can be null near the poles even for a known time. Check `houseSystemUsed` there too.
+
+**Limits outside 1900–2100.** Charts are tropical only, without mean Lilith and without a Vedic chart. The house systems `carter`, `pullen-sd`, `pullen-sr`, `azimuthal`, `krusinski`, `apc`, `sunshine` and `sunshine-makransky` are accepted in addition to the 15 standard ones. Both Sunshine systems need `solarDeclination` in degrees. Within 1900–2100 use `housesUT` for these systems. For minor aspects, 36 Gauquelin sectors or longitudes at the solar limb use the functions for that range.
+
+**Errors.** Invalid input throws `UnifiedChartError` before any optional table is read. It extends RangeError and has a stable `code`: `INVALID_INPUT`, `UNSUPPORTED_DATE`, `DELTA_T_REQUIRED`, `DELTA_T_NOT_ALLOWED`, `INVALID_DELTA_T`, `UNSUPPORTED_TT`, `INVALID_SITE` or `UNSUPPORTED_SETTING`. A missing pack raises the usual error naming it.
+
+### Unified charts in the browser
+
+`sizuste/unified` has no Node imports. You supply two functions, and neither is called until a chart needs it.
+
+```ts
+import { createUnifiedChart } from 'sizuste/unified'
+const fetchFile = async (file: string) => {
+  const response = await fetch('./data/' + file)
+  if (!response.ok) throw new Error('Could not load ' + file)
+  return response
+}
+const charts = createUnifiedChart({
+  load: async (file) => new Uint8Array(await (await fetchFile(file)).arrayBuffer()),
+  standard: async () => {
+    const engine = await import('sizuste/browser')
+    const [meta, binary] = await Promise.all([fetchFile('natal.json'), fetchFile('natal.bin')])
+    engine.initEphemeris(await meta.json(), new Uint8Array(await binary.arrayBuffer()))
+    return engine
+  }
+})
+const chart = await charts.build({
+  jdUT: 2500000, deltaTSeconds: 100, lat: 40, lon: 20, timeKnown: true,
+  settings: { zodiac: 'tropical', houseSystem: 'placidus', node: 'true' }
+})
+```
+
+- `build(input)` resolves to the result of `buildUnifiedChart`, or rejects with the same errors.
+- `files(input)` lists the tables for an input without loading them, for example to fill an offline cache. Standard dates give an empty list, since `standard` supplies their tables.
+- `load` is called once per file, in parallel. Concurrent charts share a load. A failure passes through unchanged and the next chart tries that file again.
+- `standard` is called once, for the first chart from 1900 to 2100. If the page already uses `sizuste/browser`, return that initialized module.
+
+Serve the `.bin` files from the `data` directory of a Git checkout or from the packs. One period takes about 3.3 MB before compression, and both share `windows30.bin`. The decoders check structure only. Compare the bytes with `data/SHA256SUMS` in your build or loader.
 
 ## Naked-eye visibility
 

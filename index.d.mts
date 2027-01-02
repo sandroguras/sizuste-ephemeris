@@ -467,6 +467,15 @@ export declare function extendedNodeTT(jdTT: number, kind?: 'true' | 'mean'): {
     speed: number;
 };
 export { extendedChartWithAspectsUT, type ExtendedChartOptions, extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';
+import { type UnifiedChart, type UnifiedChartInput } from './unified-assembly.mjs';
+export { chartPeriod, UnifiedChartError, type ChartPeriod, type ExtendedHouseSystem, type UnifiedChart, type UnifiedChartErrorCode, type UnifiedChartInput, type UnifiedChartSettings, type UnifiedHouseSystem } from './unified-assembly.mjs';
+/**
+ * One chart call for 1800-02-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
+ * result of buildChart. Other dates need `deltaTSeconds` and read their optional tables on demand.
+ *
+ * @throws UnifiedChartError for invalid input, before any optional table is read.
+ */
+export declare function buildUnifiedChart(input: UnifiedChartInput): UnifiedChart;
 /** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */
 export declare function limbLongitudeTT(jdTT: number, id: number): {
     lon: number;
