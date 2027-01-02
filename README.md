@@ -151,7 +151,7 @@ We compared v0.49.0 with this version on 96 new dates across 1900–2100, one pe
 
 **Speed.** The larger centers make single Saturn and Uranus calls slower. In the release candidate, one warm `planetCenteredTT` call took 3.56 µs for Saturn, up 44% from 2.47 µs in v0.49.0, and 1.60 µs for Pluto, up 10% from 1.46 µs. Neptune calls were 12% faster, and Jupiter and Uranus 4% faster. The Uranus refit then made its heliocentric calls 40% slower than in the candidate, from 3.63 to 5.07 µs, and left the other planets unchanged. We estimate that Uranus calls are about a third slower than in v0.49.0, and that one call for each of the eight planets takes about 8% longer in total. A 103-term refit avoided most of that cost but left a worst Uranus position error of 3.97 m, so we chose accuracy. These are measurements from one computer.
 
-[Warm Node batches](benchmarks/orbits50.json) in ms for Sizuste / stock Swiss WASM. Grouped vectors took **3.31 / 3.97**, changing epochs **24.47 / 40.97**, Earth-relative bounds **33.24 / 728.48** and solar bounds **1.74 / 1.78**. Both engines ran faster than in Phase 49, so these separate runs do not show a speedup from this phase. They exclude loading and decoding the optional tables.
+[Warm Node batches](benchmarks/orbits50.json) in ms for Sizuste / stock Swiss WASM. Grouped vectors took **3.31 / 3.97**, changing epochs **24.47 / 40.97**, Earth-relative bounds **33.24 / 728.48** and solar bounds **1.74 / 1.78**. Compared with the Phase 49 run, Sizuste was slightly slower for changing epochs and solar bounds and faster for the other two, while Swiss was faster in all four. These separate runs do not show a speedup from this phase. They exclude loading and decoding the optional tables.
 
 ### Phase 50 chart results
 
@@ -954,7 +954,7 @@ npm install --offline ./sizuste-core-0.50.0.tgz ./sizuste-data-motion-0.50.0.tgz
 | sizuste | 18.37 | Standard tables, excluding minor26 and the extended date packs |
 | sizuste-core | 1.75 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.34 | Geocentric series and station corrections |
-| sizuste-data-orbits | 2.65 | Heliocentric vectors |
+| sizuste-data-orbits | 2.66 | Heliocentric vectors |
 | sizuste-data-sky | 1.97 | Orientation, limb and lunar tables |
 | sizuste-data-stars | 4.69 | Stellar catalog and stellar corrections |
 | sizuste-data-minor | 5.11 | Six original minor planets |

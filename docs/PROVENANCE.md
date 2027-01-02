@@ -477,9 +477,16 @@ The size was chosen on the training grid, with every third 200-day block held ou
 | Held-out center error | Median (m) | 95th percentile (m) | Maximum (m) |
 | --- | ---: | ---: | ---: |
 | v0.49.0, 103 terms | 1.62 | 3.39 | 7.80 |
+| No lines added, 103 kept | 1.62 | 3.40 | 8.05 |
+| 20 lines added, 103 kept | 1.59 | 3.40 | 8.52 |
 | 40 lines added, 103 kept | 1.44 | 2.94 | 7.80 |
+| 70 lines added, 103 kept | 1.40 | 2.92 | 8.47 |
+| 100 lines added, 103 kept | 1.38 | 2.92 | 8.20 |
+| 20 lines added, 123 kept | 1.37 | 2.89 | 7.77 |
 | 40 lines added, 123 kept | 1.20 | 2.58 | 7.62 |
+| 100 lines added, 123 kept | 1.22 | 2.54 | 7.34 |
 | 40 lines added, 143 kept | 0.89 | 1.91 | 5.24 |
+| 100 lines added, 143 kept | 1.19 | 2.51 | 7.16 |
 
 | Center error on the full two-hour grid | Median | 95th percentile | Maximum |
 | --- | ---: | ---: | ---: |

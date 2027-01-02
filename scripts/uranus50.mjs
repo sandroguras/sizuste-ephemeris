@@ -369,7 +369,7 @@ export function summary(data, center, keep = () => true) {
 const text = (s) => s.map((v) => v.map((x) => x.toFixed(4)).join(' ')).join(' | mm/s ');
 
 /**
- * The only size in --trial that clearly lowers the maximum on held-out grid blocks. A Uranus call
+ * The option in --trial with by far the lowest maximum on held-out grid blocks. A Uranus call
  * takes about 40% longer than with the 103 terms of v0.49.0. Refitting at 103 terms kept the speed
  * but left a larger worst position error than v0.49.0 on the audit dates.
  */
