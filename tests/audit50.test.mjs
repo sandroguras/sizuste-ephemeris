@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { audit, inspect, live, loadRows, residuals, validate, verify } from '../scripts/check49.mts';
 import {
 	assertChanged,
@@ -68,12 +70,27 @@ test('targets reject ties, misses and the unchanged baseline', () => {
 	);
 });
 
-test('the committed audit reproduces with the current runtime', () => {
-	const saved = loadAudit('current'),
-		current = audit(rows, live, versions.current);
-	assertChanged(baseline, current);
+test('the historical 0.50.0 audit is intact and rejects altered values', () => {
+	// CI recomputes this file with the 0.50.0 release. Later runtimes are measured by later audits.
+	const text = readFileSync(new URL('../benchmarks/audit50.json', import.meta.url)),
+		saved = loadAudit('current');
+	assert.equal(createHash('sha256').update(text).digest('hex'), '1855f9690b62a30ba75ef00fd32d6f90869866bc768e36d58c5ee5a3552fe6ab');
 	inspect(saved, rows, versions.current);
-	verify(saved, current);
+	for (const damage of [
+		(a) => (a.version = versions.baseline),
+		(a) => a.planets.pop(),
+		(a) => (a.planets[0].position.median += 0.1),
+		(a) => (a.planets[2].minimum.p95 = null)
+	]) {
+		const copy = structuredClone(saved);
+		damage(copy);
+		assert.throws(() => verify(copy, saved), assert.AssertionError);
+	}
+});
+
+test('the current runtime differs from the baseline and its worst dates are reported correctly', () => {
+	const current = audit(rows, live, 'checkout');
+	assertChanged(baseline, current);
 	for (const [i, planet] of current.planets.entries())
 		for (const metric of metrics) {
 			const row = rows.find((r) => r.tt === planet[metric].worstTT);
@@ -84,6 +101,6 @@ test('the committed audit reproduces with the current runtime', () => {
 // One test per target, so that a miss is reported by name.
 for (const { goal } of goals(baseline, baseline))
 	test('target: ' + goal, () => {
-		const { actual, limit, pass } = goals(baseline, audit(rows, live, versions.current)).find((g) => g.goal === goal);
+		const { actual, limit, pass } = goals(baseline, audit(rows, live, 'checkout')).find((g) => g.goal === goal);
 		assert.ok(pass, `${goal}: ${actual} is not below ${limit}`);
 	});

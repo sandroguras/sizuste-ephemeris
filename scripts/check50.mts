@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Compare the current outer planets with frozen 0.49.0 on 96 dates used by no earlier fixture.
+// Compare the current outer planets with frozen 0.49.0 on the 96 Phase 50 dates.
 // 0.49.0 has the same runtime as 0.48.0. This measures errors and fits nothing.
-import { readFileSync, writeFileSync } from 'node:fs';
+// The saved 0.49.0 and 0.50.0 results are historical, so nothing here writes them.
+// Use --runtime <checkout> to recompute either with a checkout of that release.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
-import { audit, live, loadRows, loadRuntime, metrics, priorEpochs, validate, verify } from './check49.mts';
+import { audit, inspect, live, loadRows, loadRuntime, metrics, priorEpochs, validate, verify } from './check49.mts';
 import type { Audit, Metric, Row } from './check49.mts';
 
 export const versions = { baseline: '0.49.0', current: '0.50.0' } as const;
@@ -58,7 +61,7 @@ export function regressions(baseline: Audit, current: Audit) {
 		)
 	);
 }
-/** Stop 0.49.0 results from being saved or accepted under the new version. */
+/** Stop a 0.49.0 runtime from being judged as the current one. */
 export function assertChanged(baseline: Audit, current: Audit): void {
 	assert.ok(
 		JSON.stringify(current.planets) !== JSON.stringify(baseline.planets),
@@ -69,23 +72,27 @@ export function assertChanged(baseline: Audit, current: Audit): void {
 if (import.meta.main) {
 	const rows = freshRows();
 	validate(rows, earlierEpochs());
-	const save = (path: URL, value: Audit) => writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
-	const write = process.argv.includes('--write'),
-		runtime = await loadRuntime();
+	inspect(loadAudit('baseline'), rows, versions.baseline);
+	inspect(loadAudit('current'), rows, versions.current);
+	const runtime = await loadRuntime();
 	if (runtime) {
-		// Accept a baseline runtime only if it reproduces the historical audit.
-		verify(loadAudit('historical'), audit(loadRows(), runtime));
-		const result = audit(rows, runtime, versions.baseline);
-		if (write) save(paths.baseline, result);
-		verify(loadAudit('baseline'), result);
-		console.log('Frozen baseline reproduced');
+		// The checkout names its own release. Both saved audits must come from that release.
+		const path = resolve(process.argv[process.argv.indexOf('--runtime') + 1], 'package.json'),
+			{ version } = JSON.parse(readFileSync(path, 'utf8')) as { version: string };
+		if (version === versions.baseline) {
+			// Accept a baseline runtime only if it reproduces the historical audit.
+			verify(loadAudit('historical'), audit(loadRows(), runtime));
+			verify(loadAudit('baseline'), audit(rows, runtime, version));
+		} else {
+			assert.equal(version, versions.current, 'No saved audit for ' + version);
+			verify(loadAudit('current'), audit(rows, runtime, version));
+		}
+		console.log(`Saved ${version} audit reproduced`);
 	} else {
+		// The saved 0.50.0 audit is historical. The targets still apply to the runtime in this checkout.
 		const baseline = loadAudit('baseline'),
-			current = audit(rows, live, versions.current);
+			current = audit(rows, live, 'checkout');
 		assertChanged(baseline, current);
-		// Save before judging, so a miss stays on record.
-		if (write) save(paths.current, current);
-		verify(loadAudit('current'), current);
 		console.table(
 			Object.fromEntries(
 				current.planets.flatMap((p) =>
@@ -107,7 +114,7 @@ if (import.meta.main) {
 		// 0.49.0 already meets the Neptune limit on the fresh dates, so also report the dates where
 		// it failed. They were known while the model was fitted, hence no target.
 		for (const metric of ['minimum', 'maximum'] as const) {
-			const { max, worstTT } = planet(audit(loadRows(), live, versions.current), 'Neptune')[metric];
+			const { max, worstTT } = planet(audit(loadRows(), live, 'checkout'), 'Neptune')[metric];
 			console.log(
 				`Neptune ${metric} max on the Phase 49 dates: ${max} km at TT ${worstTT}, ` +
 					(max < neptuneLimit ? 'within' : 'MISSES') +
