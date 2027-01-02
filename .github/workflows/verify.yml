@@ -17,6 +17,7 @@ jobs:
       - run: npm test
       - run: npm ci --ignore-scripts
       - run: npm run verify
+      - run: npm run test:browser
       - run: node scripts/check36.mts --gate
       - run: node scripts/check37.mts --gate
       - run: node scripts/check38.mts --gate
@@ -48,6 +49,10 @@ jobs:
       - run: node scripts/check50.mts --runtime .cache/base49
       - run: node scripts/check42.mts --phase50
       - run: node scripts/check50.mts
+      - run: node scripts/check52.mts
+      - run: node scripts/spread52.mts
+      - run: node scripts/envelope52.mts
+      - run: node scripts/check53.mts
       # Recompute the saved 0.50.0 errors with that release, then compare the current runtime with them.
       - uses: actions/checkout@v6
         with:

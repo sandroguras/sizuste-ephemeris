@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 
 // The compact distribution includes the same checksum manifest as the full build.
 export const packs: Record<string, readonly string[]> = {
+	early53: ['early-longitude53.bin', 'early-windows53.bin', 'early-nodes53.bin', 'early-rotation53.bin'],
 	minor30: ['past-minor30.bin', 'future-minor30.bin'],
 	nodes31: ['past-nodes31.bin', 'future-nodes31.bin'],
 	rotation30: ['rotation30.bin'],

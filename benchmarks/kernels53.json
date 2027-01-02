@@ -1,0 +1,82 @@
+{
+  "de441-moon": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de441_part-1.bsp",
+    "start": "1599/11/01",
+    "end": "1801/07/01",
+    "targets": "3,301,399",
+    "bytes": 13655288,
+    "sha256": "826742ef52d0e8cd880e7595473895930bc0def7d1785bc1b84c658a69d670e4"
+  },
+  "jup365": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/jup365.bsp",
+    "start": "1600/01/10",
+    "end": "1801/07/01",
+    "targets": "5,599",
+    "bytes": 13635216,
+    "sha256": "87f2af2d1a6798ca82f9af24a5772461c8dee61c8ed1d6fc8b0515e5b5dc1e73"
+  },
+  "sat441xl": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/sat441xl_part-1.bsp",
+    "start": "1599/11/01",
+    "end": "1801/07/01",
+    "targets": "699",
+    "bytes": 16113640,
+    "sha256": "caf255c31c236d0c70ba1ca6f4b752349e3bae9d3923d324be8b7290523f0c9f"
+  },
+  "sat441": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/sat441.bsp",
+    "start": "1750/01/02",
+    "end": "1801/07/01",
+    "targets": "6,699",
+    "bytes": 4293936,
+    "sha256": "77c906126eba0398bb80c585bc1496d0ca267456662063ee1d5cb710918db2c8"
+  },
+  "ura184": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/ura184_part-3.bsp",
+    "start": "1600/01/05",
+    "end": "1801/07/01",
+    "targets": "7,799",
+    "bytes": 7797456,
+    "sha256": "5de2096c19489c12684909ca52e568efac9576438ee5008bccad95a760005563"
+  },
+  "ura111xl": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/ura111xl-799.bsp",
+    "start": "1599/11/01",
+    "end": "1801/07/01",
+    "targets": "799",
+    "bytes": 7377296,
+    "sha256": "64ccac9a3571fcab98c8f716a0b866a85c08769abed2b9cb26ecd9910d08974d"
+  },
+  "nep104": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/nep104.bsp",
+    "start": "1600/01/05",
+    "end": "1801/07/01",
+    "targets": "8,899",
+    "bytes": 3022048,
+    "sha256": "0da64bb64663d442ec5ebeb0bf8f08b56aab6642ca57b2afa43ca485a73b76fd"
+  },
+  "nep098": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/nep098_part-1.bsp",
+    "start": "1800/01/02",
+    "end": "2000/01/01",
+    "targets": "8,899",
+    "bytes": 10639640,
+    "sha256": "d88e78f25544d5a562395c1c58fc5a01cc1244d78d61bf889b86d4531a262a3e"
+  },
+  "nep097xl": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/nep097xl-899.bsp",
+    "start": "1599/11/01",
+    "end": "1801/07/01",
+    "targets": "899",
+    "bytes": 2586464,
+    "sha256": "9aa1048893b84e120947bea834c0fa8271975727c155b59a6c24995052d2ceb3"
+  },
+  "plu060": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/plu060.bsp",
+    "start": "1800/01/03",
+    "end": "1900/01/01",
+    "targets": "9,901,999",
+    "bytes": 9992448,
+    "sha256": "551c535d31cf7315a6f32a907b4a0bbc8509a67e522ad313a4f99d535883582c"
+  }
+}

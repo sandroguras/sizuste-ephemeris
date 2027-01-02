@@ -51,3 +51,19 @@ for (const standalone of [true, false]) {
 	}
 }
 copyFileSync('.cache/lab/standalone.mjs', 'data/standalone.mjs');
+// The chart rules without an ephemeris, for unified charts. The standard bundle does not change.
+const core = await build({
+	stdin: {
+		contents:
+			"export {findAspects} from './src/lib/astro/aspects.ts';export {elementOf,modeOf} from './src/lib/astro/glyphs.ts';export {norm360} from './src/lib/astro/format.ts';",
+		resolveDir: process.cwd()
+	},
+	bundle: true,
+	format: 'esm',
+	platform: 'browser',
+	minify: true,
+	metafile: true,
+	banner: { js: banner },
+	outfile: 'data/chart-core.mjs'
+});
+assert.ok(Object.values(core.metafile.outputs).every((x) => !x.imports.length));

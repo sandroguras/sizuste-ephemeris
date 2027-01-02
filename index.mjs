@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { stationFit } from './scripts/ephemeris-lab/station-fit.mjs';
 import { readTable as read } from './packs.mjs';
-import { initEphemeris, skyFrame } from './data/standalone.mjs';
+import { initEphemeris, skyFrame, buildChart } from './data/standalone.mjs';
 import { makeMotion, makeHeliocentric, toTT } from './scripts/ephemeris-lab/longitude.mjs';
 export { skyFrame, buildChart, buildVedicChart, bodyPosition, houseData } from './data/standalone.mjs';
 export { illumination } from './scripts/ephemeris-lab/longitude.mjs';
@@ -43,6 +43,8 @@ export function findMutualOccultations(a, b, startTT, endTT) {
 }
 export * from './coordinates.mjs';
 export { historicalTT } from './historical-time.mjs';
+// The house factories of chronology.mjs stay out: historicalHousesUT and futureHousesUT read the tables.
+export { astronomicalYear, calendarFromJD, calendarToJD, convertCalendar, eraYear, historicalDeltaT, historicalDeltaTFromTT, historicalInstant, houseUncertainty, tdbMinusTT, tdbToTT, ttToTDB, ttToUT1, ut1ToTT } from './chronology.mjs';
 import { createFutureHouses } from './future-houses.mjs';
 import { createSolarWindow } from './solar-window.mjs';
 import { createHistory, createFuture, createDaily, createExtendedMinor } from './history.mjs';
@@ -91,6 +93,25 @@ export function extendedMinorTT(jdTT, id) {
 let preciseModel;
 export function preciseLongitudeTT(jdTT, id) {
     return (preciseModel ??= createSolarWindow(read('windows30.bin'), dailyLongitudeTT))(jdTT, id);
+}
+import { createEarlyHouses, createEarlyLongitudes, createEarlyNodes } from './early53.mjs';
+let earlyModel;
+let earlyNodes;
+let earlyHouses;
+/** Sun (0) to Pluto (9) for 1600-01-01 to 1800-02-01, refined near the Sun. */
+export function earlyLongitudeTT(jdTT, id) {
+    return (earlyModel ??= createSolarWindow(read('early-windows53.bin'), createEarlyLongitudes(read('early-longitude53.bin'))))(jdTT, id);
+}
+export function earlyNodeTT(jdTT, kind = 'true') {
+    return (earlyNodes ??= createEarlyNodes(read('early-nodes53.bin')))(jdTT, kind);
+}
+export function earlyHousesUT(...args) {
+    return (earlyHouses ??= createEarlyHouses(read('early-rotation53.bin')))(...args);
+}
+export function earlyStationsTT(id, startTT, endTT) {
+    if (startTT < 2305447.5 || endTT > 2378527.5)
+        throw RangeError('Unsupported early interval');
+    return extendedStations(earlyLongitudeTT, id, startTT, endTT);
 }
 let historicalModel;
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
@@ -394,6 +415,34 @@ export function extendedNodeTT(jdTT, kind = 'true') {
     throw RangeError('Unsupported extended node date');
 }
 export { extendedChartWithAspectsUT, extendedChartUT } from './extended-chart.mjs';
+import { extendedChart, prepareChart, standardChart } from './unified-assembly.mjs';
+export { chartCoverage, chartPeriod, UnifiedChartError } from './unified-assembly.mjs';
+/**
+ * One chart call for 1600-01-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
+ * result of buildChart. Other dates need `deltaTSeconds` and read their optional tables on demand.
+ *
+ * @throws UnifiedChartError for invalid input, before any optional table is read.
+ */
+export function buildUnifiedChart(input) {
+    const request = prepareChart(input);
+    if (request.period === 'standard')
+        return standardChart(request, { buildChart, skyFrame });
+    if (request.period === 'early')
+        return extendedChart(request, {
+            luminary: earlyLongitudeTT,
+            planet: earlyLongitudeTT,
+            node: earlyNodeTT,
+            houses: earlyHousesUT
+        });
+    const past = request.period === 'historical';
+    return extendedChart(request, {
+        luminary: past ? historicalLongitudeTT : futureLongitudeTT,
+        planet: preciseLongitudeTT,
+        minor: extendedMinorTT,
+        node: extendedNodeTT,
+        houses: past ? historicalHousesUT : futureHousesUT
+    });
+}
 import { createBoundaryReader, createLimbReader } from './limb.mjs';
 let limbModel;
 /** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */

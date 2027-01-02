@@ -62,6 +62,10 @@ const details = {
 	stars: ['Star catalog adapted from HYG v4.1 and stellar corrections', "fixedStarTT(2451545, 'Spica').ra"],
 	minor: ['Minor planets 5, 6, 7, 10, 16 and 433 for 1900–2100', 'asteroidTT(2451545, 433).lon'],
 	minor26: ['Minor planets 8, 9, 11, 12, 15, 19, 29 and 52 for 1900–2100', 'asteroidTT(2451545, 8).lon'],
+	early53: [
+		'Planetary longitudes, lunar nodes and house orientation for 1600 to January 1800',
+		'earlyLongitudeTT(2342032, 0).lon'
+	],
 	history28: ['Compact planetary longitudes for 1800–1899', 'historicalLongitudeTT(2400000, 0).lon'],
 	future29: ['Compact planetary longitudes for 2101–2198', 'futureLongitudeTT(2500000, 0).lon'],
 	rates29: ['Daily Mercury–Pluto grids for 1800–1899 and 2101–2198', 'futureStationsTT(2, 2500000, 2500365)'],
@@ -124,6 +128,7 @@ const optional = new Set(
 const external = new Set(
 	[
 		...packs.minor26,
+		...packs.early53,
 		...packs.history28,
 		...packs.rates29,
 		...packs.future29,
@@ -136,6 +141,24 @@ const external = new Set(
 );
 for (const file of optional) assert.equal(full.paths.includes(file), !external.has(file), file);
 for (const file of full.paths) if (file !== 'package.json' && !optional.has(file)) copy(coreDir, file);
+// Core has no orbital tables, so it links to the notes on rebuilding and checking them. The full
+// package, the data packs and the repository keep the complete text.
+const provenance = readFileSync('docs/PROVENANCE.md', 'utf8');
+const orbitNotes = provenance.indexOf('\n## Phase 42\n') + 1;
+const laterNotes = provenance.indexOf('\n## Phase 52\n') + 1;
+assert(orbitNotes > 0 && laterNotes > orbitNotes, 'Provenance sections not found');
+const omitted = provenance.slice(orbitNotes, laterNotes);
+assert.deepEqual(
+	omitted.match(/^## .+$/gm),
+	[42, 43, 44, 45, 46, 47, 48, 49, 50].map((n) => '## Phase ' + n)
+);
+assert.doesNotMatch(omitted, /licen[cs]e|copyright|permission|courtesy|\bCC[- ]BY/i, 'Core must keep legal notices');
+writeFileSync(
+	resolve(coreDir, 'docs/PROVENANCE.md'),
+	provenance.slice(0, orbitNotes) +
+		'## Phases 42 to 50\n\nThese phases rebuilt and checked the orbital tables, which are in `sizuste-data-orbits`. See the [full notes](https://github.com/sandroguras/sizuste-ephemeris/blob/main/docs/PROVENANCE.md#phase-42).\n\n' +
+		provenance.slice(laterNotes)
+);
 const coreDescription = 'Compact offline Western and Vedic chart engine with optional Sizuste data packs';
 json(resolve(coreDir, 'package.json'), {
 	...meta,
@@ -202,8 +225,19 @@ for (const group of ['core', ...Object.keys(packs)]) {
 	const example = text.split('```js\n')[1].split('```')[0];
 	execFileSync(process.execPath, ['--input-type=module', '-e', example], { cwd: dir });
 }
-const { history28, minor26, rates29, future29, orientation29, minor30, windows30, rotation30, nodes31, ...bundled } =
-	extras;
+const {
+	early53,
+	history28,
+	minor26,
+	rates29,
+	future29,
+	orientation29,
+	minor30,
+	windows30,
+	rotation30,
+	nodes31,
+	...bundled
+} = extras;
 const sample = `
  import assert from 'node:assert/strict';
  import * as s from 'PACKAGE';
@@ -212,9 +246,33 @@ const sample = `
  const c=s.buildChart({jdUT:2451545,...site,timeKnown:true,settings:{houseSystem:'placidus',node:'true',zodiac:'tropical'}});
  assert.equal(c.cusps.length,12);
  assert.equal(s.buildVedicChart({jdUT:2451545,...site,node:'true',day:null}).grahas.length,9);
+ const unified=(jdUT,deltaTSeconds)=>({jdUT,deltaTSeconds,...site,timeKnown:true,settings:c.input.settings});
+ assert.deepEqual(s.buildUnifiedChart(unified(2451545)).points,c.points);
+ const old=s.historicalInstant('julian',s.astronomicalYear(585,'BCE'),5,28,43200);
+ assert.equal(old.jdUT1,1507900);
+ assert(old.uncertaintySeconds>0&&old.earliestTT<old.jdTT&&old.jdTT<old.latestTT);
+ const born=s.historicalInstant('julian',1850,3,3,45000);
+ const range=(houses,known)=>s.houseUncertainty(houses,{jdUT1:born.jdUT1,deltaTSeconds:born.deltaTSeconds,deltaTUncertaintySeconds:born.uncertaintySeconds,clockUncertaintySeconds:600,known});
+`;
+// Read the optional tables through the portable loader, as a browser application would.
+const portable = `
+ const {createUnifiedChart}=await import('PACKAGE/unified');
+ const {readFile}=await import('node:fs/promises');
+ const {packs}=await import(new URL('packs.mjs',import.meta.resolve('PACKAGE')));
+ const charts=createUnifiedChart({
+  load:(file)=>readFile(new URL(import.meta.resolve('sizuste-data-'+Object.keys(packs).find((k)=>packs[k].includes(file))+'/data/'+file))),
+  standard:()=>import('PACKAGE/browser')
+ });
+ for(const input of [unified(2342032,9),unified(2378527.4999,18),unified(2400000,5),unified(2451545),unified(2500000,100)])
+  assert.deepEqual(await charts.build(input),s.buildUnifiedChart(input));
+ const c52=await import('PACKAGE/chronology');
+ assert.deepEqual(c52.historicalInstant('julian',1850,3,3,45000),born);
+ const houses52=c52.createHistoricalHouses(await readFile(new URL(import.meta.resolve('sizuste-data-orientation29/data/orientation29.bin'))));
+ for(const known of ['UT1','TT'])
+  assert.deepEqual(range((ut,dt)=>houses52(ut,dt,40,20),known),range((ut,dt)=>s.historicalHousesUT(ut,dt,40,20),known));
 `;
 const extended = `
- for(const sub of ['browser','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
+ for(const sub of ['browser','unified','chronology','eclipses','events','stellar','sky','sidereal','observer','motion','stations'])await import('PACKAGE/'+sub);
  assert.equal(s.solarPathUT(2460409.26,10).kind,"total");
  assert.equal(s.solarMapUT(2460409.26,[{lat:32.78,lon:-96.8}])[0].maximumVisible.obscuration,1);
  assert(Number.isFinite(s.visibilityUT(2451545,"Sirius",site).altitude));
@@ -250,7 +308,11 @@ for (const [name, archive] of [
 	// Everything else must work without the optional Phase 26 pack.
 	run(extended + missing26);
 	npm(dir, 'install', minor26);
-	run(extended + installed26 + 'assert.throws(()=>s.historicalLongitudeTT(2400000,0),/sizuste-data-history28/);');
+	run(
+		extended +
+			installed26 +
+			'assert.throws(()=>s.historicalLongitudeTT(2400000,0),/sizuste-data-history28/);assert.throws(()=>s.buildUnifiedChart(unified(2400000,5)),/sizuste-data-history28/);assert.throws(()=>s.buildUnifiedChart(unified(2500000,100)),/sizuste-data-future29/);'
+	);
 	npm(dir, 'install', history28);
 	run('assert(Number.isFinite(s.historicalLongitudeTT(2400000,0).lon));');
 	run(
@@ -258,7 +320,7 @@ for (const [name, archive] of [
 	);
 	npm(dir, 'install', rates29, future29, orientation29);
 	run(
-		'assert.equal(s.historicalHousesUT(2400000,5,40,20).cusps.length,12);assert(s.futureStationsTT(2,2500000,2500365).length>0);assert(s.historicalStationsTT(2,2400000,2400365).length>0);'
+		'assert.equal(s.historicalHousesUT(2400000,5,40,20).cusps.length,12);assert(s.futureStationsTT(2,2500000,2500365).length>0);assert(s.historicalStationsTT(2,2400000,2400365).length>0);const turned=range((ut,dt)=>s.historicalHousesUT(ut,dt,40,20),"UT1");assert(turned.mc.minus>2&&turned.mc.plus>2&&turned.cusps.length===12);'
 	);
 	run(
 		'assert.throws(()=>s.extendedMinorTT(2400000,1),/sizuste-data-minor30/);assert.throws(()=>s.localSolarContactsTT(2458798,2458800,{lat:0,lon:0}),/sizuste-data-windows30/);assert.throws(()=>s.solarContactsTT(2458849,2458850),/sizuste-data-windows30/);assert.throws(()=>s.boundaryLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.limbLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.preciseLongitudeTT(2400000,2),/sizuste-data-windows30/);assert.throws(()=>s.futureHousesUT(2500000,100,40,20),/sizuste-data-rotation30/);'
@@ -274,6 +336,14 @@ for (const [name, archive] of [
 	run(
 		'const chart=s.extendedChartWithAspectsUT(2500000,100,40,20);assert.equal(chart.bodies.length,17);assert(chart.aspects.length);'
 	);
+	run(
+		'for(const f of [()=>s.earlyLongitudeTT(2342032,0),()=>s.earlyNodeTT(2342032),()=>s.earlyHousesUT(2342032,9,40,20),()=>s.buildUnifiedChart(unified(2342032,9))])assert.throws(f,/sizuste-data-early53/);'
+	);
+	npm(dir, 'install', early53);
+	run(
+		'const early=s.buildUnifiedChart(unified(2342032,9));assert.equal(early.points.length,15);assert(early.aspects.length);assert.deepEqual(early.unavailable,[...s.chartCoverage[0].unavailable]);assert(s.earlyStationsTT(2,2342000,2342365).length>0);assert.equal(s.earlyHousesUT(2342032,9,40,20).cusps.length,12);assert(Number.isFinite(s.earlyNodeTT(2342032,"mean").lon));'
+	);
+	run(portable);
 	const api = readFileSync('tests/api.mts', 'utf8')
 		.replaceAll("from '" + pkg.name + "'", "from '" + name + "'")
 		.replaceAll("from '" + pkg.name + '/', "from '" + name + '/');

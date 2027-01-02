@@ -1,4 +1,4 @@
-# Roadmap after Phase 50
+# Roadmap after Phase 53
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -8,7 +8,8 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Validate cusp rates near polar boundaries against independent references.
 6. **Outer planet follow-up.** After [Phase 54](docs/PROVENANCE.md#phase-54), Uranus has the largest distance errors, up to 86 km, and Saturn the largest position errors, up to 13 m. The first state of each outer planet takes up to 0.5 ms longer, once. Any new fit needs fresh validation dates that are kept out of prototype comparisons.
-7. **Phase 51 · Unified extended chart API.** Explore one chart call across the standard and extended date ranges that loads optional data on demand. Keep the download size and startup time of the standard 1900–2100 path. The scope is open, with no commitment to new date coverage or a release date.
+7. **Unified chart follow-up.** [Unified charts](docs/API.md#unified-charts) cover 1600-01-01 through 2198-12-31 in one call. Outside 1900–2100 they lack mean Lilith, sidereal and Vedic charts, which need independent references first. Before 1800-02-01 they also lack Chiron and the four asteroids, which need a source with a known error that far back. Measure the optional first load on mobile.
+8. **Historical time follow-up.** The [ΔT model](docs/PROVENANCE.md#phase-52) is from 2006 and misses the limits from the 1514 eclipse by 93 s. Consider a newer analysis with clear terms of use. Read the edition of the Babylonian tablets for the −135 eclipse, and add more records. Compare the older USNO rows in the tests with a fresh download. Houses before 1600 need an orientation table or model.
 
 ## Optional performance experiments
 

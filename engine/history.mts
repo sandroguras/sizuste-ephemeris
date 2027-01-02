@@ -7,6 +7,8 @@
 // Record: float64 first JD TT, uint32 step in days, uint32 count, count int32 longitudes.
 // Longitudes are signed, in units of 1e-7 degree. All numbers are little endian.
 import { createGridInterpolator, halfTurn } from './longitude-grid.mjs';
+// The factories for 1600-01-01 to 1800-02-01 have their own format and are public here too.
+export { createEarlyHouses, createEarlyLongitudes, createEarlyNodes } from './early53.mjs';
 
 interface Pack {
 	name: string;
