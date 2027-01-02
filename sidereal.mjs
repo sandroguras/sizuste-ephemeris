@@ -19,6 +19,8 @@ const anchors = {
     b1950: [2433282.42345905, 0]
 };
 const starOrigins = {
+    'true-regulus': ['Regulus', 150],
+    'true-antares': ['Antares', 225],
     'true-chitra': ['Spica', 180],
     'true-revati': ['Revati', 359 + 50 / 60],
     'true-pushya': ['Asellus Australis', 106],
@@ -88,6 +90,19 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
     function shift(t, mode, dpsi) {
         if (mode === 'tropical')
             return 0;
+        if (typeof mode !== 'string') {
+            if (!mode || typeof mode !== 'object')
+                throw RangeError('Unknown ayanamsha');
+            if ('star' in mode) {
+                if ('epochTT' in mode || typeof mode.star !== 'string' || !Number.isFinite(mode.longitude))
+                    throw RangeError('Invalid stellar anchor');
+                return norm(fixedStarTT(t, mode.star).lon - mode.longitude);
+            }
+            const { epochTT, offset } = mode;
+            if (!Number.isFinite(epochTT) || epochTT < start || epochTT >= end || !Number.isFinite(offset))
+                throw RangeError('Invalid epoch anchor');
+            return norm(offset + precession(t) - precession(epochTT) + dpsi - orientation(epochTT)[0]);
+        }
         if (typeof mode === 'string' && Object.hasOwn(starOrigins, mode)) {
             const [star, origin] = starOrigins[mode];
             return norm(fixedStarTT(t, star).lon - origin);
@@ -121,6 +136,27 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
     function housesUT(jd, lat, lon, system = 'placidus', mode = 'tropical') {
         const { theta, eps, t, dp } = orientationUT(jd, lon);
         return precisionHouses(theta, lat, system, eps, shift(t, mode, dp));
+    }
+    function housesWithSpeedUT(jd, lat, lon, system = 'placidus', mode = 'tropical') {
+        // A binary step avoids rounding the interval when adding it to a Julian day.
+        const dt = 1 / 65536;
+        const now = housesUT(jd, lat, lon, system, mode);
+        const before = housesUT(jd - dt, lat, lon, system, mode), after = housesUT(jd + dt, lat, lon, system, mode);
+        function rate(a, b, c) {
+            const left = norm(b - a + 180) - 180, right = norm(c - b + 180) - 180;
+            if (!Number.isFinite(left + right) ||
+                Math.max(Math.abs(left), Math.abs(right)) > 1 ||
+                Math.abs(left - right) > 0.001)
+                return null;
+            return (left + right) / (2 * dt);
+        }
+        return {
+            ...now,
+            cuspSpeeds: now.cusps.map((v, i) => rate(before.cusps[i], v, after.cusps[i])),
+            ascSpeed: rate(before.asc, now.asc, after.asc),
+            mcSpeed: rate(before.mc, now.mc, after.mc),
+            vertexSpeed: rate(before.vertex, now.vertex, after.vertex)
+        };
     }
     function gauquelinUT(jd, body, site, method = 0) {
         if (!Number.isFinite(site?.lon))
@@ -197,6 +233,7 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
         apparentToMean,
         siderealTimeUT: (jd, lon = 0) => orientationUT(jd, lon).theta,
         housesUT,
+        housesWithSpeedUT,
         ayanamshaTT,
         siderealPositionTT,
         panchangaTT,

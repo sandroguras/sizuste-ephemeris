@@ -48,3 +48,7 @@ npm run verify
 ```
 
 For the optional paired benchmark put the corresponding Swiss short files in `.cache/swiss16/`, named se00008s.se1, se00009s.se1, se00011s.se1, se00012s.se1, se00015s.se1, se00019s.se1, se00029s.se1 and se00052s.se1. Run `node scripts/check26.mts`. No Swiss files are bundled. The benchmark reports unavailable dates separately.
+
+### Phase 27 storage
+
+Run `npm run compile` before regenerating the tables. The eight minor26 files use the MN27 header followed by a little-endian CRC-32 of the Brotli payload and the payload itself. Each of five int32 channels uses fourth differences modulo 2³², zigzag encoding and four byte planes. Decoding restores 36,724 rows of 20 bytes each. Run `node --test tests/codec27.test.mjs tests/minor26.test.mjs` to check the decoded Phase 26 hashes, packed manifest and Horizons samples. Brotli output may vary by encoder version.

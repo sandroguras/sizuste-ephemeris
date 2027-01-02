@@ -17,11 +17,13 @@ function site({ lat, lon, height = 0 } = { lat: NaN, lon: NaN }) {
     const n = 6378.137 / Math.hypot(c, polarRatio * s);
     return { lon, c, s, rho: (n + height / 1000) * c, z: (n * polarRatio ** 2 + height / 1000) * s };
 }
-// WGS84 observer in a frame rotating with the local meridian.
+// WGS84 observer in a frame rotating with the local meridian. An infinite
+// distance marks a point source without diurnal parallax or a visible disc.
 function project(frame, body, where, id) {
-    const { c, s, rho, z } = where;
+    const point = body.distance === Infinity;
+    const { c, s } = where, rho = point ? 0 : where.rho, z = point ? 0 : where.z;
     const angle = (frame.sidereal - body.ra) * rad, dec = body.dec * rad;
-    const radius = body.distance * au;
+    const radius = point ? 1 : body.distance * au;
     const x = radius * Math.cos(dec) * Math.cos(angle) - rho;
     const east = -radius * Math.cos(dec) * Math.sin(angle);
     const pole = radius * Math.sin(dec) - z;
@@ -31,11 +33,11 @@ function project(frame, body, where, id) {
     return {
         ra: norm(frame.sidereal - hourAngle),
         dec: Math.atan2(pole, Math.hypot(x, east)) / rad,
-        distance: range / au,
+        distance: point ? Infinity : range / au,
         hourAngle,
         azimuth: Math.hypot(east, north) < range * 1e-14 ? null : norm(Math.atan2(east, north) / rad),
         altitude: Math.atan2(up, Math.hypot(east, north)) / rad,
-        semidiameter: Math.asin(radii[id] / range) / rad
+        semidiameter: point ? 0 : Math.asin(radii[id] / range) / rad
     };
 }
 export function createObserver(skyFrame, positionTT) {
@@ -164,8 +166,10 @@ export function timedSector(observer, jd, id, where, method, refraction = 34 / 6
     // Reserve a margin for changes in declination, parallax and refraction.
     if (Math.abs(where.lat) + Math.abs(center.dec) > 77) {
         // At high latitudes look for brief polar arcs using the extrema-aware solver.
+        // One day covers a sidereal rotation and keeps stars inside their TT table.
+        const span = center.distance === Infinity ? 1 : 1.25;
         const events = observer
-            .horizonEvents(jd - 1.25, jd + 1.25, id, where, { limb, refraction: offset, twilight: false })
+            .horizonEvents(jd - span, jd + span, id, where, { limb, refraction: offset, twilight: false })
             .filter((e) => e.type === 'rise' || e.type === 'set');
         const before = events.findLast((e) => e.jd <= jd), after = events.find((e) => e.jd > jd);
         if (!before || !after || before.type === after.type)

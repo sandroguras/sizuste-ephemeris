@@ -41,6 +41,9 @@ export function findOccultations(id, startTT, endTT) {
 export function findMutualOccultations(a, b, startTT, endTT) {
     return searchMutualOccultations(positionTT, a, b, startTT, endTT);
 }
+export * from './coordinates.mjs';
+import { unpackMinor } from './minor-codec.mjs';
+import { packs } from './packs.mjs';
 import { asteroidModel, asteroids, stellarModel, propagateStar } from './stellar.mjs';
 import { searchStarOccultations } from './events.mjs';
 export { asteroids, propagateStar };
@@ -48,8 +51,11 @@ const minor = new Map();
 export function asteroidTT(t, id) {
     if (!Number.isInteger(id) || !Object.hasOwn(asteroids, id))
         throw RangeError('Unsupported asteroid number');
-    if (!minor.has(id))
-        minor.set(id, asteroidModel(id, read('minor-' + id + '.bin')));
+    if (!minor.has(id)) {
+        const file = 'minor-' + id + '.bin';
+        const bytes = read(file);
+        minor.set(id, asteroidModel(id, packs.minor26.includes(file) && bytes.length !== 36724 * 20 ? unpackMinor(bytes) : bytes));
+    }
     return minor.get(id)(t);
 }
 let catalog, apparent;
@@ -90,6 +96,8 @@ export function findStarOccultations(key, start, end) {
     return searchStarOccultations(positionTT, (t) => apparent(t, row, true), start, end);
 }
 import { createSidereal } from './sidereal.mjs';
+export { houseName, housesARMC } from './geometry.mjs';
+export const housesWithSpeedUT = (...args) => sidereal().housesWithSpeedUT(...args);
 export { ayanamshas } from './sidereal.mjs';
 let indic;
 function sidereal() {
@@ -286,8 +294,17 @@ export function localLunarEclipseUT(seed, site) {
     return { type: event.type, contacts, crossings, visible: contacts.some((c) => c.visible) || crossings.length > 0 };
 }
 import { timedSector } from './observer.mjs';
-export function timedGauquelinUT(jd, id, site, method = 2, refraction) {
-    return timedSector(precisionObserver, jd, id, site, method, refraction);
+/** Accepts a body ID, a catalog key, name or designation, or J2000 star data. */
+export function timedGauquelinUT(jd, target, site, method = 2, refraction) {
+    if (typeof target === 'number')
+        return timedSector(precisionObserver, jd, target, site, method, refraction);
+    const row = resolveStar(target);
+    const observer = createObserver(solarClock, (tt) => {
+        const { ra, dec } = fixedStarTT(tt, row);
+        return { ra, dec, distance: Infinity };
+    });
+    // The ID only selects a disc radius, which point sources do not use.
+    return timedSector(observer, jd, 2, site, method, refraction);
 }
 import { visibilityModel } from './visibility.mjs';
 export { visibilityLimit } from './visibility.mjs';

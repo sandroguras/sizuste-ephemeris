@@ -1,6 +1,7 @@
 // Compile against the package exports, including the browser entry point.
 import {
 	positionTT,
+	coordinatesTT,
 	localOccultationUT,
 	orbitalElementsTT,
 	buildChart,
@@ -45,3 +46,11 @@ const canonical: string = lookupStar('HIP 32349').key;
 const floraDistance: number = asteroidTT(2451545, 8).distance;
 // @ts-expect-error Catalog numbers need a namespace, e.g. HIP 32349.
 lookupStar(32349);
+
+const vx: number = coordinatesTT(2451545, 4, { form: 'cartesian', velocity: true }).vx;
+const alpha: number = coordinatesTT(2451545, 4, { frame: 'equatorial', angle: 'radians' }).ra;
+timedGauquelinUT(2451545, 'Spica', site, 3);
+// @ts-expect-error Cartesian vectors have no angular unit.
+coordinatesTT(2451545, 4, { form: 'cartesian', angle: 'degrees' });
+// @ts-expect-error Rates must be explicitly requested.
+coordinatesTT(2451545, 4).lonSpeed;

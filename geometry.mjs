@@ -125,3 +125,33 @@ export function localOverlap(at, seed, site, target = 0) {
         c4: outer[1]
     };
 }
+const labels = {
+    placidus: 'Placidus',
+    'whole-sign': 'Whole Sign',
+    koch: 'Koch',
+    equal: 'Equal',
+    porphyry: 'Porphyry',
+    regiomontanus: 'Regiomontanus',
+    campanus: 'Campanus',
+    aries: 'Equal from 0° Aries',
+    vehlow: 'Vehlow',
+    'equal-mc': 'Equal from Midheaven',
+    meridian: 'Meridian',
+    morinus: 'Morinus',
+    sripati: 'Sripati',
+    alcabitius: 'Alcabitius',
+    topocentric: 'Topocentric',
+    carter: 'Carter',
+    'pullen-sd': 'Pullen (Sinusoidal Delta)',
+    'pullen-sr': 'Pullen (Sinusoidal Ratio)'
+};
+export function houseName(system) {
+    if (typeof system !== 'string' || !Object.hasOwn(labels, system))
+        throw RangeError('Unknown house system');
+    return labels[system];
+}
+export function housesARMC(armc, lat, obliquity, system = 'placidus', shift = 0) {
+    if (!Number.isFinite(armc) || !Number.isFinite(obliquity) || obliquity < 0 || obliquity >= 90)
+        throw RangeError('Invalid house input');
+    return precisionHouses(norm(armc), lat, system, obliquity, shift);
+}

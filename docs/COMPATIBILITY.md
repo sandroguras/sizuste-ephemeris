@@ -39,10 +39,10 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_get_planet_name` | Partial | `bodies` and `asteroids` cover included IDs. |
 | `swe_set_topo` | Partial | Pass an observer site to individual functions such as `horizontalPosition`. |
 | `swe_set_sid_mode` | Partial | Choose a mode per call with `siderealPositionTT` or `housesUT`. |
-| `swe_get_ayanamsa_ex` | Partial | `ayanamshaTT` for ten named origins. No general flag selection. |
-| `swe_get_ayanamsa_ex_ut` | Partial | `ayanamshaTT` for ten named origins. No general flag selection. |
-| `swe_get_ayanamsa` | Partial | `ayanamshaTT` for ten named origins. No general flag selection. |
-| `swe_get_ayanamsa_ut` | Partial | `ayanamshaTT` for ten named origins. No general flag selection. |
+| `swe_get_ayanamsa_ex` | Partial | `ayanamshaTT` for 12 named origins and custom anchors. No general flag selection. |
+| `swe_get_ayanamsa_ex_ut` | Partial | `ayanamshaTT` for 12 named origins and custom anchors. No general flag selection. |
+| `swe_get_ayanamsa` | Partial | `ayanamshaTT` for 12 named origins and custom anchors. No general flag selection. |
+| `swe_get_ayanamsa_ut` | Partial | `ayanamshaTT` for 12 named origins and custom anchors. No general flag selection. |
 | `swe_get_ayanamsa_name` | Partial | `ayanamshas` lists supported identifiers. |
 | `swe_get_current_file_data` | System | No mutable Swiss state, file selector or runtime model override. |
 | `swe_date_conversion` | Absent | No public equivalent. |
@@ -52,14 +52,14 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_jdet_to_utc` | Absent | No public equivalent. |
 | `swe_jdut1_to_utc` | Absent | No public equivalent. |
 | `swe_utc_time_zone` | Absent | No public equivalent. |
-| `swe_houses` | Partial | `housesUT` supports 18 systems. No general cusp-speed or auxiliary-angle array. |
-| `swe_houses_ex` | Partial | `housesUT` supports 18 systems. No general cusp-speed or auxiliary-angle array. |
-| `swe_houses_ex2` | Partial | `housesUT` supports 18 systems. No general cusp-speed or auxiliary-angle array. |
-| `swe_houses_armc` | Partial | Internal ARMC geometry only. Public house calls take UT and site. |
-| `swe_houses_armc_ex2` | Partial | Internal ARMC geometry only. Public house calls take UT and site. |
+| `swe_houses` | Partial | `housesUT` supports 18 systems. `housesWithSpeedUT` adds rates for cusps and three angles. |
+| `swe_houses_ex` | Partial | `housesUT` supports 18 systems. `housesWithSpeedUT` adds rates for cusps and three angles. |
+| `swe_houses_ex2` | Partial | `housesUT` supports 18 systems. `housesWithSpeedUT` adds rates for cusps and three angles. |
+| `swe_houses_armc` | Partial | `housesARMC` accepts degrees and an optional shift. No ARMC rates. |
+| `swe_houses_armc_ex2` | Partial | `housesARMC` accepts degrees and an optional shift. No ARMC rates. |
 | `swe_house_pos` | Partial | `buildChart` assigns chart houses. No arbitrary mundane fractional position API. |
-| `swe_house_name` | Absent | No public equivalent. |
-| `swe_gauquelin_sector` | Partial | `gauquelinUT` for 0–1, `timedGauquelinUT` for body methods 2–5 with fixed refraction. |
+| `swe_house_name` | Partial | `houseName` covers 18 systems by identifier. |
+| `swe_gauquelin_sector` | Partial | `gauquelinUT` for 0–1, `timedGauquelinUT` for bodies and stars, methods 2–5 with fixed refraction. |
 | `swe_sol_eclipse_where` | Partial | `solarPathUT` gives central tracks and envelope limits near an eclipse. No partial-only axis intersection. |
 | `swe_lun_occult_where` | Absent | No public equivalent. |
 | `swe_sol_eclipse_how` | Partial | `localEclipseUT` and `solarMapUT` near a known UT seed. Smooth contacts and visible durations. |
@@ -126,13 +126,13 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `SEFLG_J2000` | Fixed orbital elements only |
 | `SEFLG_NONUT` | No selectable equivalent. |
 | `SEFLG_SPEED3` | No selectable equivalent. |
-| `SEFLG_SPEED` | Ecliptic rates per TT day |
+| `SEFLG_SPEED` | `coordinatesTT` with velocity in either frame per TT day |
 | `SEFLG_NOGDEFL` | No selectable equivalent. |
 | `SEFLG_NOABERR` | No selectable equivalent. |
 | `SEFLG_ASTROMETRIC` | No selectable equivalent. |
-| `SEFLG_EQUATORIAL` | positionTT with true as the last argument |
-| `SEFLG_XYZ` | Heliocentric Cartesian position and velocity |
-| `SEFLG_RADIANS` | No selectable equivalent. |
+| `SEFLG_EQUATORIAL` | `coordinatesTT` with equatorial frame |
+| `SEFLG_XYZ` | `coordinatesTT` in Cartesian form or heliocentric vectors |
+| `SEFLG_RADIANS` | `coordinatesTT` with radians for spherical angles and rates. |
 | `SEFLG_BARYCTR` | No selectable equivalent. |
 | `SEFLG_TOPOCTR` | Observer and local event functions |
 | `SEFLG_ORBEL_AA` | No selectable equivalent. |

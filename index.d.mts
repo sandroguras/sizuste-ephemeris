@@ -56,6 +56,7 @@ export declare function findMutualOccultations(a: number, b: number, startTT: nu
     beginTT: number | null;
     endTT: number | null;
 }[];
+export * from './coordinates.mjs';
 import { asteroids, propagateStar } from './stellar.mjs';
 export { asteroids, propagateStar };
 export declare function asteroidTT(t: number, id: number): {
@@ -85,7 +86,19 @@ export declare function findStarOccultations(key: Star | string, start: number, 
     endTT: number;
 }[];
 import { createSidereal } from './sidereal.mjs';
-export { ayanamshas } from './sidereal.mjs';
+export { houseName, housesARMC } from './geometry.mjs';
+export declare const housesWithSpeedUT: (...args: Parameters<Sidereal["housesWithSpeedUT"]>) => {
+    cuspSpeeds: (number | null)[];
+    ascSpeed: number | null;
+    mcSpeed: number | null;
+    vertexSpeed: number | null;
+    asc: number;
+    mc: number;
+    vertex: number;
+    cusps: number[];
+    systemUsed: string;
+};
+export { ayanamshas, type SiderealOrigin } from './sidereal.mjs';
 type Sidereal = ReturnType<typeof createSidereal>;
 export declare const housesUT: (...args: Parameters<Sidereal["housesUT"]>) => {
     asc: number;
@@ -351,7 +364,8 @@ export declare function localLunarEclipseUT(seed: number, site: Site): {
     visible: boolean;
 } | null;
 import { type TimedMethod } from './observer.mjs';
-export declare function timedGauquelinUT(jd: number, id: number, site: Site, method?: TimedMethod, refraction?: number): number | null;
+/** Accepts a body ID, a catalog key, name or designation, or J2000 star data. */
+export declare function timedGauquelinUT(jd: number, target: number | Star | string, site: Site, method?: TimedMethod, refraction?: number): number | null;
 import { type VisibilityOptions, type VisibilityTarget } from './visibility.mjs';
 export { visibilityLimit, type VisibilityOptions, type VisibilityTarget } from './visibility.mjs';
 export declare function visibilityUT(jdUT: number, target: VisibilityTarget, site: Site, options?: VisibilityOptions): {

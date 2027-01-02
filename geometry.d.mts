@@ -60,3 +60,11 @@ export declare function localOverlap(at: (t: number, id: number, site: Site) => 
         larger: boolean;
     };
 } | null;
+export declare function houseName(system: string): string;
+export declare function housesARMC(armc: number, lat: number, obliquity: number, system?: string, shift?: number): {
+    asc: number;
+    mc: number;
+    vertex: number;
+    cusps: number[];
+    systemUsed: string;
+};
