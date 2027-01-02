@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// The fast Saturn center must equal the plain 109-term sum. With an all-zero track table, the
-// orbit function returns the center model alone. Chunks of seven terms are too small for the
-// clustered path, so their sum is the plain loop's result.
+// Saturn's clustered terms must give the same sum as its terms evaluated one by one. With an
+// all-zero track table, the orbit function returns the center model alone. Chunks of seven terms
+// are too small to form a cluster. centers54.test.mjs compares every center with Math.sin and Math.cos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

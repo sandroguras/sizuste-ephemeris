@@ -553,17 +553,23 @@ node scripts/check49.mts --runtime .cache/base49
 node scripts/check50.mts --runtime .cache/base49
 ```
 
-For the current runtime, compile the sources, save the [results](../benchmarks/audit50.json) and check them. Use `--write` again after any change to the model.
+The [v0.50.0 results](../benchmarks/audit50.json) are historical since Phase 54, and nothing writes them anymore. To recompute them, pass a v0.50.0 checkout, commit `e4370cf`.
+
+```sh
+git worktree add --detach .cache/base50 e4370cf71487e5c872f2ac4529ce67b36b6faa28
+node scripts/check50.mts --runtime .cache/base50
+```
+
+Without options the audit applies the targets to the current runtime.
 
 ```sh
 npm run compile
-node scripts/check50.mts --write
 node scripts/check50.mts
 node scripts/check42.mts --phase50
 node --test tests/audit49.test.mjs tests/audit50.test.mjs tests/neptune50.test.mjs tests/uranus50.test.mjs tests/boundaries50.test.mjs
 ```
 
-The audit refuses to save results identical to the baseline. With `--write` it saves before judging the targets, so a miss stays on record. It also lists every statistic that is worse than the baseline, including those without a target. `check42.mts` covers all 72 directed pairs per date. Add `--satellites` or `--bench` to save the matched Swiss comparison or warm timings for this phase.
+It also lists every statistic that is worse than the baseline, including those without a target. `check42.mts` covers all 72 directed pairs per date. The saved Swiss comparison and timings came from `--satellites` and `--bench`. These options now print results for the current runtime without saving them.
 
 ### Targets and tests
 
@@ -614,3 +620,72 @@ Jupiter's data did not change. Its differences come from the new evaluation orde
 - Uranus has the largest distance errors of the outer planets, up to 86.35 km. Its center alone differs by up to 5.32 m on the training grid, more than the 2.35 m total error in the audit. Jupiter was not refitted and has the largest position errors.
 - One warm Saturn vector call takes about 44% longer than in v0.49.0, and a Pluto call about 10% longer. A heliocentric Uranus call takes about 40% longer than in the release candidate, which we estimate is a third longer than in v0.49.0. These figures come from one computer and are not saved as a benchmark file.
 - The saved warm timings exclude loading and decoding the optional tables. Separate runs do not isolate the effect of this phase.
+
+## Phase 54
+
+Phase 54 refits Jupiter and evaluates every outer planet center faster. The other tracks and centers hold the same values as in v0.50.0. This section describes a model that has not yet been tested on blind dates.
+
+### Jupiter
+
+[The generator](../scripts/jupiter54.py) uses the Phase 50 kind of grid from [grid50.mjs](../scripts/grid50.mjs), for Jupiter and Uranus. It reads no comparison fixture. It needs NumPy.
+
+- **Center.** 72 lines, as before, from a new search of the two-hour offsets. The search collects 132 lines from the residual spectrum and refines all rates and amplitudes together. It then removes the weakest lines and tries to replace weak ones with stronger residual lines. [The resulting rates](../scripts/jupiter54-rates.json) are frozen. Amplitudes are fitted at those rates and rounded to 0.1 mm.
+- **Track.** The difference from Uranus in 168-day segments of 11 coefficients per axis, like Saturn, Neptune and Pluto. Both sides of the difference are raw JPL data, not a packed track.
+
+Three velocity weights were compared, on training rows only. The model was then frozen and scored once on 1,200 seeded dates off the training grid. Each cell shows median / 95th percentile / maximum. The holdout data are not in the repository.
+
+| Jupiter on the 1,200 dates | v0.50.0 | Phase 54 |
+| --- | ---: | ---: |
+| Position (m) | 40.5 / 64.1 / 89.2 | 3.02 / 6.30 / 11.5 |
+| Velocity (mm/s) | 0.092 / 0.204 / 0.325 | 0.039 / 0.099 / 0.204 |
+| Minimum distance from Earth (km) | 4.38 / 24.0 / 52.2 | 1.86 / 11.7 / 39.4 |
+| Maximum distance from Earth (km) | 4.79 / 26.7 / 63.3 | 2.09 / 12.0 / 36.3 |
+
+The training grid is dense and covers the whole range, so these dates test interpolation inside it. The saved Phase 50 errors were also visible before this work.
+
+```sh
+node scripts/grid50.mjs 5 7
+python3 scripts/jupiter54.py pack
+python3 scripts/jupiter54.py search
+```
+
+The second command replaces only Jupiter in `data/orbits.json` and `data/orbits.bin`. Afterward, update `data/SHA256SUMS`. The third is optional. It repeats the search in a few minutes and compares the rates. On January 2, 2027, freshly downloaded grids gave the same binary as the frozen model, and the search gave the same 72 rates. Another NumPy or math library could change the last digits.
+
+The binary shrank from 3,367,011 to 3,298,140 bytes and its metadata from 46,048 to 39,960 bytes.
+
+### Faster centers
+
+The engine now computes the sine and cosine of each line from one shared phase reduction and Taylor polynomials. In Saturn, 28 of the 109 lines are so close in rate that they become one carrier times a polynomial in time. The setup happens on the first call for each planet and contains no dates.
+
+The phase reduction is exact only below 2^20 half turns. A model with a faster line, such as the archived Phase 44 Neptune center, uses the plain sum instead. [One test](../tests/centers54.test.mjs) compares all five centers and that archived model with a plain sum of sines and cosines, and [another](../tests/saturn54.test.mjs) covers Saturn's cluster. With the v0.50.0 data on 26,689 dates, Saturn moved by at most 1.5e-7 km. The other planets kept identical positions, and their velocities moved by at most 1.4e-10 km/day.
+
+[Timings](../benchmarks/speed54.json) of one warm heliocentric state in µs, from `node scripts/speed54.mjs`. Each planet has its own process in which the engines take turns. Swiss is the stock WASM build.
+
+| Planet | v0.49.0 | v0.50.0 | Phase 54 | Swiss |
+| --- | ---: | ---: | ---: | ---: |
+| Jupiter | 2.94 | 2.79 | 1.29 | 5.69 |
+| Saturn | 2.63 | 3.74 | 1.43 | 5.57 |
+| Uranus | 3.89 | 5.23 | 2.18 | 5.36 |
+| Neptune | 2.95 | 2.72 | 1.78 | 5.21 |
+| Pluto | 1.52 | 1.67 | 0.95 | 5.19 |
+
+The chart bundle does not use these orbits. The minifier picked other variable names for it, so its checksum changed. Its size stayed at 14,115 bytes and the code is otherwise the same.
+
+The first state of a planet in a new process takes about 0.4 to 0.5 ms longer than in v0.50.0, once. The computer was busy during these runs, so compare the paired ratios in the file and not the absolute times.
+
+### Checks on known dates
+
+[The gate](../scripts/check54.mts) compares the current runtime with v0.50.0 on the Phase 49 and Phase 50 dates. Jupiter must improve in all 12 statistics on both sets. Every other planet must be no worse, within the rounding tolerances of the Phase 49 audit. The [saved errors](../benchmarks/known54.json) of v0.50.0 are recomputed with that release in CI.
+
+```sh
+node scripts/check54.mts --runtime .cache/base50
+node scripts/check54.mts
+```
+
+Both date sets were known during development. Passing here shows no regression and is not fresh validation.
+
+### Limitations
+
+- On the Phase 50 dates Saturn now has the largest position error, 12.6 m. Uranus still has the largest distance error, 86.3 km. Neither model changed.
+- Nearly all of Jupiter's remaining distance error comes from velocity. Jupiter's worst minimum-distance error on the Phase 50 dates hardly moved, from 29.7 to 29.0 km.
+- Timings come from one computer and one Node version.

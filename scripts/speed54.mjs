@@ -4,7 +4,7 @@
 //   node scripts/speed54.mjs [--write]
 // The older releases are read from git history, which needs a full clone. Every engine has its own
 // module graph, so they share no type feedback. Run it on an idle computer.
-// It fails unless a warm Saturn call is faster than in 0.49.0.
+// It fails unless a warm call is faster than in all three others for each planet from Jupiter on.
 import { registerHooks } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -148,6 +148,8 @@ if (mode === 'first') {
 	console.log(result.load);
 	if (process.argv.includes('--write'))
 		writeFileSync(resolve(root, 'benchmarks/speed54.json'), JSON.stringify(result, null, 2) + '\n');
-	const saturn = warm.Saturn.ratio['0.49.0'];
-	assert.ok(saturn[2] < 1, `Saturn is not faster than in 0.49.0: ${saturn}`);
+	// The upper quartile must be below one, so that noise alone rarely decides.
+	for (const name of ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'])
+		for (const [base, ratio] of Object.entries(warm[name].ratio))
+			assert.ok(ratio[2] < 1, `${name} is not faster than ${base}: ${ratio}`);
 }

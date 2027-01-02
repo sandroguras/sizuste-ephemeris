@@ -193,25 +193,30 @@ function segment(coeff: Float64Array, n: number, blocks: number, b: number, x: n
 		velocity: [vx + coeff[i + 1], vy + coeff[j + 1], vz + coeff[k + 1]]
 	};
 }
-/** Center terms split into one tight frequency cluster and the rest. */
+/** Center terms in flat form, with one tight frequency cluster split off if there is one. */
 interface CenterPlan {
 	/** Seven numbers per term outside the cluster, in CenterTerm order. */
 	terms: Float64Array;
 	mean: Readonly<Vector3>;
 	/** Carrier frequency of the cluster, rad/day. */
 	carrier: number;
-	/** Cosine then sine envelope for x, y, z, as six values per power of time. */
-	envelope: Float64Array;
+	/** Cosine then sine envelope for x, y, z, as six values per power of time. Null without a cluster. */
+	envelope: Float64Array | null;
 }
 // TDB days from J2000 that the cluster bound covers, beyond both range ends.
 const planDays = 36900;
+// Radians. Keeps the count of half turns in planned() below 2^20.
+const maxPhase = 3e6;
 /**
  * Terms within 0.02 rad of a shared carrier over the whole range become one
  * carrier times a polynomial. Truncating each envelope after degree five leaves
  * less than sum(amplitude) * 0.02^6 / 720, under 1e-13 of the cluster amplitude.
- * Only a cluster of eight or more terms pays for the polynomial.
+ * Only a cluster of eight or more terms pays for the polynomial. Today that is
+ * Saturn's. Without one, the terms keep their stored order.
+ * Null if a line is too fast for the phase reduction in planned().
  */
 function planCenter({ mean, terms }: CenterModel): CenterPlan | null {
+	if (!terms.every(([rate]) => Math.abs(rate) * planDays < maxPhase)) return null;
 	const sorted = [...terms].sort((a, b) => a[0] - b[0]);
 	const spread = 0.04 / planDays;
 	let first = 0,
@@ -223,7 +228,7 @@ function planCenter({ mean, terms }: CenterModel): CenterPlan | null {
 			count = j - i + 1;
 		}
 	}
-	if (count < 8) return null;
+	if (count < 8) return { terms: Float64Array.from(terms.flat()), mean, carrier: 0, envelope: null };
 	const cluster = sorted.splice(first, count);
 	const carrier = (cluster[0][0] + cluster[count - 1][0]) / 2;
 	const envelope = new Float64Array(36);
@@ -247,8 +252,8 @@ function planCenter({ mean, terms }: CenterModel): CenterPlan | null {
 /**
  * Same sum as the plain term loop. Each phase is reduced once to [-pi/2, pi/2],
  * where Taylor polynomials give sine and cosine within 2e-17 before rounding.
- * The high part of pi has 33 bits, so its product with n is exact. Phases stay
- * below 2^18 rad.
+ * The high part of pi has 33 bits, so its product with n is exact for n below
+ * 2^20, which maxPhase ensures. The fastest released line, in Uranus, stays below 2^18.
  */
 function planned({ terms, mean, carrier, envelope: e }: CenterPlan, time: number): Displacement {
 	let [x, y, z] = mean;
@@ -295,6 +300,7 @@ function planned({ terms, mean, carrier, envelope: e }: CenterPlan, time: number
 		vy += w * (sy * c - cy * s);
 		vz += w * (sz * c - cz * s);
 	}
+	if (!e) return { x, y, z, vx, vy, vz };
 	const c = Math.cos(carrier * time),
 		s = Math.sin(carrier * time);
 	const value = (j: number) =>
@@ -391,6 +397,7 @@ export function fixedOrbits(
 			const time = tt - 2451545 + delta;
 			if (plans[id] === undefined) plans[id] = planCenter(center);
 			const plan = plans[id];
+			// The plain sum serves models or dates outside the proven range of the fast one.
 			const q = plan && Math.abs(time) <= planDays ? planned(plan, time) : displacement(center, time, 1);
 			if (center.block || center.waves) {
 				// Use the phase at the left TDB endpoint. The series derivative
