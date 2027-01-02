@@ -27,3 +27,15 @@ export interface ExtendedChart {
  * @throws RangeError for an unsupported date, Delta T, site or house system.
  */
 export declare function extendedChartUT(jdUT1: number, deltaTSeconds: number, lat: number, lon: number, system?: string): ExtendedChart;
+import { type ExtendedAspectOptions } from './extended-aspects.mjs';
+export interface ExtendedChartOptions {
+    system?: string;
+    node?: 'true' | 'mean' | false;
+    aspects?: ExtendedAspectOptions;
+}
+export declare function extendedChartWithAspectsUT(jdUT1: number, deltaTSeconds: number, lat: number, lon: number, options?: ExtendedChartOptions): {
+    aspects: import("./extended-aspects.mjs").ExtendedAspect[];
+    jdTT: number;
+    houses: ReturnType<typeof historicalHousesUT>;
+    bodies: ExtendedChartBody[];
+};

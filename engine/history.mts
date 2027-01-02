@@ -42,6 +42,8 @@ const halfTurn = 180 * unitsPerDegree;
 const turn = 2 * halfTurn;
 // Polynomial of degree 13 through the 14 nearest samples.
 const points = 14;
+/** Whether typed arrays on this platform can read the file's numbers in place. */
+const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 
 interface Series {
 	first: number;
@@ -57,7 +59,11 @@ function decode(bytes: Uint8Array, { name, signature, ids, firstDate, endDate }:
 	for (let i = 0; i < signature.length; i++) {
 		if (bytes[i] !== signature.charCodeAt(i)) throw RangeError(invalid + 'wrong signature');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, size);
+	// One copy keeps the result independent of later changes to the input. It also starts
+	// at offset 0 of its own buffer, where every block of longitudes is aligned to 4 bytes.
+	// The constructor always copies, unlike slice, which returns a view for a Node Buffer.
+	const { buffer } = new Uint8Array(bytes);
+	const view = new DataView(buffer);
 	const series: Series[] = [];
 	let offset = signature.length;
 	for (const id of ids) {
@@ -73,15 +79,18 @@ function decode(bytes: Uint8Array, { name, signature, ids, firstDate, endDate }:
 		if (first > firstDate || first + step * (count - 1) < endDate) {
 			throw RangeError(`${invalid}incomplete coverage for body ${id}`);
 		}
-		// A copy keeps the result independent of later changes to the input.
-		const values = new Int32Array(count);
+		let values: Int32Array;
+		if (littleEndian) values = new Int32Array(buffer, offset, count);
+		else {
+			values = new Int32Array(count);
+			for (let i = 0; i < count; i++) values[i] = view.getInt32(offset + i * 4, true);
+		}
 		for (let i = 0; i < count; i++) {
-			const value = view.getInt32(offset + i * 4, true);
+			const value = values[i];
 			// Rounding can carry a longitude just below 180 degrees to exactly 180.
 			if (value < -halfTurn || value > halfTurn) {
 				throw RangeError(`${invalid}longitude out of range for body ${id}`);
 			}
-			values[i] = value;
 		}
 		offset += count * 4;
 		series.push({ first, step, values });

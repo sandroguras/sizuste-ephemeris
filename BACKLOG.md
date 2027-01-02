@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Evaluate additional house systems beyond the current 18 and validate cusp rates near polar boundaries against independent references.
-6. **Phase 31 · Extended chart validation.** Investigate velocity outliers across the solar limb with finer independent reference series. Validate nodes and aspects in both extended intervals and measure first-use cost of optional chart packs.
+6. **Phase 32 · Distribution and independent validation.** Resolve B1 and B2, verify the redistribution terms of each data pack, test clean npm installs and document a versioned core and optional pack release process before registry publication. Validate limb rates with higher precision inputs and measure optional first use on physical devices.
 
 ## Optional performance experiments
 

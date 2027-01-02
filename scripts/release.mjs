@@ -54,6 +54,7 @@ const external = new Set(
 		...packs.orientation29,
 		...packs.minor30,
 		...packs.windows30,
+		...packs.nodes31,
 		...packs.rotation30
 	].map((f) => 'data/' + f)
 );
@@ -80,7 +81,8 @@ for (const [group, files] of Object.entries(packs)) {
 	});
 	extras[group] = pack(dir).archive;
 }
-const { history28, minor26, rates29, future29, orientation29, minor30, windows30, rotation30, ...bundled } = extras;
+const { history28, minor26, rates29, future29, orientation29, minor30, windows30, rotation30, nodes31, ...bundled } =
+	extras;
 const sample = `
  import assert from 'node:assert/strict';
  import * as s from 'PACKAGE';
@@ -143,6 +145,13 @@ for (const [name, archive] of [
 	npm(dir, 'install', windows30, rotation30, minor30);
 	run(
 		'assert.equal(s.extendedChartUT(2400000,5,40,20).bodies.length,15);assert.equal(s.extendedChartUT(2500000,100,40,20).bodies.length,15);'
+	);
+	run(
+		'assert.equal(s.extendedChartWithAspectsUT(2400000,5,40,20,{node:false}).bodies.length,15);assert.throws(()=>s.extendedNodeTT(2400000),/sizuste-data-nodes31/);'
+	);
+	npm(dir, 'install', nodes31);
+	run(
+		'const chart=s.extendedChartWithAspectsUT(2500000,100,40,20);assert.equal(chart.bodies.length,17);assert(chart.aspects.length);'
 	);
 	const api = readFileSync('tests/api.mts', 'utf8').replaceAll(pkg.name, name);
 	writeFileSync(resolve(dir, 'api.mts'), api);

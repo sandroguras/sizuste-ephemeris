@@ -453,4 +453,21 @@ export function heliacalVisibilityUT(
 ) {
 	return observing(target, site, options).search(start, event, typeof target === 'object');
 }
-export { extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';
+import { createExtendedNodes } from './extended-nodes.mjs';
+export * from './extended-aspects.mjs';
+let nodePast: ReturnType<typeof createExtendedNodes> | undefined;
+let nodeFuture: ReturnType<typeof createExtendedNodes> | undefined;
+export function extendedNodeTT(jdTT: number, kind: 'true' | 'mean' = 'true') {
+	if (jdTT >= 2378527.5 && jdTT < 2415020.5)
+		return (nodePast ??= createExtendedNodes(read('past-nodes31.bin'), 'past'))(jdTT, kind);
+	if (jdTT >= 2488434.5 && jdTT < 2524228.5)
+		return (nodeFuture ??= createExtendedNodes(read('future-nodes31.bin'), 'future'))(jdTT, kind);
+	throw RangeError('Unsupported extended node date');
+}
+export {
+	extendedChartWithAspectsUT,
+	type ExtendedChartOptions,
+	extendedChartUT,
+	type ExtendedChart,
+	type ExtendedChartBody
+} from './extended-chart.mjs';

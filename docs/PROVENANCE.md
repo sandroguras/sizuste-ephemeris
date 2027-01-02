@@ -135,3 +135,19 @@ node scripts/check30.mts
 node scripts/census30.mts
 npm run bench:gate
 ```
+
+## Phase 31 reference generation
+
+Download [JPL DE440](https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp) to `.cache/de440.bsp`. The generator checks SHA-256 before evaluating geocentric lunar positions and velocities in TDB. The true node uses the orbital normal in the natal IAU 1976/1980 frame. The mean node uses the natal polynomial. Both include ERFA nut06a longitude. Off-grid checks use an alternate line-of-nodes construction and finite differences with the same source and conventions. The fixture tests interpolation, not an independent ephemeris. The Swiss comparison requires file mode.
+
+```sh
+uv run --python 3.12 --with pyerfa==2.0.1.5 --with numpy==2.6.0 --with jplephem==2.24 python scripts/nodes31.py
+npm run compile
+node scripts/check31.mts
+node scripts/limb31.mts
+mkdir -p .cache/base30
+git archive v0.30.0 | tar -x -C .cache/base30
+node scripts/start31.mts
+```
+
+The limb study resamples Phase 30 epochs through the Horizons client and retains the fine longitude rows. Compare several finite-difference spacings before interpreting the tails. The Node timing harness rotates execution order, tests one date per interval and requires exact agreement for the original houses and 15 bodies.

@@ -20,6 +20,11 @@ const halfTurn = 180 * unitsPerDegree;
 const turn = 2 * halfTurn;
 // Polynomial of degree 9. Its samples stay centred on the date everywhere inside `outer`.
 const points = 10;
+/** Whether typed arrays on this platform can read the file's numbers in place. */
+const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+/** Position of the first sample and distance between records, in int32 words of the file. */
+const firstSample = (signature.length + 12) / 4;
+const recordWords = recordSize / 4;
 function decode(bytes) {
     const invalid = 'Invalid window data: ';
     if (!(bytes instanceof Uint8Array))
@@ -36,11 +41,22 @@ function decode(bytes) {
         throw RangeError(invalid + 'no records');
     if (!Number.isInteger(count))
         throw RangeError(invalid + 'incomplete record');
-    // Copies keep the result independent of later changes to the input.
-    const view = new DataView(bytes.buffer, bytes.byteOffset, size);
+    // One copy keeps the result independent of later changes to the input. It also starts
+    // at offset 0 of its own buffer, where all samples are aligned to 4 bytes. The centres
+    // are not aligned to 8 bytes, so they are read through the DataView.
+    // The constructor always copies, unlike slice, which returns a view for a Node Buffer.
+    const { buffer } = new Uint8Array(bytes);
+    const view = new DataView(buffer);
     const ids = new Uint8Array(count);
     const centers = new Float64Array(count);
-    const values = new Int32Array(count * samples);
+    let words;
+    if (littleEndian)
+        words = new Int32Array(buffer);
+    else {
+        words = new Int32Array(size / 4);
+        for (let i = 0; i < words.length; i++)
+            words[i] = view.getInt32(i * 4, true);
+    }
     for (let r = 0; r < count; r++) {
         const offset = signature.length + r * recordSize;
         const id = view.getUint32(offset, true);
@@ -58,29 +74,29 @@ function decode(bytes) {
         }
         ids[r] = id;
         centers[r] = center;
+        const first = firstSample + r * recordWords;
         for (let i = 0; i < samples; i++) {
-            const value = view.getInt32(offset + 12 + i * 4, true);
+            const value = words[first + i];
             // Rounding can carry a longitude just below 180 degrees to exactly 180.
             if (value < -halfTurn || value > halfTurn) {
                 throw RangeError(`${invalid}longitude out of range in record ${r}`);
             }
-            values[r * samples + i] = value;
         }
     }
-    return { ids, centers, values };
+    return { ids, centers, words };
 }
 const normalize = (degrees) => ((degrees % 360) + 360) % 360;
 /** Interpolate one record at an offset in days from its centre. */
-function interpolate(values, record, offset) {
+function interpolate(words, record, offset) {
     const position = (offset + reach) / step;
     const start = Math.max(0, Math.min(Math.floor(position) - points / 2 + 1, samples - points));
     const t = position - start;
-    const first = record * samples + start;
+    const first = firstSample + record * recordWords + start;
     // Unwrap relative to the first sample. These integer operations are exact.
     const p = new Array(points).fill(0);
     const d = new Array(points).fill(0);
     for (let i = 1; i < points; i++) {
-        let change = values[first + i] - values[first + i - 1];
+        let change = words[first + i] - words[first + i - 1];
         if (change >= halfTurn)
             change -= turn;
         else if (change < -halfTurn)
@@ -97,7 +113,7 @@ function interpolate(values, record, offset) {
         }
     }
     return {
-        lon: normalize((values[first] + p[0]) / unitsPerDegree),
+        lon: normalize((words[first] + p[0]) / unitsPerDegree),
         speed: d[0] / step / unitsPerDegree
     };
 }
@@ -114,7 +130,7 @@ function interpolate(values, record, offset) {
  * @throws RangeError for malformed, unsorted or overlapping records.
  */
 export function createSolarWindow(bytes, base) {
-    const { ids, centers, values } = decode(bytes);
+    const { ids, centers, words } = decode(bytes);
     return (jd, id) => {
         const outside = base(jd, id);
         // Find the first record of this body whose centre is later than jd - outer.
@@ -134,7 +150,7 @@ export function createSolarWindow(bytes, base) {
         // The negated form also rejects NaN.
         if (!(distance < outer))
             return outside;
-        const inside = interpolate(values, low, offset);
+        const inside = interpolate(words, low, offset);
         if (distance <= inner)
             return inside;
         // Smoothstep weight of the window: 1 at `inner`, 0 at `outer`.

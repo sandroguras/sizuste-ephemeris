@@ -70,3 +70,8 @@ const extendedHouse: number | null = extendedChartUT(2500000, 100, 40, 20).bodie
 const extendedMinorSpeed: number = extendedMinorTT(2400000, 2060).speed;
 const preciseSpeed: number = preciseLongitudeTT(2500000, 2).speed;
 const futureCusp: number = futureHousesUT(2500000, 100, 40, 20).cusps[1];
+import { extendedChartWithAspectsUT, extendedNodeTT, extendedAspects, type ExtendedAspect } from 'sizuste-ephemeris';
+const nodeSpeed: number = extendedNodeTT(2400000, 'mean').speed;
+const aspects: ExtendedAspect[] = extendedAspects(
+	extendedChartWithAspectsUT(2400000, 5, 40, 20, { node: false }).bodies
+);
