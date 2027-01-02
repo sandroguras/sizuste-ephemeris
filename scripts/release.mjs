@@ -24,13 +24,20 @@ function npm(cwd, ...args) {
 		{ cwd, encoding: 'utf8' }
 	);
 }
+const notices = ['LICENSE', 'NOTICE.md', 'data/STARS.md', 'docs/PROVENANCE.md'];
 function pack(cwd) {
+	const staged = JSON.parse(readFileSync(resolve(cwd, 'package.json'), 'utf8'));
+	for (const key of ['private', 'scripts', 'devDependencies', 'files'])
+		assert(!(key in staged), staged.name + ' ' + key);
 	const [p] = JSON.parse(npm(cwd, 'pack', '--json', '--pack-destination', output));
 	const paths = p.files.map((f) => f.path);
 	assert(!paths.some((x) => /^(tests|benchmarks|node_modules|\.cache)\/|\.(wasm|se1|bsp)$/.test(x)), p.name);
+	for (const file of ['README.md', ...notices]) assert(paths.includes(file), p.name + ' lacks ' + file);
 	const archive = resolve(output, p.filename);
 	manifest.push({
 		name: p.name,
+		version: staged.version,
+		license: staged.license,
 		filename: p.filename,
 		bytes: p.size,
 		raw: p.unpackedSize,
@@ -38,7 +45,76 @@ function pack(cwd) {
 	});
 	return { paths, archive };
 }
-const full = pack('.');
+// The root stays private. Only the staged copies carry publishable metadata.
+const { files: _files, devDependencies: _dev, scripts: _scripts, private: isPrivate, ...rootMeta } = pkg;
+assert.equal(isPrivate, true, 'Root package must be private');
+const codeLicense = 'GPL-3.0-only';
+const starLicense = pkg.license;
+assert.match(starLicense, /^\(?GPL-3\.0-only AND CC-BY-SA-4\.0\)?$/, 'Root license must cover the star catalog');
+const publishConfig = { access: 'public', registry: 'https://registry.npmjs.org/' };
+const meta = { ...rootMeta, publishConfig };
+const coreName = 'sizuste-ephemeris-core';
+// Each usage expression must run with core and the listed packs. The smoke tests check this.
+const details = {
+	motion: ['Geocentric planetary series and station corrections', 'positionTT(2451545, 1).lon'],
+	orbits: ['Heliocentric planetary vectors and orbital elements', 'heliocentricTT(2451545, 4).position'],
+	sky: ['Earth orientation, solar limb and lunar eclipse tables', 'siderealTimeUT(2451545, 0)'],
+	stars: ['Star catalog adapted from HYG v4.1 and stellar corrections', "fixedStarTT(2451545, 'Spica').ra"],
+	minor: ['Minor planets 5, 6, 7, 10, 16 and 433 for 1900–2100', 'asteroidTT(2451545, 433).lon'],
+	minor26: ['Minor planets 8, 9, 11, 12, 15, 19, 29 and 52 for 1900–2100', 'asteroidTT(2451545, 8).lon'],
+	history28: ['Compact planetary longitudes for 1800–1899', 'historicalLongitudeTT(2400000, 0).lon'],
+	future29: ['Compact planetary longitudes for 2101–2198', 'futureLongitudeTT(2500000, 0).lon'],
+	rates29: ['Daily Mercury–Pluto grids for 1800–1899 and 2101–2198', 'futureStationsTT(2, 2500000, 2500365)'],
+	orientation29: ['Earth orientation for houses in 1800–1899', 'historicalHousesUT(2400000, 5, 40, 20).cusps'],
+	rotation30: ['Earth orientation for houses in 2101–2198', 'futureHousesUT(2500000, 100, 40, 20).cusps'],
+	windows30: [
+		'Six-hour planetary samples near solar conjunctions',
+		'preciseLongitudeTT(2400000, 2).lon',
+		['rates29']
+	],
+	minor30: ['Ceres, Pallas, Juno, Vesta and Chiron for 1800–1899 and 2101–2198', 'extendedMinorTT(2400000, 1).lon'],
+	nodes31: ['True and mean lunar nodes for 1800–1899 and 2101–2198', 'extendedNodeTT(2400000).lon']
+};
+assert.deepEqual(Object.keys(details).sort(), Object.keys(packs).sort());
+function readme(dir, name, description, groups, usage, license, note) {
+	const install = [coreName, ...groups.map((g) => 'sizuste-data-' + g)].map((n) => n + '@' + pkg.version).join(' ');
+	writeFileSync(
+		resolve(dir, 'README.md'),
+		`# ${name}
+
+${description}.
+
+## Install
+
+Requires Node.js 24 or newer. Keep every Sizuste package at the same version.
+
+\`\`\`sh
+npm install --save-exact ${install}
+\`\`\`
+
+## Usage
+
+\`\`\`js
+import { ${usage.match(/^\w+/)[0]} } from '${coreName}';
+console.log(${usage});
+\`\`\`
+
+${note}
+
+## License
+
+${license}. See [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), [star data](data/STARS.md) and [provenance](docs/PROVENANCE.md).
+`
+	);
+}
+// Take the file list from the root allowlist without writing a second archive.
+const [listing] = JSON.parse(npm('.', 'pack', '--json', '--dry-run'));
+const source = listing.files.map((f) => f.path);
+const fullDir = resolve(temp, 'full');
+for (const file of source) if (file !== 'package.json') copy(fullDir, file);
+json(resolve(fullDir, 'package.json'), meta);
+const full = pack(fullDir);
+assert.deepEqual([...full.paths].sort(), [...source].sort());
 const coreDir = resolve(temp, 'core');
 const optional = new Set(
 	Object.values(packs)
@@ -60,9 +136,22 @@ const external = new Set(
 );
 for (const file of optional) assert.equal(full.paths.includes(file), !external.has(file), file);
 for (const file of full.paths) if (file !== 'package.json' && !optional.has(file)) copy(coreDir, file);
-const coreName = 'sizuste-ephemeris-core';
-const { files, devDependencies, scripts, ...meta } = pkg;
-json(resolve(coreDir, 'package.json'), { ...meta, name: coreName, private: true });
+const coreDescription = 'Compact offline Western and Vedic chart engine with optional Sizuste data packs';
+json(resolve(coreDir, 'package.json'), {
+	...meta,
+	name: coreName,
+	description: coreDescription,
+	license: codeLicense
+});
+readme(
+	coreDir,
+	coreName,
+	coreDescription,
+	[],
+	"bodyPosition(2451545, 'moon', 'tropical')",
+	codeLicense,
+	'Charts from 1900 to 2100 need no other package. Other calculations name the missing `sizuste-data-*` pack in the error. See the [API guide](docs/API.md).'
+);
 const core = pack(coreDir);
 assert(!core.paths.some((p) => optional.has(p)));
 const extras = {};
@@ -70,16 +159,48 @@ for (const [group, files] of Object.entries(packs)) {
 	const dir = resolve(temp, group);
 	const name = 'sizuste-data-' + group;
 	for (const f of files) copy(dir, 'data/' + f);
-	for (const notice of ['LICENSE', 'data/STARS.md', 'docs/PROVENANCE.md']) copy(dir, notice);
+	for (const notice of notices) copy(dir, notice);
+	const [summary, usage, needs = []] = details[group];
+	const description = summary + ' for Sizuste Ephemeris';
+	const license = group === 'stars' ? starLicense : codeLicense;
 	json(resolve(dir, 'package.json'), {
 		name,
-		private: true,
 		version: pkg.version,
+		description,
 		repository: pkg.repository,
-		license: group === 'stars' ? 'SEE LICENSE IN data/STARS.md' : pkg.license,
-		exports: { './data/*': './data/*' }
+		license,
+		exports: { './data/*': './data/*' },
+		publishConfig
 	});
+	readme(
+		dir,
+		name,
+		description,
+		[group, ...needs],
+		usage,
+		license,
+		external.has('data/' + files[0])
+			? `The full \`${pkg.name}@${pkg.version}\` package can replace core in the command above. Keep the listed data packs.`
+			: `The full \`${pkg.name}@${pkg.version}\` package already includes these tables.`
+	);
 	extras[group] = pack(dir).archive;
+}
+// Run each generated example with just its advertised dependencies. The full
+// integration tests below install many packs and could conceal a missing one.
+for (const group of ['core', ...Object.keys(packs)]) {
+	const dir = resolve(temp, 'example-' + group);
+	mkdirSync(dir);
+	json(resolve(dir, 'package.json'), { name: 'consumer', private: true, type: 'module' });
+	const text = readFileSync(resolve(temp, group, 'README.md'), 'utf8');
+	const names = text.match(/--save-exact (.+)/)[1].split(' ');
+	const archives = names.map((spec) => {
+		const entry = manifest.find((item) => item.name + '@' + item.version === spec);
+		assert(entry, spec);
+		return resolve(output, entry.filename);
+	});
+	npm(dir, 'install', ...archives);
+	const example = text.split('```js\n')[1].split('```')[0];
+	execFileSync(process.execPath, ['--input-type=module', '-e', example], { cwd: dir });
 }
 const { history28, minor26, rates29, future29, orientation29, minor30, windows30, rotation30, nodes31, ...bundled } =
 	extras;

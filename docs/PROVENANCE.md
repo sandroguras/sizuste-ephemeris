@@ -4,7 +4,9 @@ Repository audit, 2027-01-02, package version 0.1.0. This is an engineering inve
 
 Evidence is limited to this checkout, its local build output and the installed dev dependencies. Upstream terms were not fetched, so a link identifies a source and does not confirm its license. Tests, checksums and packaging were not run for this audit. Packages omit some linked files, so follow the relative links in the full repository.
 
-## Release blockers
+## Historical audit findings at 0.1.0
+
+See [Phase 32](#phase-32-distribution-review) for the current status.
 
 | # | Blocker | Evidence | Needed to close |
 | --- | --- | --- | --- |
@@ -65,14 +67,14 @@ There are no runtime npm dependencies. These license fields come from the lockfi
 - **Station fixture.** No script here writes [stations.json](../tests/fixtures/stations.json). Its fields match the output of [motion-reference.mjs](../scripts/ephemeris-lab/motion-reference.mjs), which picks station dates with Swiss and takes longitudes from Horizons. That origin is an inference.
 - **Other fixtures.** They hold Horizons samples, NASA rows, or values computed from Horizons, DE440s and ERFA by the reference scripts.
 
-## Package compatibility
+## Historical package compatibility at 0.1.0
 
 The `files` list now excludes tests, benchmarks and data generators. The [release script](../scripts/release.mjs) builds a full package, a core package and six data packs. It tests the full and core packages in clean consumer projects. A local manifest records 18.3 MB packed for the full package and 1.6 MB for core. This audit did not rerun the script.
 
 | Risk | Evidence | Status |
 | --- | --- | --- |
-| Release checks are not enforced | Neither [CI](../.github/workflows/verify.yml) nor `npm run verify` runs `pack:release` | A packaging regression can pass CI |
-| Split packs are for local installs only | The script marks core and the data packs `private` | npm will refuse to publish them as built. Ownership of the `sizuste-data-*` names is unknown |
+| Release checks | CI runs the archive checks and offline publication dry run after verify | Added by Phase 32 |
+| Publication controls | The source checkout is private to npm. Staged archives have public configuration | Publication is a separate operation |
 | The root entry is Node-only | [packs.mjs](../packs.mjs) uses `node:fs` and `node:crypto`. There is no `browser` export condition | Browser users need `./browser` or another subpath |
 | Narrow platform coverage | `engines` allows Node 24 and newer. CI uses 24.18.0 on Ubuntu | Newer versions, Windows and macOS are not covered by CI |
 | Narrow type coverage | [api.mts](../tests/api.mts) imports 3 of 10 code entry points, using NodeNext | Other entries and resolution modes are untested |
@@ -151,3 +153,17 @@ node scripts/start31.mts
 ```
 
 The limb study resamples Phase 30 epochs through the Horizons client and retains the fine longitude rows. Compare several finite-difference spacings before interpreting the tails. The Node timing harness rotates execution order, tests one date per interval and requires exact agreement for the original houses and 15 bodies.
+
+## Phase 32 distribution review
+
+The metadata and notice changes address the engineering portions of B1 and B2. The full and stars archives describe both licenses. The core and remaining packs exclude stars.json. All carry NOTICE.md, LICENSE, this inventory and data/STARS.md. The standalone browser file retains an SPDX banner and source URL. The HYG notice is pinned to the reviewed revision. The separate stellar.bin writer uses the ephemeris and Earth orientation inputs after the catalog export, independently of the HYG rows.
+
+For the imported chart paths, running `git shortlog -sn 744c514 -- <path>` in NatalView gave the following historical author counts. The account names reflect Git metadata only.
+
+| Paths under src/lib | Guras commits per file, in order | Claude commits per file |
+| --- | --- | --- |
+| astro/aspects.ts, astro/chart.ts, astro/ephemeris.ts | 3, 4, 8 | 1 each |
+| astro/format.ts, astro/glyphs.ts, astro/types.ts | 1, 3, 3 | 0 |
+| vedic/chart.ts, vedic/dasha.ts, vedic/drishti.ts, vedic/nakshatra.ts, vedic/types.ts | 2, 2, 1, 2, 2 | 0 |
+
+Before registry publication, confirm the authority to distribute the imported NatalView code and station material under GPL-3.0-only, and review redistribution terms for upstream inputs of the selected packs. The original NatalView revision contains AGPL text. File history, reproducible hashes and the new package notices alone cannot establish permission. The Phase 24 evidence above remains applicable.

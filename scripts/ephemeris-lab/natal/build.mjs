@@ -3,6 +3,9 @@ import { build } from 'esbuild';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { mkdirSync, copyFileSync } from 'node:fs';
+// Keep this text fixed, with no date or version, so that every build gives the same bytes.
+const banner =
+	'/*! Copyright Sandro Guras | SPDX-License-Identifier: GPL-3.0-only | https://github.com/sandroguras/sizuste-ephemeris */';
 mkdirSync('.cache/lab', { recursive: true });
 if (!process.argv.includes('--generated')) {
 	for (const file of ['natal.json', 'natal.bin']) copyFileSync('data/' + file, '.cache/lab/' + file);
@@ -22,6 +25,7 @@ for (const standalone of [true, false]) {
 		platform: 'browser',
 		minify: true,
 		metafile: true,
+		banner: standalone ? { js: banner } : {},
 		external: standalone ? [] : ['swisseph-wasm'],
 		outfile: '.cache/lab/' + (standalone ? 'standalone' : 'baseline') + '.mjs',
 		plugins: standalone

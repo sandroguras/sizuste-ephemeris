@@ -5,7 +5,7 @@ import { expand } from './engine.mjs';
 import { pathToFileURL } from 'node:url';
 export function paginate(meta, bytes) {
 	const { blocks, n, scale, orders, sizes, patchCount } = meta;
-	const pageSize = 255;
+	const pageSize = 306;
 	const plane = expand(meta, bytes);
 	const chunks = [],
 		pages = [];

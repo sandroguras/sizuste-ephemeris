@@ -1,15 +1,21 @@
 # Sizuste Ephemeris · სიზუსტე
 
 [![Verify](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml/badge.svg)](https://github.com/sandroguras/sizuste-ephemeris/actions/workflows/verify.yml)
-[![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
+[![Code license](https://img.shields.io/badge/code-GPL--3.0--only-blue)](LICENSE)
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-31-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **26.10 ms** in desktop Chrome and 2,000 full charts took **81.15 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-32-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.90 ms** in desktop Chrome and 2,000 full charts took **82.95 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
+[npm packaging guide](docs/NPM.md) · Packages are in offline testing. Registry publication is pending.
+
 ## Quick start
+
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-ephemeris-0.32.0-rc.1.tgz`. Import from `sizuste-ephemeris` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+
+### From source
 
 Use Node.js 24 or newer. The repository includes the generated tables and the chart bundle. You can run the offline tests before installing any development tools.
 
@@ -47,6 +53,8 @@ console.log(events.length); // 6
 
 ## Browser
 
+Keep the module banner, [notices](NOTICE.md), [license](LICENSE) and corresponding source available when distributing a browser build.
+
 For faster cold startup run `npm ci --ignore-scripts` and `npm run build:browser`. Copy **standalone.mjs, natal.json and natal.bin** from `.cache/lab/` together to your served data directory. Plain `npm run build` and `npm run verify` reset that directory to the compact tables. Keep each pair of metadata and binary together.
 
 For the compact option serve [standalone.mjs](data/standalone.mjs), [natal.json](data/natal.json) and [natal.bin](data/natal.bin) from the same directory. Serve the module with a JavaScript MIME type. Enable Brotli or gzip for all three files. Initialize once, then reuse the engine synchronously. Cache the files locally for disconnected use.
@@ -82,6 +90,21 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 32 npm preparation
+
+The private checkout produces 16 staged archives including the full engine, core engine and 14 optional packs. Each includes license notices. CI checks both installation layouts and runs an offline npm publication rehearsal. Read the [release guide](docs/NPM.md) and [outstanding provenance checks](docs/PROVENANCE.md#phase-32-distribution-review).
+
+### Phase 32 chart results
+
+The browser build uses 306 blocks per page. This reduces repeated page headers and prefix sums while preserving the original coefficients. With the new license banner the Brotli payload is **1,401,467 bytes** against **2,089,987** for Swiss WASM, down 9,815 bytes from Phase 31. Across 7,395 held-out JPL longitudes median error remains **0.00242″** vs **0.10835″** for the recorded Swiss baseline.
+
+[Chrome medians](benchmarks/browser32.json) in milliseconds, Sizuste / Swiss WASM. There are 30 fresh contexts per engine per profile. Cold includes the first chart. Each warm batch contains 2,000 charts. These tests exclude optional packs.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.90 / 41.80 | 82.95 / 190.10 | 52.45 / 130.35 |
+| 4× CPU slowdown | 47.95 / 82.10 | 346.20 / 812.80 | 220.85 / 557.95 |
 
 ## Phase 31 extended lunar nodes and aspects
 
@@ -350,7 +373,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.31.0.tgz ./sizuste-data-motion-0.31.0.tgz
+npm install --offline ./sizuste-ephemeris-core-0.32.0-rc.1.tgz ./sizuste-data-motion-0.32.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
