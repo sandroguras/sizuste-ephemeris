@@ -63,7 +63,9 @@ export function findMutualOccultations(a: number, b: number, startTT: number, en
 
 export * from './coordinates.mjs';
 export { historicalTT, type HistoricalTT } from './historical-time.mjs';
-import { createHistory, createFuture, createDaily } from './history.mjs';
+import { createFutureHouses } from './future-houses.mjs';
+import { createSolarWindow } from './solar-window.mjs';
+import { createHistory, createFuture, createDaily, createExtendedMinor } from './history.mjs';
 import { createHistoricalHouses } from './historical-houses.mjs';
 import { extendedStations } from './extended-stations.mjs';
 export type { ExtendedStation } from './extended-stations.mjs';
@@ -91,6 +93,23 @@ export function historicalStationsTT(id: number, startTT: number, endTT: number)
 export function futureStationsTT(id: number, startTT: number, endTT: number) {
 	if (startTT < 2488434.5 || endTT > 2524228.5) throw RangeError('Unsupported future interval');
 	return extendedStations(dailyLongitudeTT, id, startTT, endTT);
+}
+let futureHouses: ReturnType<typeof createFutureHouses> | undefined;
+export function futureHousesUT(...args: Parameters<ReturnType<typeof createFutureHouses>>) {
+	return (futureHouses ??= createFutureHouses(read('rotation30.bin')))(...args);
+}
+let minorPast: ReturnType<typeof createExtendedMinor> | undefined;
+let minorFuture: ReturnType<typeof createExtendedMinor> | undefined;
+export function extendedMinorTT(jdTT: number, id: number) {
+	if (jdTT >= 2378527.5 && jdTT < 2415020.5)
+		return (minorPast ??= createExtendedMinor(read('past-minor30.bin'), 'past'))(jdTT, id);
+	if (jdTT >= 2488434.5 && jdTT < 2524228.5)
+		return (minorFuture ??= createExtendedMinor(read('future-minor30.bin'), 'future'))(jdTT, id);
+	throw RangeError('Unsupported extended minor date');
+}
+let preciseModel: ReturnType<typeof createSolarWindow> | undefined;
+export function preciseLongitudeTT(jdTT: number, id: number) {
+	return (preciseModel ??= createSolarWindow(read('windows30.bin'), dailyLongitudeTT))(jdTT, id);
 }
 let historicalModel: ReturnType<typeof createHistory> | undefined;
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
@@ -434,3 +453,4 @@ export function heliacalVisibilityUT(
 ) {
 	return observing(target, site, options).search(start, event, typeof target === 'object');
 }
+export { extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';

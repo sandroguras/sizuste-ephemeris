@@ -1,0 +1,757 @@
+{
+  "method": {
+    "reference": "tests/fixtures/stations30.json (JPL)",
+    "toleranceDays": 2,
+    "p95": "nearest rank",
+    "sizuste": "historicalStationsTT and futureStationsTT over each full period",
+    "swiss": "flag 258, speed sign every 5 days, bisection to adjacent doubles",
+    "checkedSwissCalls": 235375
+  },
+  "history": {
+    "aggregate": {
+      "sizuste": {
+        "reference": 1819,
+        "found": 1819,
+        "matched": 1819,
+        "missing": [],
+        "extra": [],
+        "absoluteSeconds": {
+          "median": 1.6542255878448486,
+          "p95": 80.14947474002838,
+          "max": 210.29115468263626
+        }
+      },
+      "swiss": {
+        "reference": 1819,
+        "found": 1819,
+        "matched": 1819,
+        "missing": [],
+        "extra": [],
+        "absoluteSeconds": {
+          "median": 7.811947166919708,
+          "p95": 1604.2751848697662,
+          "max": 4906.512030959129
+        }
+      }
+    },
+    "bodies": {
+      "Mercury": {
+        "sizuste": {
+          "reference": 630,
+          "found": 630,
+          "matched": 630,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.0742502510547638,
+            "p95": 0.20257383584976196,
+            "max": 0.3300324082374573
+          }
+        },
+        "swiss": {
+          "reference": 630,
+          "found": 630,
+          "matched": 630,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.149526447057724,
+            "p95": 0.6939411163330078,
+            "max": 1.2802183628082275
+          }
+        }
+      },
+      "Venus": {
+        "sizuste": {
+          "reference": 124,
+          "found": 124,
+          "matched": 124,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.16215965151786804,
+            "p95": 0.4471108317375183,
+            "max": 0.6290853023529053
+          }
+        },
+        "swiss": {
+          "reference": 124,
+          "found": 124,
+          "matched": 124,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.7306739687919617,
+            "p95": 3.19889634847641,
+            "max": 4.443790018558502
+          }
+        }
+      },
+      "Mars": {
+        "sizuste": {
+          "reference": 94,
+          "found": 94,
+          "matched": 94,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.5561627447605133,
+            "p95": 1.7925873398780823,
+            "max": 2.044004201889038
+          }
+        },
+        "swiss": {
+          "reference": 94,
+          "found": 94,
+          "matched": 94,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 2.060660719871521,
+            "p95": 6.006726622581482,
+            "max": 7.606154680252075
+          }
+        }
+      },
+      "Jupiter": {
+        "sizuste": {
+          "reference": 183,
+          "found": 183,
+          "matched": 183,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 79.43501472473145,
+            "p95": 184.34468507766724,
+            "max": 210.29115468263626
+          }
+        },
+        "swiss": {
+          "reference": 183,
+          "found": 183,
+          "matched": 183,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 128.31457257270813,
+            "p95": 326.83230489492416,
+            "max": 409.4133898615837
+          }
+        }
+      },
+      "Saturn": {
+        "sizuste": {
+          "reference": 193,
+          "found": 193,
+          "matched": 193,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 4.523169994354248,
+            "p95": 11.831438541412354,
+            "max": 15.243127942085266
+          }
+        },
+        "swiss": {
+          "reference": 193,
+          "found": 193,
+          "matched": 193,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 157.54748582839966,
+            "p95": 232.1222573518753,
+            "max": 248.8843873143196
+          }
+        }
+      },
+      "Uranus": {
+        "sizuste": {
+          "reference": 197,
+          "found": 197,
+          "matched": 197,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 8.971506357192993,
+            "p95": 21.61364257335663,
+            "max": 32.79249966144562
+          }
+        },
+        "swiss": {
+          "reference": 197,
+          "found": 197,
+          "matched": 197,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 20.772287249565125,
+            "p95": 60.97742021083832,
+            "max": 86.50337308645248
+          }
+        }
+      },
+      "Neptune": {
+        "sizuste": {
+          "reference": 199,
+          "found": 199,
+          "matched": 199,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 14.387167990207672,
+            "p95": 35.10168045759201,
+            "max": 48.17849546670914
+          }
+        },
+        "swiss": {
+          "reference": 199,
+          "found": 199,
+          "matched": 199,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 100.20569264888763,
+            "p95": 180.01753091812134,
+            "max": 230.94016760587692
+          }
+        }
+      },
+      "Pluto": {
+        "sizuste": {
+          "reference": 199,
+          "found": 199,
+          "matched": 199,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 20.10844051837921,
+            "p95": 50.14577507972717,
+            "max": 64.88832235336304
+          }
+        },
+        "swiss": {
+          "reference": 199,
+          "found": 199,
+          "matched": 199,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 1490.335388481617,
+            "p95": 3567.6475569605827,
+            "max": 4906.512030959129
+          }
+        }
+      }
+    }
+  },
+  "future": {
+    "aggregate": {
+      "sizuste": {
+        "reference": 1786,
+        "found": 1786,
+        "matched": 1786,
+        "missing": [],
+        "extra": [],
+        "absoluteSeconds": {
+          "median": 1.3822294771671295,
+          "p95": 67.58933365345001,
+          "max": 205.51608502864838
+        }
+      },
+      "swiss": {
+        "reference": 1786,
+        "found": 1786,
+        "matched": 1786,
+        "missing": [],
+        "extra": [],
+        "absoluteSeconds": {
+          "median": 6.750737875699997,
+          "p95": 1678.2100081443787,
+          "max": 4188.648614287376
+        }
+      }
+    },
+    "bodies": {
+      "Mercury": {
+        "sizuste": {
+          "reference": 618,
+          "found": 618,
+          "matched": 618,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.07169544696807861,
+            "p95": 0.2113446593284607,
+            "max": 0.37280023097991943
+          }
+        },
+        "swiss": {
+          "reference": 618,
+          "found": 618,
+          "matched": 618,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.14677047729492188,
+            "p95": 0.60100257396698,
+            "max": 1.5599995851516724
+          }
+        }
+      },
+      "Venus": {
+        "sizuste": {
+          "reference": 122,
+          "found": 122,
+          "matched": 122,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.16181766986846924,
+            "p95": 0.4761993885040283,
+            "max": 0.6590992212295532
+          }
+        },
+        "swiss": {
+          "reference": 122,
+          "found": 122,
+          "matched": 122,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.7051058113574982,
+            "p95": 3.2840698957443237,
+            "max": 3.795875608921051
+          }
+        }
+      },
+      "Mars": {
+        "sizuste": {
+          "reference": 92,
+          "found": 92,
+          "matched": 92,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.47428831458091736,
+            "p95": 1.5290603041648865,
+            "max": 1.8290385603904724
+          }
+        },
+        "swiss": {
+          "reference": 92,
+          "found": 92,
+          "matched": 92,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 1.3755105435848236,
+            "p95": 5.981782078742981,
+            "max": 7.653267681598663
+          }
+        }
+      },
+      "Jupiter": {
+        "sizuste": {
+          "reference": 180,
+          "found": 180,
+          "matched": 180,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 67.49790385365486,
+            "p95": 193.7190055847168,
+            "max": 205.51608502864838
+          }
+        },
+        "swiss": {
+          "reference": 180,
+          "found": 180,
+          "matched": 180,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 126.49474740028381,
+            "p95": 324.7822657227516,
+            "max": 436.44788414239883
+          }
+        }
+      },
+      "Saturn": {
+        "sizuste": {
+          "reference": 190,
+          "found": 190,
+          "matched": 190,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 3.8489028811454773,
+            "p95": 10.95375269651413,
+            "max": 17.014633119106293
+          }
+        },
+        "swiss": {
+          "reference": 190,
+          "found": 190,
+          "matched": 190,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 150.36653503775597,
+            "p95": 229.85894232988358,
+            "max": 268.3519944548607
+          }
+        }
+      },
+      "Uranus": {
+        "sizuste": {
+          "reference": 193,
+          "found": 193,
+          "matched": 193,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 8.22526216506958,
+            "p95": 22.052867710590363,
+            "max": 35.80688685178757
+          }
+        },
+        "swiss": {
+          "reference": 193,
+          "found": 193,
+          "matched": 193,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 17.635872960090637,
+            "p95": 53.29301208257675,
+            "max": 72.90075123310089
+          }
+        }
+      },
+      "Neptune": {
+        "sizuste": {
+          "reference": 195,
+          "found": 195,
+          "matched": 195,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 12.363320589065552,
+            "p95": 35.57792007923126,
+            "max": 51.273831725120544
+          }
+        },
+        "swiss": {
+          "reference": 195,
+          "found": 195,
+          "matched": 195,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 89.522185921669,
+            "p95": 176.01083368062973,
+            "max": 242.16332137584686
+          }
+        }
+      },
+      "Pluto": {
+        "sizuste": {
+          "reference": 196,
+          "found": 196,
+          "matched": 196,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 20.733019709587097,
+            "p95": 54.9028605222702,
+            "max": 67.3249214887619
+          }
+        },
+        "swiss": {
+          "reference": 196,
+          "found": 196,
+          "matched": 196,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 1550.7656179368496,
+            "p95": 3682.5544372200966,
+            "max": 4188.648614287376
+          }
+        }
+      }
+    }
+  },
+  "both": {
+    "aggregate": {
+      "sizuste": {
+        "reference": 3605,
+        "found": 3605,
+        "matched": 3605,
+        "missing": [],
+        "extra": [],
+        "absoluteSeconds": {
+          "median": 1.475389301776886,
+          "p95": 73.32613617181778,
+          "max": 210.29115468263626
+        }
+      },
+      "swiss": {
+        "reference": 3605,
+        "found": 3605,
+        "matched": 3605,
+        "missing": [],
+        "extra": [],
+        "absoluteSeconds": {
+          "median": 7.076847553253174,
+          "p95": 1632.060831785202,
+          "max": 4906.512030959129
+        }
+      }
+    },
+    "bodies": {
+      "Mercury": {
+        "sizuste": {
+          "reference": 1248,
+          "found": 1248,
+          "matched": 1248,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.07288232445716858,
+            "p95": 0.2105802297592163,
+            "max": 0.37280023097991943
+          }
+        },
+        "swiss": {
+          "reference": 1248,
+          "found": 1248,
+          "matched": 1248,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.14815852046012878,
+            "p95": 0.6368905305862427,
+            "max": 1.5599995851516724
+          }
+        }
+      },
+      "Venus": {
+        "sizuste": {
+          "reference": 246,
+          "found": 246,
+          "matched": 246,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.16181766986846924,
+            "p95": 0.47366470098495483,
+            "max": 0.6590992212295532
+          }
+        },
+        "swiss": {
+          "reference": 246,
+          "found": 246,
+          "matched": 246,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.719267874956131,
+            "p95": 3.2840698957443237,
+            "max": 4.443790018558502
+          }
+        }
+      },
+      "Mars": {
+        "sizuste": {
+          "reference": 186,
+          "found": 186,
+          "matched": 186,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 0.523674488067627,
+            "p95": 1.673617959022522,
+            "max": 2.044004201889038
+          }
+        },
+        "swiss": {
+          "reference": 186,
+          "found": 186,
+          "matched": 186,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 1.8527761101722717,
+            "p95": 5.981782078742981,
+            "max": 7.653267681598663
+          }
+        }
+      },
+      "Jupiter": {
+        "sizuste": {
+          "reference": 363,
+          "found": 363,
+          "matched": 363,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 72.98552244901657,
+            "p95": 191.7263388633728,
+            "max": 210.29115468263626
+          }
+        },
+        "swiss": {
+          "reference": 363,
+          "found": 363,
+          "matched": 363,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 127.47088372707367,
+            "p95": 326.83230489492416,
+            "max": 436.44788414239883
+          }
+        }
+      },
+      "Saturn": {
+        "sizuste": {
+          "reference": 383,
+          "found": 383,
+          "matched": 383,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 4.137696325778961,
+            "p95": 11.560709774494171,
+            "max": 17.014633119106293
+          }
+        },
+        "swiss": {
+          "reference": 383,
+          "found": 383,
+          "matched": 383,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 153.93173396587372,
+            "p95": 231.8356767296791,
+            "max": 268.3519944548607
+          }
+        }
+      },
+      "Uranus": {
+        "sizuste": {
+          "reference": 390,
+          "found": 390,
+          "matched": 390,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 8.583799749612808,
+            "p95": 21.877773106098175,
+            "max": 35.80688685178757
+          }
+        },
+        "swiss": {
+          "reference": 390,
+          "found": 390,
+          "matched": 390,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 19.16917786002159,
+            "p95": 57.51165747642517,
+            "max": 86.50337308645248
+          }
+        }
+      },
+      "Neptune": {
+        "sizuste": {
+          "reference": 394,
+          "found": 394,
+          "matched": 394,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 13.485141098499298,
+            "p95": 35.54118722677231,
+            "max": 51.273831725120544
+          }
+        },
+        "swiss": {
+          "reference": 394,
+          "found": 394,
+          "matched": 394,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 93.90130117535591,
+            "p95": 179.5836165547371,
+            "max": 242.16332137584686
+          }
+        }
+      },
+      "Pluto": {
+        "sizuste": {
+          "reference": 395,
+          "found": 395,
+          "matched": 395,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 20.610831677913666,
+            "p95": 52.34600454568863,
+            "max": 67.3249214887619
+          }
+        },
+        "swiss": {
+          "reference": 395,
+          "found": 395,
+          "matched": 395,
+          "missing": [],
+          "extra": [],
+          "absoluteSeconds": {
+            "median": 1538.1704539060593,
+            "p95": 3592.027871310711,
+            "max": 4906.512030959129
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "workload": "All eight bodies over both periods, warm, each engine with its own search",
+    "node": "v24.18.0",
+    "platform": "darwin-arm64",
+    "rounds": 6,
+    "order": "alternating",
+    "sizuste": {
+      "medianMs": 237.83916699999986,
+      "minMs": 235.00933299999997,
+      "maxMs": 250.15404200000012,
+      "ms": [
+        237.7774169999998,
+        237.90091699999994,
+        235.00933299999997,
+        236.01937499999985,
+        238.06825000000026,
+        250.15404200000012
+      ]
+    },
+    "swiss": {
+      "medianMs": 1608.999229000001,
+      "minMs": 1593.6005829999995,
+      "maxMs": 1624.7211660000003,
+      "ms": [
+        1620.5560840000003,
+        1624.7211660000003,
+        1594.1077910000004,
+        1593.6005829999995,
+        1597.6759170000005,
+        1620.3225410000014
+      ]
+    }
+  }
+}

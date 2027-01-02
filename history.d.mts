@@ -32,4 +32,19 @@ export declare function createFuture(bytes: Uint8Array): (jdTT: number, id: numb
 };
 /** Daily Mercury–Pluto tables for rate and station calculations. */
 export declare function createDaily(bytes: Uint8Array, period: 'past' | 'future'): Reader;
+/**
+ * Create a longitude reader from the contents of past-minor30.bin or future-minor30.bin.
+ *
+ * The reader takes a TT Julian date in [2378527.5, 2415020.5) for 'past' or
+ * [2488434.5, 2524228.5) for 'future', and a minor planet number: 1 (Ceres),
+ * 2 (Pallas), 3 (Juno), 4 (Vesta) or 2060 (Chiron). These numbers are not the
+ * body IDs of createHistory. The result has the same form.
+ *
+ * @throws RangeError for an invalid period, malformed data or incomplete coverage.
+ * The reader throws RangeError for an unsupported date or body.
+ */
+export declare function createExtendedMinor(bytes: Uint8Array, period: 'past' | 'future'): (jdTT: number, id: number) => {
+    lon: number;
+    speed: number;
+};
 export {};

@@ -112,3 +112,26 @@ Use Node 24 and run `node scripts/history28.mts --fetch` with an empty history c
 [Future tables](../scripts/future29.mts) reuse Phase 28's JPL Horizons observer settings, with the same 373-day comparison series and midnight input grids beginning in 2100. [Daily grids](../scripts/daily29.mts) cover planet centers 199 through 999. They are a separate download for precision rates and station searches. Use Node 24, run both scripts with `--fetch` for missing inputs, and check the hashes before replacing committed tables.
 
 Run `uv run --python 3.12 --with pyerfa==2.0.1.5 --with numpy==2.6.0 python scripts/orientation29.py` for the two Earth orientation corrections and test angles. Run `npm run compile`, then `node scripts/reference29.mts` for the independent JPL samples (network required for a cold cache) and `node scripts/check29.mts` for the comparison. Station candidates are selected from the compact model at evenly spaced event indices, rounded to the nearest hour. JPL longitudes sampled three hours apart are unwrapped and fitted with a quartic for reference derivatives and zeroes. Ordinary velocity epochs are separate. The reference uses the same underlying Horizons source, with different sampling. Quantization matters for slow planets. This is a timing comparison conditional on the sampled events, not an independent census of all stations.
+
+## Phase 30 reference generation
+
+The independent station search starts with JPL Horizons geocentric apparent longitudes on a three-day noon grid, separate from the midnight model. The reference generator detects changes in signed motion, refines each bracket with fresh samples and solves for a zero of the fitted polynomial's derivative. Both engines search the full intervals without seeing the reference dates. The comparison pairs by body and new direction within two days. Agreement is with the sampled Horizons model. The finite reference cadence and rounded longitudes limit inference about very slow or short-lived reversals.
+
+The minor tables reuse cached NatalView requests for numbered objects at four-day intervals, with separate 373-day comparison requests. Future houses use the same IAU 2006/2000A formulas as historical houses and a separately generated ERFA table. This tests the geometric model given UT1 and TT. It does not predict future Earth rotation.
+
+The velocity windows are selected from Sun–planet longitude crossings on daily grids without reading error fixtures. Each includes 49 Horizons samples at six-hour intervals. A degree-nine local polynomial supplies longitudes and derivatives within four days of the center. A smooth transition with its own derivative blends back to the daily evaluator between days four and five. The separate conjunction test takes one off-grid epoch near every eighth window per body, including blend regions. Reference rates use a five-sample central difference at three-hour spacing.
+
+From the repository root with Node 24, run the following to refresh inputs and reports. Missing samples are fetched from JPL and cached. Recheck the manifest and upstream solution identifiers when refreshing. The comparison scripts use Swiss WASM only in development where needed.
+
+```sh
+npm run compile
+node scripts/grid30.mts --fetch
+node scripts/stations30.mts
+node scripts/minor30.mts --fetch
+uv run --python 3.12 --with pyerfa==2.0.1.5 --with numpy==2.6.0 python scripts/rotation30.py
+node scripts/windows30.mts
+node scripts/velocity30.mts
+node scripts/check30.mts
+node scripts/census30.mts
+npm run bench:gate
+```

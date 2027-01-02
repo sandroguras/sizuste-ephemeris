@@ -58,6 +58,7 @@ export declare function findMutualOccultations(a: number, b: number, startTT: nu
 }[];
 export * from './coordinates.mjs';
 export { historicalTT, type HistoricalTT } from './historical-time.mjs';
+import { createFutureHouses } from './future-houses.mjs';
 import { createHistoricalHouses } from './historical-houses.mjs';
 export type { ExtendedStation } from './extended-stations.mjs';
 export declare function historicalHousesUT(...args: Parameters<ReturnType<typeof createHistoricalHouses>>): {
@@ -77,6 +78,21 @@ export declare function dailyLongitudeTT(jdTT: number, id: number): {
 };
 export declare function historicalStationsTT(id: number, startTT: number, endTT: number): import("./extended-stations.mjs").ExtendedStation[];
 export declare function futureStationsTT(id: number, startTT: number, endTT: number): import("./extended-stations.mjs").ExtendedStation[];
+export declare function futureHousesUT(...args: Parameters<ReturnType<typeof createFutureHouses>>): {
+    asc: number;
+    mc: number;
+    vertex: number;
+    cusps: number[];
+    systemUsed: string;
+};
+export declare function extendedMinorTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};
+export declare function preciseLongitudeTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
 export declare function historicalLongitudeTT(jdTT: number, id: number): {
     lon: number;
@@ -445,3 +461,4 @@ export declare function heliacalVisibilityUT(start: number, target: VisibilityTa
     azimuth: number;
     magnitude: number;
 } | null;
+export { extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';

@@ -133,3 +133,26 @@ const mercury = futureStationsTT(2, 2500000, 2500365)
 ```
 
 The sample ΔT is illustrative. No time zone, civil-calendar reform or predicted Earth rotation model is implied.
+
+## Phase 30 extended tropical charts
+
+```ts
+import { extendedChartUT } from 'sizuste-ephemeris'
+
+const chart = extendedChartUT(2500000, 100, 40, 20, 'placidus')
+const { jdTT, houses, bodies } = chart
+```
+
+`extendedChartUT` takes UT1 Julian day, ΔT (TT minus UT1, seconds), geodetic latitude, east longitude and an optional system. The example uses an illustrative time offset. Supply your own ΔT, especially for future dates. UT1 and TT must both fall within one interval, 1800-02-01 through 1899-12-31 or 2101-01-01 through 2198-12-31. Use the existing chart API for standard dates.
+
+An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase name, tropical longitude in degrees, daily rate in degrees per TT day, retrograde flag and house number. A longitude exactly on a cusp belongs to the house starting there. Ambiguous partitions return null for house membership. Inspect `houses.systemUsed` for polar fallback. This snapshot excludes aspects, nodes, sidereal modes and birth-time conversion.
+
+| Call | Data needed alongside either npm archive |
+| --- | --- |
+| `extendedMinorTT` with (jdTT, id) for Ceres (1), Pallas (2), Juno (3), Vesta (4), Chiron (2060) | minor30 |
+| `futureHousesUT` with (jdUT1, deltaTSeconds, lat, lon, system) | rotation30 |
+| `preciseLongitudeTT` with (jdTT, id) for Mercury through Pluto (2–9) | rates29 and windows30 |
+| Historical chart | history28, orientation29, rates29, windows30, minor30 |
+| Future chart | future29, rotation30, rates29, windows30, minor30 |
+
+Use the `sizuste-data-` prefix for archive names. The Git checkout contains the tables. For applications supplying their own bytes, `createExtendedMinor` in `sizuste-ephemeris/history` takes a minor table and `'past'` or `'future'`. The root APIs read only the period requested. The standard browser build never requests these packs.
