@@ -7,9 +7,9 @@ import minor from './fixtures/minor.json' with { type: 'json' };
 const rad = Math.PI / 180;
 const delta = (a, b) => ((a - b + 540) % 360) - 180;
 const mas = (a, b, c, d) => Math.hypot(delta(a, c) * Math.cos(b * rad), b - d) * 3600000;
-test('566 HYG entries and stable identifiers, including duplicate names', () => {
+test('1784 HYG entries and stable identifiers, including duplicate names', () => {
 	const rows = starCatalog();
-	assert.equal(Object.keys(rows).length, 566);
+	assert.equal(Object.keys(rows).length, 1784);
 	for (const row of Object.values(rows)) {
 		const p = fixedStarTT(2451545, row);
 		assert.ok(p.ra >= 0 && p.ra < 360 && Math.abs(p.dec) <= 90 && Number.isFinite(p.lon + p.lat));
@@ -76,9 +76,32 @@ test('additional minor planets match off-grid Horizons directions and distances'
 		}
 		for (const t of [2415020.5, 2488434.49]) assert.ok(Number.isFinite(asteroidTT(t, id).lon));
 	}
-	for (const id of [1, 0, 8, '5', '__proto__']) assert.throws(() => asteroidTT(2451545, id), RangeError);
+	for (const id of [1, 0, 13, '5', '__proto__']) assert.throws(() => asteroidTT(2451545, id), RangeError);
 	for (const t of [NaN, 2415020, 2488434.5]) {
 		assert.throws(() => fixedStarTT(t, 'Vega'), RangeError);
 		assert.throws(() => asteroidTT(t, 5), RangeError);
+	}
+});
+
+test('new catalog stars match ERFA at 288 epochs, including high proper motions', async () => {
+	const { default: cases } = await import('./fixtures/stars26.json', { with: { type: 'json' } });
+	assert.equal(cases.length, 288);
+	assert.equal(new Set(cases.map(([key]) => key)).size, 32);
+	const xyz = (ra, dec) => [
+		Math.cos(dec * rad) * Math.cos(ra * rad),
+		Math.cos(dec * rad) * Math.sin(ra * rad),
+		Math.sin(dec * rad)
+	];
+	for (const [key, t, a, b, c, d] of cases) {
+		const row = starCatalog()[key];
+		assert(row.mag > 3.5 && row.mag <= 5);
+		const p = fixedStarTT(t, key);
+		const q = fixedStarTT(t, { ...row, pmRa: 0, pmDec: 0, radialVelocity: 0 });
+		const x = xyz(p.ra, p.dec),
+			y = xyz(q.ra, q.dec),
+			u = xyz(a, b),
+			v = xyz(c, d);
+		assert(mas(p.ra, p.dec, a, b) < 0.01, key);
+		assert((Math.hypot(...x.map((z, i) => z - y[i] - u[i] + v[i])) * 3600000) / rad < 0.0001, key);
 	}
 });

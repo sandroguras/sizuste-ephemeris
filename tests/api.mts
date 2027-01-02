@@ -40,3 +40,8 @@ const track: SolarPath | null = solarPathUT(2460409.26, 2, { limbs: 'traditional
 const coverage: number | undefined = solarMapUT(2460409.26, [site])[0]?.maximumVisible?.obscuration;
 // @ts-expect-error Unknown limb conventions are not supported.
 solarPathUT(2460409.26, 2, { limbs: 'other' });
+import { lookupStar, asteroidTT } from 'sizuste-ephemeris';
+const canonical: string = lookupStar('HIP 32349').key;
+const floraDistance: number = asteroidTT(2451545, 8).distance;
+// @ts-expect-error Catalog numbers need a namespace, e.g. HIP 32349.
+lookupStar(32349);

@@ -45,14 +45,15 @@ const optional = new Set(
 		.flat()
 		.map((f) => 'data/' + f)
 );
-for (const file of optional) assert(full.paths.includes(file), file);
+const external = new Set(packs.minor26.map((f) => 'data/' + f));
+for (const file of optional) assert.equal(full.paths.includes(file), !external.has(file), file);
 for (const file of full.paths) if (file !== 'package.json' && !optional.has(file)) copy(coreDir, file);
 const coreName = 'sizuste-ephemeris-core';
 const { files, devDependencies, scripts, ...meta } = pkg;
 json(resolve(coreDir, 'package.json'), { ...meta, name: coreName, private: true });
 const core = pack(coreDir);
 assert(!core.paths.some((p) => optional.has(p)));
-const extras = [];
+const extras = {};
 for (const [group, files] of Object.entries(packs)) {
 	const dir = resolve(temp, group);
 	const name = 'sizuste-data-' + group;
@@ -66,8 +67,9 @@ for (const [group, files] of Object.entries(packs)) {
 		license: group === 'stars' ? 'SEE LICENSE IN data/STARS.md' : pkg.license,
 		exports: { './data/*': './data/*' }
 	});
-	extras.push(pack(dir).archive);
+	extras[group] = pack(dir).archive;
 }
+const { minor26, ...bundled } = extras;
 const sample = `
  import assert from 'node:assert/strict';
  import * as s from 'PACKAGE';
@@ -88,6 +90,13 @@ const extended = `
  assert(Number.isFinite(s.fixedStarTT(2451545,'Spica').ra));
  assert(Number.isFinite(s.asteroidTT(2451545,433).lon));
 `;
+const ids26 = packs.minor26.map((f) => Number(f.match(/\d+/)[0]));
+const missing26 = `
+ for(const id of ${JSON.stringify(ids26)})assert.throws(()=>s.asteroidTT(2451545,id),/sizuste-data-minor26/);
+`;
+const installed26 = `
+ for(const id of ${JSON.stringify(ids26)})assert(Number.isFinite(s.asteroidTT(2451545,id).lon));
+`;
 for (const [name, archive] of [
 	[pkg.name, full.archive],
 	[coreName, core.archive]
@@ -102,9 +111,12 @@ for (const [name, archive] of [
 		});
 	if (name === coreName) {
 		run('assert.throws(()=>s.positionTT(2451545,1),/sizuste-data-motion/);');
-		npm(dir, 'install', ...extras);
+		npm(dir, 'install', ...Object.values(bundled));
 	}
-	run(extended);
+	// Everything else must work without the optional Phase 26 pack.
+	run(extended + missing26);
+	npm(dir, 'install', minor26);
+	run(extended + installed26);
 	const api = readFileSync('tests/api.mts', 'utf8').replaceAll(pkg.name, name);
 	writeFileSync(resolve(dir, 'api.mts'), api);
 	execFileSync(

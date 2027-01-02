@@ -61,3 +61,18 @@ const cities = solarMapUT(seed, [{ lat: 32.78, lon: -96.8 }])
 - The optional third argument accepts `{limbs: 'traditional', deltaTSeconds: 70.6}` for the April 2024 catalog comparison. The default uses the same mean radii as local contacts and the library clock. Traditional uses lunar radius 0.272281 equatorial Earth radii and solar semidiameter 959.63 arcseconds at 1 AU. The fixed TT−UT override applies to the path ephemeris for this event only.
 - `solarMapUT` accepts a UT seed and a site array, returning each site’s local circumstances in input order. A null entry is a geometric miss. Durations cover the entire overlap and the central phase, with separate horizon-clipped values. A hidden peak can still have a visible portion. `maximumVisible` uses the closest visible instant to the geometric peak. Obscuration is a fraction of solar disc area. The grazing flag marks a contact margin below two arcseconds. Local results use mean radii and the normal clock. These smooth-disc estimates omit terrain, weather and lunar topography.
 - Core installations need sky and motion data. See [the map generator](../scripts/path-map.mjs) for a regional grid and a finer corridor.
+
+## Catalog identifiers
+
+`lookupStar` returns a canonical HYG key and a read-only catalog row. The same resolver is used for fixed positions, occultations and visibility. Pass a string containing a name or a qualified identifier. Bare numbers are ambiguous across catalogs. Unknown or ambiguous keys raise RangeError.
+
+```ts
+import {lookupStar, fixedStarTT, asteroidTT} from 'sizuste-ephemeris'
+const sirius = lookupStar('HIP 32349')
+const spica = fixedStarTT(2451545, 'α Virginis')
+const flora = asteroidTT(2451545, 8)
+```
+
+The offline catalog includes 1,784 entries and 7,293 stored aliases. HYG, HIP, HD and HR numbers, Bayer letters and Flamsteed numbers work where the source supplies a unique match. Catalog names take precedence. Numbered components remain distinct. Use the HYG key to choose between ambiguous entries.
+
+The `stars` pack contains all catalog entries. Asteroid numbers 5, 6, 7, 10, 16 and 433 use the original `minor` pack. The eight additional asteroids (8, 9, 11, 12, 15, 19, 29 and 52) require the separate `sizuste-data-minor26` archive with either npm layout. A repository checkout includes both sets. Each calculation loads only the requested asteroid table.

@@ -1,6 +1,7 @@
 import type { Star } from './contracts.mjs';
 // SPDX-License-Identifier: GPL-3.0-only
 // Equatorial angles in degrees. Proper motions and parallax in milliarcseconds.
+const auPerYearKmS = 149597870.7 / (365.25 * 86400);
 const rad = Math.PI / 180,
 	mas = rad / 3600000;
 const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -20,7 +21,7 @@ function check(t: number, pad = 0) {
 	if (!Number.isFinite(t) || t < 2415020.5 - pad || t >= 2488434.5 + pad) throw RangeError('Unsupported TT date');
 }
 // Local degree-11 Lagrange interpolation, unwrapping angles around the center node.
-export function interpolate(data: DataView, x: number, n: number, angles = false) {
+export function interpolate(data: DataView, x: number, n: number, angles = false, angleScale = 5e6) {
 	const offset = Math.floor(x) - 5;
 	const result = Array<number>(n).fill(0);
 	for (let i = 0; i < 12; i++) {
@@ -30,24 +31,48 @@ export function interpolate(data: DataView, x: number, n: number, angles = false
 			let v = data.getInt32(((offset + i) * n + k) * 4, true);
 			if (angles && (k === 0 || k === 3)) {
 				const delta = v - data.getInt32(((offset + 5) * n + k) * 4, true);
-				if (delta > 9e8) v -= 18e8;
-				if (delta < -9e8) v += 18e8;
+				if (delta > 180 * angleScale) v -= 360 * angleScale;
+				if (delta < -180 * angleScale) v += 360 * angleScale;
 			}
 			result[k] += w * v;
 		}
 	}
 	return result;
 }
-export const asteroids = Object.freeze({ 5: 'Astraea', 6: 'Hebe', 7: 'Iris', 10: 'Hygiea', 16: 'Psyche', 433: 'Eros' });
+export const asteroids = Object.freeze({
+	5: 'Astraea',
+	6: 'Hebe',
+	7: 'Iris',
+	8: 'Flora',
+	9: 'Metis',
+	10: 'Hygiea',
+	11: 'Parthenope',
+	12: 'Victoria',
+	15: 'Eunomia',
+	16: 'Psyche',
+	19: 'Fortuna',
+	29: 'Amphitrite',
+	52: 'Europa',
+	433: 'Eros'
+});
 export function asteroidModel(id: number, bytes: Uint8Array) {
 	if (!Number.isInteger(id) || !Object.hasOwn(asteroids, id)) throw RangeError('Unsupported asteroid number');
+	// New tables map longitude and RA to signed degrees before rounding.
+	// Their 32-bit fields can therefore use twice the original angular scale.
+	const angularScale = [8, 9, 11, 12, 15, 19, 29, 52].includes(id) ? 1e7 : 5e6;
 	const step = id === 433 ? 1 : 2;
 	if (bytes.byteLength !== (73446 / step + 1) * 20) throw RangeError('Invalid asteroid table');
 	const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	return (t: number) => {
 		check(t);
-		const [l, b, r, a, d] = interpolate(data, (t - 2415004.5) / step, 5, true);
-		return { lon: norm(l / 5e6), lat: b / 5e6, distance: r / 1e8, ra: norm(a / 5e6), dec: d / 5e6 };
+		const [l, b, r, a, d] = interpolate(data, (t - 2415004.5) / step, 5, true, angularScale);
+		return {
+			lon: norm(l / angularScale),
+			lat: b / angularScale,
+			distance: r / 1e8,
+			ra: norm(a / angularScale),
+			dec: d / angularScale
+		};
 	};
 }
 function motion(row: Star, t: number, observer: number[]) {
@@ -65,7 +90,7 @@ function motion(row: Star, t: number, observer: number[]) {
 			(v, i) =>
 				v +
 				mas *
-					(years * (east[i] * pmRa + north[i] * pmDec + (v * parallax * radialVelocity) / 4.74047046) -
+					(years * (east[i] * pmRa + north[i] * pmDec + (v * parallax * radialVelocity) / auPerYearKmS) -
 						parallax * observer[i])
 		)
 	);

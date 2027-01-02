@@ -48,6 +48,7 @@
     "localLunarEclipseUT",
     "localOccultationUT",
     "localStarOccultationUT",
+    "lookupStar",
     "lunarContactsTT",
     "magnitudeTT",
     "meanToApparent",
@@ -75,14 +76,15 @@
     "visibilityUT"
   ],
   "declarations": {
-    "contracts.d.mts": "b2455c7796d4d7ee2c3de3689b8d96d0b7c994b1c49d18121aa54d885e3b7f20",
+    "catalog.d.mts": "260cd63273d809e11784c3586cc816b847b33bc82c76d0a977739160383ec32b",
+    "contracts.d.mts": "c017403bb325b670e73a17c1b62402b2bd021e42f7a507288bb7dfcdc081a6ee",
     "data/charts.d.mts": "c74f41e43819200121965ca107454bf93355d6323e54df09fd8504aceb07d7ee",
     "data/standalone.d.mts": "7daf3db4ae627cd6a4cbe61010154854399328f9cc51f9d9375af14c6e284de0",
     "eclipses.d.mts": "31f008e5f98b07c5cd401d0b7e3f203867ccbe168b462c4e94e8ac6e0274fe17",
     "elements.d.mts": "e6ce8ac2e68cb0d7585d0b39fe67927ef0fce3afa2dbbe535abeb1a7223eac4a",
     "events.d.mts": "465b721307b2ad29c2c13219baf84cb3b0cf3e6f420579f68090c2c776a6e9c7",
     "geometry.d.mts": "09edd474c0b0a2da3b41a2e8e02d5e2a7892492c19fe44136345cec2e84a552e",
-    "index.d.mts": "477f9fa3cd05f863bea5885d2c680c4deaa0e2c96c39f64e613eb26b4ff01754",
+    "index.d.mts": "15e90fea3081e694243c1076bfd1cf59a1e335cb6ee55e95c04988cacaa22e2c",
     "limbs.d.mts": "f89a793122e460692881f9fb598c4d5071e0a15440632b0381128e7e367a3aa2",
     "minimum.d.mts": "151081547d805084e9fb59923bfa5c501ef18f9d6336185c588f1a9ea0ca496c",
     "observer.d.mts": "7ca8cc3ceedae5b71b77693e6143bb43be3ce80038b072ec8d0e2becc123f114",
@@ -97,7 +99,7 @@
     "scripts/ephemeris-lab/stations.d.mts": "6e530c045bdac04611e7cbf2a3153ec670649fecd29676cf17ff2c544cd39d9d",
     "sidereal.d.mts": "eeb00f4820be7bca5971c626648555b3ba377cf760969bbde9a7aebba06ea883",
     "sky.d.mts": "5ac8517cda15738400899702a6dd95b856a52b499e7fa4c8c51c896e7403708c",
-    "stellar.d.mts": "0b72f17338dc8d10ab11ff879c2bab39d6ea1f1d5c775e88c173a6f0f683b6ed",
+    "stellar.d.mts": "bdb7608497e89ed2959b2ed8e1aff5237e3880805ff05a131e831bee13822ca9",
     "twilight.d.mts": "fbd29a843d3146841ba8652ff564a6cd85b285e2d91bd0ef078bfba5c2578d75",
     "visibility.d.mts": "1cdf6191fdbfc9ccd6ba2ea049956ef0e3d35439e6c1bf3b35e826a2a4a53298"
   }

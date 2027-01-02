@@ -53,29 +53,32 @@ export function asteroidTT(t, id) {
     return minor.get(id)(t);
 }
 let catalog, apparent;
-const byName = new Map();
+import { createLookup } from './catalog.mjs';
+let starKey;
 export function starCatalog() {
     if (!catalog)
-        catalog = Object.freeze(Object.fromEntries(Object.entries(metadata('stars')).map(([k, v]) => [k, Object.freeze(v)])));
+        catalog = Object.freeze(Object.fromEntries(Object.entries(metadata('stars')).map(([k, v]) => {
+            if (v.aliases)
+                Object.freeze(v.aliases);
+            return [k, Object.freeze(v)];
+        })));
     return catalog;
+}
+/** Resolve a name, HYG/HIP/HD/HR number, Bayer or Flamsteed designation. */
+export function lookupStar(query) {
+    if (typeof query !== 'string')
+        throw RangeError('Unknown star');
+    const rows = starCatalog();
+    starKey ??= createLookup(rows);
+    const key = starKey(query);
+    if (key === null)
+        throw RangeError('Unknown or ambiguous star');
+    return Object.freeze({ key, row: rows[key] });
 }
 function resolveStar(key) {
     if (typeof key === 'object' && key !== null)
         return key;
-    if (typeof key !== 'string')
-        throw RangeError('Unknown star');
-    const rows = starCatalog();
-    if (Object.hasOwn(rows, key))
-        return rows[key];
-    if (!byName.size)
-        for (const row of Object.values(rows)) {
-            const name = row.name.toLowerCase();
-            byName.set(name, byName.has(name) ? null : row);
-        }
-    const found = byName.get(key.toLowerCase());
-    if (!found)
-        throw RangeError('Unknown or ambiguous star');
-    return found;
+    return lookupStar(key).row;
 }
 export function fixedStarTT(t, key) {
     apparent ??= stellarModel(read('stellar.bin'));

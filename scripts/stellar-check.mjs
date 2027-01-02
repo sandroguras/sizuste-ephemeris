@@ -2,7 +2,7 @@
 import Swiss from 'swisseph-wasm';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { starCatalog, fixedStarTT, findStarOccultations, asteroidTT, asteroids } from '../index.mjs';
+import { starCatalog, fixedStarTT, findStarOccultations, asteroidTT } from '../index.mjs';
 import stars from '../tests/fixtures/stellar.json' with { type: 'json' };
 import events from '../tests/fixtures/stellar-occultations.json' with { type: 'json' };
 import minor from '../tests/fixtures/minor.json' with { type: 'json' };
@@ -94,7 +94,7 @@ function positions(native) {
 for (const native of [false, true]) console.log((report[native ? 'swiss' : 'sizuste'] = positions(native)));
 fs.mkdir('/sweph/ast0');
 mkdirSync('.cache/swiss16', { recursive: true });
-for (const id of Object.keys(asteroids)) {
+for (const id of minor.map(([id]) => String(id))) {
 	const file = 'se' + id.padStart(5, '0') + 's.se1',
 		path = '.cache/swiss16/' + file;
 	if (!existsSync(path)) {

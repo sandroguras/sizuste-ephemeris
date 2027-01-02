@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-25-chart-checks) transferred **1.41 MB** with Brotli. Median cold startup took **24.90 ms** in desktop Chrome and 2,000 full charts took **77.05 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-26-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.00 ms** in desktop Chrome and 2,000 full charts took **77.10 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -82,6 +82,37 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 26 catalogs
+
+The [star catalog](data/STARS.md) grows from 566 to **1,784 stars**, preserving the original entries and adding stars through visual magnitude 5.0. The [identifier API](docs/API.md#catalog-identifiers) accepts 7,293 stored aliases. For example, `lookupStar('HIP 32349')`, `lookupStar('α CMa')` and `lookupStar('9 CMa')` all identify Sirius. When multiple stars share an identifier, use the HYG key. The new TypeScript generators, importer and comparison harness are checked by `npm run test:catalog-types`.
+
+Eight additional numbered asteroids bring the extended list to **14**. Repository checkouts include every table. For either npm archive layout install `sizuste-data-minor26` separately for the eight new objects. Each table is read on first use. The [installation table](#installation-layouts-under-test) separates chart and optional downloads.
+
+### Phase 26 comparisons
+
+[Raw results](benchmarks/catalog26.json) · [Comparison code](scripts/check26.mts) · [Inputs and reproduction](data/STARS.md)
+
+| Median absolute difference in milliarcseconds | Sizuste | Swiss WASM |
+| --- | ---: | ---: |
+| Apparent direction against ERFA | 0.00149 | 0.55040 |
+| Motion displacement against ERFA | 0.000000166 | 0.00161 |
+| Asteroid direction against JPL Horizons | 0.13567 | 95.13003 |
+
+Both implementations received the same stellar inputs for 32 newly included stars at nine epochs, with a static twin for every moving star. This measures agreement with ERFA’s transformation of those inputs. It does not measure uncertainty in the HYG catalog. The signed-angle encoding doubles angular resolution within the original 20 bytes per sample. The asteroid comparison covers 2,114 shared epochs. Sizuste returned all 2,128 off-grid cases. The short Swiss tables stopped before 14 of them. Different orbital solutions can contribute to differences. Maximum paired asteroid discrepancies were 69.88 and 1,291.26 mas respectively.
+
+Warm median batches across 15 alternating rounds took 0.62 / 3.22 ms for 576 stellar calls and 0.59 / 19.19 ms for 2,114 asteroid positions (Sizuste / Swiss). The eight new tables total 5,875,840 raw bytes versus 1,019,172 for the shorter Swiss files. **Swiss has the smaller asteroid data set.** Neither is needed for a standard natal chart.
+
+### Phase 26 chart results
+
+[Chrome results](benchmarks/browser26.json) use 30 fresh contexts per engine per profile. Cold includes the first chart. Each warm run computes 2,000 charts. Values are median milliseconds, Sizuste / Swiss.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 25.00 / 39.30 | 77.10 / 178.80 | 46.95 / 122.80 |
+| 4× CPU slowdown | 42.65 / 72.05 | 313.35 / 723.00 | 192.00 / 497.05 |
+
+The paged chart still transfers 1,411,282 Brotli bytes against 2,089,987. Across 7,395 held-out longitudes the median error remained 0.00242″ against the [recorded Swiss result](benchmarks/chart-check.json) of 0.10835″. These checks cover the unchanged chart engine separately from the optional star and asteroid workloads.
 
 ## Phase 25 solar eclipse paths
 
@@ -179,7 +210,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 
 ### Installation layouts under test
 
-Local packing creates seven archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
+Local packing creates eight archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
 npm install --offline ./sizuste-ephemeris-core-0.1.0.tgz ./sizuste-data-motion-0.1.0.tgz
@@ -187,13 +218,14 @@ npm install --offline ./sizuste-ephemeris-core-0.1.0.tgz ./sizuste-data-motion-0
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste-ephemeris | 18.3 | All runtime tables |
-| sizuste-ephemeris-core | 1.6 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste-ephemeris | 18.4 | All tables except the Phase 26 asteroid extension |
+| sizuste-ephemeris-core | 1.66 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.32 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.80 | Heliocentric vectors |
 | sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
-| sizuste-data-stars | 4.59 | Stellar catalog and stellar corrections |
-| sizuste-data-minor | 5.09 | Six additional minor planets |
+| sizuste-data-stars | 4.68 | Stellar catalog and stellar corrections |
+| sizuste-data-minor | 5.09 | Six original minor planets |
+| sizuste-data-minor26 | 5.85 | Eight additional minor planets |
 
 The core package resolves external tables on demand and verifies each against the bundled checksum manifest. It never fetches packages. Composite events may require several packs. The normal Git installation remains self-contained. The browser download is measured separately from npm archives.
 
@@ -591,12 +623,12 @@ const spica = findStarOccultations('Spica', 2451544.5, 2462502.5);
 const eros = asteroidTT(2460310.5, 433);
 ```
 
-Use TT Julian days from 2415020.5 inclusive to 2488434.5 exclusive. The 566-entry [HYG catalog](data/STARS.md) accepts exact HYG IDs or unique names ignoring case. Supply a custom J2000 ICRS row with `ra` and `dec` in degrees, optional `pmRa` (including cos δ) and `pmDec` in milliarcseconds per Julian year, `parallax` in milliarcseconds and `radialVelocity` in km/s. Omitted motion terms default to zero.
+Use TT Julian days from 2415020.5 inclusive to 2488434.5 exclusive. The 1,784-entry [HYG catalog](data/STARS.md) accepts HYG keys, unique names and the [listed catalog aliases](docs/API.md#catalog-identifiers). Supply a custom J2000 ICRS row with `ra` and `dec` in degrees, optional `pmRa` (including cos δ) and `pmDec` in milliarcseconds per Julian year, `parallax` in milliarcseconds and `radialVelocity` in km/s. Omitted motion terms default to zero.
 
 - `propagateStar(row, jdTT)` advances the barycentric direction in fixed ICRS axes, including perspective from radial velocity. It assumes rectilinear motion.
 - `fixedStarTT(jdTT, keyOrRow)` returns apparent geocentric RA, declination, longitude and latitude in degrees of date. It includes parallax, solar deflection, aberration and IAU 2006/2000A orientation.
 - `findStarOccultations(keyOrRow, startTT, endTT)` finds global lunar occultations of a point source, including the start and excluding the end. Results include maximum `jdTT`, signed `gamma`, `beginTT` and `endTT`. A frame correction aligns the star with the lunar model. Contacts use a spherical 1,737.4 km Moon and projected WGS84 Earth. Local visibility, lunar terrain, binaries and finite stellar diameters are outside this model.
-- `asteroidTT(jdTT, number)` uses numbered minor planets in a separate namespace. It returns apparent RA, declination, ecliptic longitude, latitude and distance in AU. Supported numbers are **5 Astraea, 6 Hebe, 7 Iris, 10 Hygiea, 16 Psyche and 433 Eros**.
+- `asteroidTT(jdTT, number)` uses numbered minor planets in a separate namespace. It returns apparent RA, declination, ecliptic longitude, latitude and distance in AU. Supported numbers are **5 Astraea, 6 Hebe, 7 Iris, 10 Hygiea, 16 Psyche and 433 Eros** plus **8 Flora, 9 Metis, 11 Parthenope, 12 Victoria, 15 Eunomia, 19 Fortuna, 29 Amphitrite and 52 Europa** with the Phase 26 extension.
 
 The optional data adds 9,936,759 bytes to a complete installation. Node loads the catalog (95,835 bytes), stellar frame (4,699,584 bytes) and individual asteroid files (734,480 bytes each, Eros 1,468,940) on demand. Browser callers can pass Uint8Array data to `stellarModel(bytes)` and `asteroidModel(id, bytes)` from `sizuste-ephemeris/stellar`. The standalone natal chart bundle remains unchanged.
 
