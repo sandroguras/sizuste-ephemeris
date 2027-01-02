@@ -18,4 +18,4 @@ Open [the S gallery](letters/index.html) in a browser with the SVG files alongsi
 
 ![Polaris, Equinox, Kepler, Parallax, Comet and Sundial](letters/options.png)
 
-The standalone page embeds the Latin regular face from @fontsource/eb-garamond 6.0.3. Its SIL Open Font License and copyright are included in the page. No font server is required. Run `node website/check.mjs` with Chrome installed for width, offline, keyboard, logo and CSV checks.
+The standalone page embeds the Latin variable face from @fontsource-variable/manrope 6.0.1. Its SIL Open Font License and copyright are included in the page. No font server is required. Run `node website/check.mjs` with Chrome installed for width, offline, keyboard, logo and CSV checks.
