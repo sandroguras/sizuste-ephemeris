@@ -1,0 +1,830 @@
+{
+  "note": "Independent models with different conventions. Differences are not an accuracy ranking.",
+  "positionUnit": "arcsec",
+  "velocityUnit": "arcsec/day",
+  "epochs": {
+    "original": 321,
+    "fresh": 512
+  },
+  "swissCallsVerified": 833,
+  "corrections": {
+    "2": {
+      "position": {
+        "count": 220,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "speed": {
+        "count": 220,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    "3": {
+      "position": {
+        "count": 95,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "speed": {
+        "count": 95,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    "4": {
+      "position": {
+        "count": 76,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "speed": {
+        "count": 76,
+        "median": 0.000001,
+        "p95": 0.000002,
+        "max": 0.000002
+      }
+    },
+    "5": {
+      "position": {
+        "count": 87,
+        "median": 0.01695,
+        "p95": 0.041272,
+        "max": 0.046886
+      },
+      "speed": {
+        "count": 87,
+        "median": 0.014195,
+        "p95": 0.033255,
+        "max": 0.035309
+      }
+    },
+    "6": {
+      "position": {
+        "count": 88,
+        "median": 0.024045,
+        "p95": 0.03842,
+        "max": 0.040517
+      },
+      "speed": {
+        "count": 88,
+        "median": 0.009196,
+        "p95": 0.013848,
+        "max": 0.014829
+      }
+    },
+    "7": {
+      "position": {
+        "count": 89,
+        "median": 0.000459,
+        "p95": 0.00188,
+        "max": 0.002594
+      },
+      "speed": {
+        "count": 89,
+        "median": 0.000364,
+        "p95": 0.001438,
+        "max": 0.002959
+      }
+    },
+    "8": {
+      "position": {
+        "count": 89,
+        "median": 0.001939,
+        "p95": 0.003044,
+        "max": 0.00327
+      },
+      "speed": {
+        "count": 89,
+        "median": 0.002311,
+        "p95": 0.003434,
+        "max": 0.003482
+      }
+    },
+    "9": {
+      "position": {
+        "count": 89,
+        "median": 0.023396,
+        "p95": 0.065854,
+        "max": 0.075771
+      },
+      "speed": {
+        "count": 89,
+        "median": 0.02293,
+        "p95": 0.056192,
+        "max": 0.074368
+      }
+    }
+  },
+  "original": {
+    "outside": {
+      "position": {
+        "daily": {
+          "count": 317,
+          "median": 0.114203,
+          "p95": 0.503886,
+          "max": 1.147193
+        },
+        "precise": {
+          "count": 317,
+          "median": 0.114219,
+          "p95": 0.437308,
+          "max": 0.659658
+        },
+        "swiss": {
+          "count": 317,
+          "median": 0.433527,
+          "p95": 0.696279,
+          "max": 1.583537
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 317,
+          "median": 0.000267,
+          "p95": 0.261815,
+          "max": 2.093158
+        },
+        "precise": {
+          "count": 317,
+          "median": 0.000456,
+          "p95": 0.027916,
+          "max": 0.885726
+        },
+        "swiss": {
+          "count": 317,
+          "median": 0.007276,
+          "p95": 0.030054,
+          "max": 0.06215
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 317,
+          "median": 0.000687,
+          "p95": 0.261815,
+          "max": 2.087484
+        },
+        "precise": {
+          "count": 317,
+          "median": 0.000699,
+          "p95": 0.044433,
+          "max": 0.888616
+        },
+        "swiss": {
+          "count": 317,
+          "median": 0.002935,
+          "p95": 0.027869,
+          "max": 0.030591
+        }
+      }
+    },
+    "justOutside": {
+      "position": {
+        "daily": {
+          "count": 34,
+          "median": 0.130122,
+          "p95": 0.868407,
+          "max": 1.147193
+        },
+        "precise": {
+          "count": 34,
+          "median": 0.076971,
+          "p95": 0.546571,
+          "max": 0.633535
+        },
+        "swiss": {
+          "count": 34,
+          "median": 0.384363,
+          "p95": 0.563053,
+          "max": 0.575218
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 34,
+          "median": 0.250657,
+          "p95": 2.07124,
+          "max": 2.093158
+        },
+        "precise": {
+          "count": 34,
+          "median": 0.021777,
+          "p95": 0.830631,
+          "max": 0.885726
+        },
+        "swiss": {
+          "count": 34,
+          "median": 0.005728,
+          "p95": 0.029705,
+          "max": 0.030255
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 34,
+          "median": 0.250645,
+          "p95": 2.07413,
+          "max": 2.087484
+        },
+        "precise": {
+          "count": 34,
+          "median": 0.020858,
+          "p95": 0.83063,
+          "max": 0.888616
+        },
+        "swiss": {
+          "count": 34,
+          "median": 0.000653,
+          "p95": 0.029705,
+          "max": 0.030255
+        }
+      }
+    },
+    "farther": {
+      "position": {
+        "daily": {
+          "count": 283,
+          "median": 0.114193,
+          "p95": 0.283704,
+          "max": 0.659633
+        },
+        "precise": {
+          "count": 283,
+          "median": 0.11423,
+          "p95": 0.254513,
+          "max": 0.659658
+        },
+        "swiss": {
+          "count": 283,
+          "median": 0.434526,
+          "p95": 0.74812,
+          "max": 1.583537
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 283,
+          "median": 0.000222,
+          "p95": 0.042931,
+          "max": 0.17903
+        },
+        "precise": {
+          "count": 283,
+          "median": 0.00044,
+          "p95": 0.001923,
+          "max": 0.015482
+        },
+        "swiss": {
+          "count": 283,
+          "median": 0.007459,
+          "p95": 0.030054,
+          "max": 0.06215
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 283,
+          "median": 0.000338,
+          "p95": 0.060465,
+          "max": 0.237379
+        },
+        "precise": {
+          "count": 283,
+          "median": 0.00063,
+          "p95": 0.024863,
+          "max": 0.062286
+        },
+        "swiss": {
+          "count": 283,
+          "median": 0.003649,
+          "p95": 0.027147,
+          "max": 0.030591
+        }
+      }
+    },
+    "disk": {
+      "position": {
+        "daily": {
+          "count": 4,
+          "median": 0.289368,
+          "p95": 2.155818,
+          "max": 2.155818
+        },
+        "precise": {
+          "count": 4,
+          "median": 0.539662,
+          "p95": 2.73595,
+          "max": 2.73595
+        },
+        "swiss": {
+          "count": 4,
+          "median": 0.345482,
+          "p95": 0.513397,
+          "max": 0.513397
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 4,
+          "median": 2.514117,
+          "p95": 16.105548,
+          "max": 16.105548
+        },
+        "precise": {
+          "count": 4,
+          "median": 4.202185,
+          "p95": 14.96807,
+          "max": 14.96807
+        },
+        "swiss": {
+          "count": 4,
+          "median": 0.028149,
+          "p95": 3.346714,
+          "max": 3.346714
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 4,
+          "median": 2.51386,
+          "p95": 16.13265,
+          "max": 16.13265
+        },
+        "precise": {
+          "count": 4,
+          "median": 4.201929,
+          "p95": 14.995173,
+          "max": 14.995173
+        },
+        "swiss": {
+          "count": 4,
+          "median": 0.028406,
+          "p95": 3.373816,
+          "max": 3.373816
+        }
+      }
+    },
+    "all": {
+      "position": {
+        "daily": {
+          "count": 321,
+          "median": 0.114213,
+          "p95": 0.503886,
+          "max": 2.155818
+        },
+        "precise": {
+          "count": 321,
+          "median": 0.114226,
+          "p95": 0.472595,
+          "max": 2.73595
+        },
+        "swiss": {
+          "count": 321,
+          "median": 0.433366,
+          "p95": 0.678128,
+          "max": 1.583537
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 321,
+          "median": 0.000279,
+          "p95": 0.447287,
+          "max": 16.105548
+        },
+        "precise": {
+          "count": 321,
+          "median": 0.000457,
+          "p95": 0.034167,
+          "max": 14.96807
+        },
+        "swiss": {
+          "count": 321,
+          "median": 0.007459,
+          "p95": 0.030255,
+          "max": 3.346714
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 321,
+          "median": 0.000786,
+          "p95": 0.446429,
+          "max": 16.13265
+        },
+        "precise": {
+          "count": 321,
+          "median": 0.000761,
+          "p95": 0.062286,
+          "max": 14.995173
+        },
+        "swiss": {
+          "count": 321,
+          "median": 0.003094,
+          "p95": 0.027929,
+          "max": 3.373816
+        }
+      }
+    }
+  },
+  "fresh": {
+    "outside": {
+      "position": {
+        "daily": {
+          "count": 484,
+          "median": 0.114225,
+          "p95": 0.505473,
+          "max": 0.985148
+        },
+        "precise": {
+          "count": 484,
+          "median": 0.114275,
+          "p95": 0.479675,
+          "max": 0.652021
+        },
+        "swiss": {
+          "count": 484,
+          "median": 0.41809,
+          "p95": 0.880504,
+          "max": 1.690862
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 484,
+          "median": 0.002093,
+          "p95": 1.115397,
+          "max": 5.201665
+        },
+        "precise": {
+          "count": 484,
+          "median": 0.000574,
+          "p95": 0.143867,
+          "max": 6.322236
+        },
+        "swiss": {
+          "count": 484,
+          "median": 0.004554,
+          "p95": 0.030481,
+          "max": 0.072788
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 484,
+          "median": 0.011914,
+          "p95": 1.116207,
+          "max": 5.194774
+        },
+        "precise": {
+          "count": 484,
+          "median": 0.002433,
+          "p95": 0.146808,
+          "max": 6.315346
+        },
+        "swiss": {
+          "count": 484,
+          "median": 0.00107,
+          "p95": 0.013286,
+          "max": 0.030677
+        }
+      }
+    },
+    "justOutside": {
+      "position": {
+        "daily": {
+          "count": 137,
+          "median": 0.116362,
+          "p95": 0.669862,
+          "max": 0.985148
+        },
+        "precise": {
+          "count": 137,
+          "median": 0.114396,
+          "p95": 0.54893,
+          "max": 0.652021
+        },
+        "swiss": {
+          "count": 137,
+          "median": 0.396933,
+          "p95": 0.564988,
+          "max": 0.61602
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 137,
+          "median": 0.228949,
+          "p95": 3.030206,
+          "max": 5.201665
+        },
+        "precise": {
+          "count": 137,
+          "median": 0.003877,
+          "p95": 2.276828,
+          "max": 6.322236
+        },
+        "swiss": {
+          "count": 137,
+          "median": 0.002067,
+          "p95": 0.029469,
+          "max": 0.035356
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 137,
+          "median": 0.228951,
+          "p95": 3.033262,
+          "max": 5.194774
+        },
+        "precise": {
+          "count": 137,
+          "median": 0.008944,
+          "p95": 2.286219,
+          "max": 6.315346
+        },
+        "swiss": {
+          "count": 137,
+          "median": 0.000581,
+          "p95": 0.010275,
+          "max": 0.030677
+        }
+      }
+    },
+    "farther": {
+      "position": {
+        "daily": {
+          "count": 347,
+          "median": 0.114167,
+          "p95": 0.230011,
+          "max": 0.612526
+        },
+        "precise": {
+          "count": 347,
+          "median": 0.114242,
+          "p95": 0.221948,
+          "max": 0.611535
+        },
+        "swiss": {
+          "count": 347,
+          "median": 0.441151,
+          "p95": 1.008168,
+          "max": 1.690862
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 347,
+          "median": 0.000275,
+          "p95": 0.172259,
+          "max": 0.848082
+        },
+        "precise": {
+          "count": 347,
+          "median": 0.00045,
+          "p95": 0.001375,
+          "max": 0.014425
+        },
+        "swiss": {
+          "count": 347,
+          "median": 0.00549,
+          "p95": 0.033383,
+          "max": 0.072788
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 347,
+          "median": 0.006302,
+          "p95": 0.172282,
+          "max": 0.849145
+        },
+        "precise": {
+          "count": 347,
+          "median": 0.001773,
+          "p95": 0.03107,
+          "max": 0.074911
+        },
+        "swiss": {
+          "count": 347,
+          "median": 0.001298,
+          "p95": 0.014164,
+          "max": 0.029354
+        }
+      }
+    },
+    "disk": {
+      "position": {
+        "daily": {
+          "count": 28,
+          "median": 0.849093,
+          "p95": 3.920404,
+          "max": 5.443385
+        },
+        "precise": {
+          "count": 28,
+          "median": 0.769475,
+          "p95": 4.40339,
+          "max": 5.209588
+        },
+        "swiss": {
+          "count": 28,
+          "median": 0.44691,
+          "p95": 1.478788,
+          "max": 3.222021
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 28,
+          "median": 3.291628,
+          "p95": 32.063527,
+          "max": 55.586102
+        },
+        "precise": {
+          "count": 28,
+          "median": 3.110851,
+          "p95": 29.271946,
+          "max": 57.678408
+        },
+        "swiss": {
+          "count": 28,
+          "median": 0.092059,
+          "p95": 31.462518,
+          "max": 40.049063
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 28,
+          "median": 3.291569,
+          "p95": 32.063062,
+          "max": 55.587249
+        },
+        "precise": {
+          "count": 28,
+          "median": 3.11085,
+          "p95": 29.27148,
+          "max": 57.679554
+        },
+        "swiss": {
+          "count": 28,
+          "median": 0.09272,
+          "p95": 31.462053,
+          "max": 40.052022
+        }
+      }
+    },
+    "all": {
+      "position": {
+        "daily": {
+          "count": 512,
+          "median": 0.114264,
+          "p95": 0.612148,
+          "max": 5.443385
+        },
+        "precise": {
+          "count": 512,
+          "median": 0.114288,
+          "p95": 0.558725,
+          "max": 5.209588
+        },
+        "swiss": {
+          "count": 512,
+          "median": 0.419677,
+          "p95": 0.923542,
+          "max": 3.222021
+        }
+      },
+      "speed": {
+        "daily": {
+          "count": 512,
+          "median": 0.003442,
+          "p95": 2.580503,
+          "max": 55.586102
+        },
+        "precise": {
+          "count": 512,
+          "median": 0.000597,
+          "p95": 1.844047,
+          "max": 57.678408
+        },
+        "swiss": {
+          "count": 512,
+          "median": 0.004988,
+          "p95": 0.044713,
+          "max": 40.049063
+        }
+      },
+      "uncorrectedSpeed": {
+        "daily": {
+          "count": 512,
+          "median": 0.013263,
+          "p95": 2.584438,
+          "max": 55.587249
+        },
+        "precise": {
+          "count": 512,
+          "median": 0.002979,
+          "p95": 1.84393,
+          "max": 57.679554
+        },
+        "swiss": {
+          "count": 512,
+          "median": 0.001159,
+          "p95": 0.025973,
+          "max": 40.052022
+        }
+      }
+    }
+  },
+  "worstFreshOutside": [
+    {
+      "id": 6,
+      "jdTT": 2405171.7666015625,
+      "minSolarRadii": 1.34313,
+      "behindSun": true,
+      "speed": {
+        "daily": -5.201665,
+        "precise": -6.322236,
+        "swiss": -0.007135
+      },
+      "uncorrectedSpeed": {
+        "daily": -5.194774,
+        "precise": -6.315346,
+        "swiss": -0.000245
+      }
+    },
+    {
+      "id": 6,
+      "jdTT": 2388919.5869140625,
+      "minSolarRadii": 1.445393,
+      "behindSun": true,
+      "speed": {
+        "daily": -3.787512,
+        "precise": -5.979752,
+        "swiss": -0.012977
+      },
+      "uncorrectedSpeed": {
+        "daily": -3.774834,
+        "precise": -5.967073,
+        "swiss": -0.000298
+      }
+    },
+    {
+      "id": 7,
+      "jdTT": 2400190.2177734375,
+      "minSolarRadii": 1.415699,
+      "behindSun": true,
+      "speed": {
+        "daily": -4.374122,
+        "precise": -5.874944,
+        "swiss": 0.0007
+      },
+      "uncorrectedSpeed": {
+        "daily": -4.375379,
+        "precise": -5.876201,
+        "swiss": -0.000557
+      }
+    },
+    {
+      "id": 5,
+      "jdTT": 2521481.4833984375,
+      "minSolarRadii": 1.357091,
+      "behindSun": true,
+      "speed": {
+        "daily": -2.25975,
+        "precise": -4.181256,
+        "swiss": -0.014562
+      },
+      "uncorrectedSpeed": {
+        "daily": -2.24496,
+        "precise": -4.166465,
+        "swiss": 0.000229
+      }
+    },
+    {
+      "id": 6,
+      "jdTT": 2501964.4619140625,
+      "minSolarRadii": 1.300113,
+      "behindSun": true,
+      "speed": {
+        "daily": -3.095003,
+        "precise": -2.763987,
+        "swiss": -0.013008
+      },
+      "uncorrectedSpeed": {
+        "daily": -3.082575,
+        "precise": -2.75156,
+        "swiss": -0.000581
+      }
+    }
+  ]
+}
