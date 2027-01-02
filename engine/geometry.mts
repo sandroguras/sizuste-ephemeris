@@ -1,6 +1,7 @@
 import type { Site, Disc } from './contracts.mjs';
 // SPDX-License-Identifier: GPL-3.0-only
 import { housesAt, norm } from './scripts/ephemeris-lab/natal/houses.mjs';
+import { extraCusps, extraSystems } from './houses40.mjs';
 import { rotateSky } from './sky.mjs';
 import { minimum } from './minimum.mjs';
 const rad = Math.PI / 180;
@@ -13,7 +14,13 @@ export function semiArcSector(hour: number, dec: number, lat: number) {
 	const h = norm(hour + day) - day;
 	return 1 + (h <= day ? (9 * (h + day)) / day : 18 + (9 * (h - day)) / (180 - day));
 }
-export function sectorAt(theta: number, eps: number, lat: number, point: { lon: number; lat: number }, method: number) {
+export function sectorAt(
+	theta: number,
+	eps: number,
+	lat: number,
+	point: { lon: number; lat: number },
+	method: number
+) {
 	if (method !== 0 && method !== 1) throw RangeError('Expected geometric sector method 0 or 1');
 	const [ra, dec] = rotateSky([point.lon, method === 1 ? 0 : point.lat, 1], -eps);
 	return semiArcSector(theta - ra, dec, lat);
@@ -30,7 +37,20 @@ function shortRatio(q: number) {
 	}
 	return (a + b) / 2;
 }
-export function precisionHouses(theta: number, lat: number, system: string, eps: number, shift: number) {
+export function precisionHouses(
+	theta: number,
+	lat: number,
+	system: string,
+	eps: number,
+	shift: number,
+	solarDeclination?: number
+) {
+	if (extraSystems.includes(system)) {
+		const h = housesAt(theta, lat, 'porphyry', eps, shift);
+		const cusps = extraCusps(system, theta, lat, eps, norm(h.asc + shift), norm(h.mc + shift), solarDeclination);
+		if (!cusps) return h;
+		return { ...h, systemUsed: system, cusps: cusps.map((x) => norm(x - shift)) };
+	}
 	if (!['carter', 'pullen-sd', 'pullen-sr'].includes(system)) return housesAt(theta, lat, system, eps, shift);
 	const h = housesAt(theta, lat, 'porphyry', eps, shift);
 	h.systemUsed = system;
@@ -63,7 +83,12 @@ export function precisionHouses(theta: number, lat: number, system: string, eps:
 }
 // Local smooth-limb events. The supplied epoch is near geocentric
 // conjunction. Minimize each limb gap separately to resolve grazing cases.
-export function localOverlap(at: (t: number, id: number, site: Site) => Disc, seed: number, site: Site, target = 0) {
+export function localOverlap(
+	at: (t: number, id: number, site: Site) => Disc,
+	seed: number,
+	site: Site,
+	target = 0
+) {
 	if (
 		!Number.isFinite(seed) ||
 		seed < 2415021 ||
@@ -95,10 +120,7 @@ export function localOverlap(at: (t: number, id: number, site: Site) => Disc, se
 			d = (a.ra - b.ra) * rad;
 		const separation =
 			Math.atan2(
-				Math.hypot(
-					Math.cos(u) * Math.sin(d),
-					Math.sin(u) * Math.cos(v) - Math.cos(u) * Math.sin(v) * Math.cos(d)
-				),
+				Math.hypot(Math.cos(u) * Math.sin(d), Math.sin(u) * Math.cos(v) - Math.cos(u) * Math.sin(v) * Math.cos(d)),
 				Math.sin(u) * Math.sin(v) + Math.cos(u) * Math.cos(v) * Math.cos(d)
 			) / rad;
 		const p = {
@@ -144,7 +166,41 @@ export function localOverlap(at: (t: number, id: number, site: Site) => Disc, se
 	} as const;
 }
 
+// Published house codes, including the two equal-house aliases.
+export const houseCodes = Object.freeze({
+	A: 'equal',
+	B: 'alcabitius',
+	C: 'campanus',
+	D: 'equal-mc',
+	E: 'equal',
+	F: 'carter',
+	G: 'gauquelin',
+	H: 'azimuthal',
+	I: 'sunshine',
+	i: 'sunshine-makransky',
+	K: 'koch',
+	L: 'pullen-sd',
+	M: 'morinus',
+	N: 'aries',
+	O: 'porphyry',
+	P: 'placidus',
+	Q: 'pullen-sr',
+	R: 'regiomontanus',
+	S: 'sripati',
+	T: 'topocentric',
+	U: 'krusinski',
+	V: 'vehlow',
+	W: 'whole-sign',
+	X: 'meridian',
+	Y: 'apc'
+} as const);
 const labels: Record<string, string> = {
+	azimuthal: 'Azimuthal',
+	krusinski: 'Krusinski',
+	apc: 'APC',
+	sunshine: 'Sunshine',
+	'sunshine-makransky': 'Sunshine (Makransky)',
+	gauquelin: 'Gauquelin',
 	placidus: 'Placidus',
 	'whole-sign': 'Whole Sign',
 	koch: 'Koch',
@@ -168,8 +224,15 @@ export function houseName(system: string) {
 	if (typeof system !== 'string' || !Object.hasOwn(labels, system)) throw RangeError('Unknown house system');
 	return labels[system];
 }
-export function housesARMC(armc: number, lat: number, obliquity: number, system = 'placidus', shift = 0) {
+export function housesARMC(
+	armc: number,
+	lat: number,
+	obliquity: number,
+	system = 'placidus',
+	shift = 0,
+	solarDeclination?: number
+) {
 	if (!Number.isFinite(armc) || !Number.isFinite(obliquity) || obliquity < 0 || obliquity >= 90)
 		throw RangeError('Invalid house input');
-	return precisionHouses(norm(armc), lat, system, obliquity, shift);
+	return precisionHouses(norm(armc), lat, system, obliquity, shift, solarDeclination);
 }

@@ -3,6 +3,8 @@
 import { precisionHouses, sectorAt } from './geometry.mjs';
 import { norm } from './scripts/ephemeris-lab/natal/houses.mjs';
 import { interpolate } from './stellar.mjs';
+import { epochs, galactic, siderealModes } from './origins40.mjs';
+export { siderealModes };
 const start = 2415020.5, end = 2488434.5;
 const century = (t) => (t - 2451545) / 36525;
 // P03 general precession in longitude, degrees.
@@ -10,7 +12,12 @@ function precession(t) {
     const x = century(t);
     return (x * (5028.796195 + x * (1.1054348 + x * (0.00007964 + x * (-0.000023857 - 0.0000000383 * x))))) / 3600;
 }
+function meanObliquity(x) {
+    return ((84381.406 + x * (-46.836769 + x * (-0.0001831 + x * (0.0020034 + x * (-0.000000576 - 0.0000000434 * x))))) /
+        3600);
+}
 const anchors = {
+    ...epochs,
     lahiri: [2435553.5, 23.25 + 0.658 / 3600, true],
     icrc: [2435553.5, 23.25, true],
     'fagan-bradley': [2433282.42345905, 24 + 2 / 60 + 31.36 / 3600],
@@ -19,6 +26,8 @@ const anchors = {
     b1950: [2433282.42345905, 0]
 };
 const starOrigins = {
+    'true-mula': ['Shaula', 240],
+    sheoran: ['Asellus Australis', 103.49264221625],
     'true-regulus': ['Regulus', 150],
     'true-antares': ['Antares', 225],
     'true-chitra': ['Spica', 180],
@@ -26,7 +35,23 @@ const starOrigins = {
     'true-pushya': ['Asellus Australis', 106],
     'true-aldebaran': ['Aldebaran', 45]
 };
-export const ayanamshas = Object.freeze([...Object.keys(anchors), ...Object.keys(starOrigins)]);
+export const ayanamshas = Object.freeze([
+    ...new Set([
+        'lahiri',
+        'icrc',
+        'fagan-bradley',
+        'krishnamurti',
+        'j2000',
+        'b1950',
+        'true-regulus',
+        'true-antares',
+        'true-chitra',
+        'true-revati',
+        'true-pushya',
+        'true-aldebaran',
+        ...siderealModes
+    ])
+]);
 const names = ['tithi', 'karana', 'nakshatra', 'yoga'];
 const karanas = ['Bava', 'Balava', 'Kaulava', 'Taitila', 'Gara', 'Vanija', 'Vishti'];
 function phases(s, m) {
@@ -74,7 +99,7 @@ export function transitions(at, a, b) {
     }
     return out.sort((u, v) => u.jdTT - v.jdTT);
 }
-export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horizonEvents }) {
+export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, starDirectionTT, horizonEvents }) {
     if (bytes.byteLength !== 881172)
         throw RangeError('Invalid orientation table');
     const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -88,6 +113,11 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
         value - precession(epoch) - (isTrue ? orientation(epoch)[0] : 0)
     ]));
     function shift(t, mode, dpsi) {
+        if (typeof mode === 'number') {
+            if (!Number.isInteger(mode) || mode < 0 || mode >= siderealModes.length)
+                throw RangeError('Unknown ayanamsha');
+            mode = siderealModes[mode];
+        }
         if (mode === 'tropical')
             return 0;
         if (typeof mode !== 'string') {
@@ -108,7 +138,10 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
             return norm(fixedStarTT(t, star).lon - origin);
         }
         if (!offsets.has(mode))
-            throw RangeError('Unknown ayanamsha');
+            return galactic(t, mode, mode === 'wilhelm' ? meanObliquity(century(t)) + orientation(t)[1] : 0, dpsi, starDirectionTT ??
+                (() => {
+                    throw RangeError('Galactic Center requires a stellar direction provider');
+                }));
         return norm(offsets.get(mode) + precession(t) + dpsi);
     }
     function ayanamshaTT(t, mode = 'lahiri') {
@@ -121,10 +154,7 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
             throw RangeError('Invalid house input');
         const t = julianTT(jd), x = century(t);
         const [dp, de, eq] = orientation(t);
-        const eps = (84381.406 +
-            x * (-46.836769 + x * (-0.0001831 + x * (0.0020034 + x * (-0.000000576 - 0.0000000434 * x))))) /
-            3600 +
-            de;
+        const eps = meanObliquity(x) + de;
         const theta = norm(360 * (0.779057273264 + (jd % 1) + 0.00273781191135448 * (jd - 2451545)) +
             (0.014506 +
                 x * (4612.156534 + x * (1.3915817 + x * (-0.00000044 + x * (-0.000029956 - 0.0000000368 * x))))) /
@@ -135,7 +165,8 @@ export function createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horiz
     }
     function housesUT(jd, lat, lon, system = 'placidus', mode = 'tropical') {
         const { theta, eps, t, dp } = orientationUT(jd, lon);
-        return precisionHouses(theta, lat, system, eps, shift(t, mode, dp));
+        const declination = system === 'sunshine' || system === 'sunshine-makransky' ? positionTT(t, 0, true).dec : undefined;
+        return precisionHouses(theta, lat, system, eps, shift(t, mode, dp), declination);
     }
     function housesWithSpeedUT(jd, lat, lon, system = 'placidus', mode = 'tropical') {
         // A binary step avoids rounding the interval when adding it to a Julian day.

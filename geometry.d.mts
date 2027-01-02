@@ -5,7 +5,7 @@ export declare function sectorAt(theta: number, eps: number, lat: number, point:
     lon: number;
     lat: number;
 }, method: number): number | null;
-export declare function precisionHouses(theta: number, lat: number, system: string, eps: number, shift: number): {
+export declare function precisionHouses(theta: number, lat: number, system: string, eps: number, shift: number, solarDeclination?: number): {
     asc: number;
     mc: number;
     vertex: number;
@@ -60,8 +60,35 @@ export declare function localOverlap(at: (t: number, id: number, site: Site) => 
         larger: boolean;
     };
 } | null;
+export declare const houseCodes: Readonly<{
+    readonly A: "equal";
+    readonly B: "alcabitius";
+    readonly C: "campanus";
+    readonly D: "equal-mc";
+    readonly E: "equal";
+    readonly F: "carter";
+    readonly G: "gauquelin";
+    readonly H: "azimuthal";
+    readonly I: "sunshine";
+    readonly i: "sunshine-makransky";
+    readonly K: "koch";
+    readonly L: "pullen-sd";
+    readonly M: "morinus";
+    readonly N: "aries";
+    readonly O: "porphyry";
+    readonly P: "placidus";
+    readonly Q: "pullen-sr";
+    readonly R: "regiomontanus";
+    readonly S: "sripati";
+    readonly T: "topocentric";
+    readonly U: "krusinski";
+    readonly V: "vehlow";
+    readonly W: "whole-sign";
+    readonly X: "meridian";
+    readonly Y: "apc";
+}>;
 export declare function houseName(system: string): string;
-export declare function housesARMC(armc: number, lat: number, obliquity: number, system?: string, shift?: number): {
+export declare function housesARMC(armc: number, lat: number, obliquity: number, system?: string, shift?: number, solarDeclination?: number): {
     asc: number;
     mc: number;
     vertex: number;

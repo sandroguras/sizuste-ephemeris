@@ -95,7 +95,7 @@ The Node entry point unpacks the eight new asteroid tables automatically. For di
 
 ### Houses and sidereal origins
 
-`houseName` takes a system identifier and gives an English label for each of the 18 supported identifiers. `housesARMC` takes `(armc, lat, obliquity, system = 'placidus', shift = 0)` in degrees, with local apparent sidereal angle as ARMC and true obliquity. No longitude or time conversion is performed. Placidus and Koch use Porphyry at absolute latitudes of 66.5° and higher. Check `systemUsed`.
+`houseName` takes a system identifier and gives an English label for each of the 24 supported identifiers. `housesARMC` takes `(armc, lat, obliquity, system = 'placidus', shift = 0, solarDeclination?)` in degrees, with local apparent sidereal angle as ARMC and true obliquity. No longitude or time conversion is performed. Placidus and Koch use Porphyry at absolute latitudes of 66.5° and higher. Check `systemUsed`.
 
 `housesWithSpeedUT` takes the same arguments as `housesUT`. It adds `cuspSpeeds`, `ascSpeed`, `mcSpeed` and `vertexSpeed` in degrees per UT day. The central difference needs a margin of 1/65536 day on each side. Rates are individually null for nonfinite differences, one-sided changes exceeding 1° or differences between those changes exceeding 0.001°. Whole-sign cusps have zero speed between jumps.
 
@@ -121,7 +121,7 @@ The standard chart and `positionTT` ranges are unchanged. Treat rates as estimat
 
 The optional Node entry points use Julian days and the same body IDs as Phase 28.
 
-- `historicalHousesUT` takes UT1, TT minus UT1 in seconds, latitude, east longitude and a house system (default Placidus). Both UT1 and TT must be in [2378527.5, 2415020.5). The orientation29 table supplies daily nutation and equinox corrections. The 18 house systems use the same polar fallback rules as `housesARMC`. To study uncertainty in UT1 at fixed TT, shift UT1 by the time error and subtract the same seconds from ΔT.
+- `historicalHousesUT` takes UT1, TT minus UT1 in seconds, latitude, east longitude and a house system (default Placidus). Both UT1 and TT must be in [2378527.5, 2415020.5). The orientation29 table supplies daily nutation and equinox corrections. The 24 precision choices use the same polar fallback rules as `housesARMC`. To study uncertainty in UT1 at fixed TT, shift UT1 by the time error and subtract the same seconds from ΔT.
 - `futureLongitudeTT` uses future29 for IDs 0–9 in [2488434.5, 2524228.5), January 2101 through December 2198. Its result matches the shape of `historicalLongitudeTT`. For portable use pass the binary table to `createFuture` from `sizuste/history`.
 - `dailyLongitudeTT` uses rates29 for IDs 2–9 in either extended range. It returns longitude in degrees and speed in degrees per TT day. The daily grid is denser than the compact longitude tables, so the two results can differ slightly. Pass each daily table separately to `createDaily(bytes, period)` using period `'past'` or `'future'`.
 - `historicalStationsTT` and `futureStationsTT` take a planet ID 2–9, inclusive start TT and exclusive end TT within their respective period. Each returns an ordered array of `{ jdTT, lon, retrograde }` where the boolean gives the new direction. Both use only rates29.
@@ -205,4 +205,19 @@ const chart = extendedChartWithAspectsUT(2400000, 5, 40, 20, {
 ```ts
 import { localSolarContactsTT } from 'sizuste'
 const events = localSolarContactsTT(2458798, 2458800, {lat: 47.01, lon: 28.86, height: 80}, 2)
+```
+
+### House codes and numbered origins
+
+Use `houseCodes` to translate case-sensitive Swiss letters to precision system names. A and E are aliases for equal houses. Kinds H, U, Y, I, i and G select azimuthal, Krusinski, APC, Sunshine, Sunshine Makransky and Gauquelin. The last gives **36 clockwise sectors**, also for cusp rates. The compact chart retains 15 choices. A 12-house extended chart rejects G.
+
+`housesUT` computes solar declination for both Sunshine choices. Supply the Sun’s declination of date in degrees as the final argument to `housesARMC` (after shift), `historicalHousesUT`, `futureHousesUT` or `extendedChartUT` (after system). Treindl’s Sunshine clamps the arc of a circumpolar Sun. Makransky’s falls back to Porphyry there. Non-unique geometry and polar Gauquelin sectors also fall back to 12 Porphyry cusps. Check `systemUsed` before indexing.
+
+`siderealModes` maps integers 0 through 46 to names in Swiss order. Either works as an origin. The three extra names in `ayanamshas` are true-regulus, true-antares and true-aldebaran. Stellar and Galactic Center modes require the stellar table. All results are normalized apparent degrees. Epoch modes use P03 precession. No Swiss projection flags are implied.
+
+```ts
+import { houseCodes, housesUT, siderealModes, ayanamshaTT } from 'sizuste'
+const sectors = housesUT(2451545, 47, 28, houseCodes.G)
+const sunshine = housesUT(2451545, 47, 28, houseCodes.I, 1)
+const origin = ayanamshaTT(2451545, siderealModes[35])
 ```

@@ -127,7 +127,7 @@ export declare function findStarOccultations(key: Star | string, start: number, 
     endTT: number;
 }[];
 import { createSidereal } from './sidereal.mjs';
-export { houseName, housesARMC } from './geometry.mjs';
+export { houseCodes, houseName, housesARMC } from './geometry.mjs';
 export declare const housesWithSpeedUT: (...args: Parameters<Sidereal["housesWithSpeedUT"]>) => {
     cuspSpeeds: (number | null)[];
     ascSpeed: number | null;
@@ -139,7 +139,7 @@ export declare const housesWithSpeedUT: (...args: Parameters<Sidereal["housesWit
     cusps: number[];
     systemUsed: string;
 };
-export { ayanamshas, type SiderealOrigin } from './sidereal.mjs';
+export { ayanamshas, siderealModes, type SiderealOrigin } from './sidereal.mjs';
 type Sidereal = ReturnType<typeof createSidereal>;
 export declare const housesUT: (...args: Parameters<Sidereal["housesUT"]>) => {
     asc: number;

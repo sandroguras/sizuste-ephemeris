@@ -151,12 +151,12 @@ export function findStarOccultations(key, start, end) {
     return searchStarOccultations(positionTT, (t) => apparent(t, row, true), start, end);
 }
 import { createSidereal } from './sidereal.mjs';
-export { houseName, housesARMC } from './geometry.mjs';
+export { houseCodes, houseName, housesARMC } from './geometry.mjs';
 export const housesWithSpeedUT = (...args) => sidereal().housesWithSpeedUT(...args);
-export { ayanamshas } from './sidereal.mjs';
+export { ayanamshas, siderealModes } from './sidereal.mjs';
 let indic;
 function sidereal() {
-    return (indic ??= createSidereal(read('orientation.bin'), { positionTT, julianTT, fixedStarTT, horizonEvents }));
+    return (indic ??= createSidereal(read('orientation.bin'), { positionTT, julianTT, fixedStarTT, starDirectionTT: fixedStarTT, horizonEvents }));
 }
 export const housesUT = (...args) => sidereal().housesUT(...args);
 export const ayanamshaTT = (...args) => sidereal().ayanamshaTT(...args);

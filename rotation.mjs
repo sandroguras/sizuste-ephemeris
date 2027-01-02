@@ -38,7 +38,7 @@ function decode(bytes, pack) {
 export function createRotationHouses(bytes, pack) {
     const { firstDate, endDate } = pack;
     const { first, rows } = decode(bytes, pack);
-    return (jdUT1, deltaTSeconds, lat, lon, system = 'placidus') => {
+    return (jdUT1, deltaTSeconds, lat, lon, system = 'placidus', solarDeclination) => {
         if (!Number.isFinite(jdUT1) || jdUT1 < firstDate || jdUT1 >= endDate) {
             throw RangeError('Unsupported UT1 date');
         }
@@ -63,6 +63,6 @@ export function createRotationHouses(bytes, pack) {
         const precession = (0.014506 +
             x * (4612.156534 + x * (1.3915817 + x * (-0.00000044 + x * (-0.000029956 - 0.0000000368 * x))))) /
             3600;
-        return housesARMC(rotation + precession + equinoxes + lon, lat, obliquity, system);
+        return housesARMC(rotation + precession + equinoxes + lon, lat, obliquity, system, 0, solarDeclination);
     };
 }

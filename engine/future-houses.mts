@@ -12,7 +12,8 @@ export type FutureHouses = (
 	deltaTSeconds: number,
 	lat: number,
 	lon: number,
-	system?: string
+	system?: string,
+	solarDeclination?: number
 ) => ReturnType<typeof housesARMC>;
 
 /**

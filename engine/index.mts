@@ -175,14 +175,14 @@ export function findStarOccultations(key: Star | string, start: number, end: num
 }
 
 import { createSidereal } from './sidereal.mjs';
-export { houseName, housesARMC } from './geometry.mjs';
+export { houseCodes, houseName, housesARMC } from './geometry.mjs';
 export const housesWithSpeedUT = (...args: Parameters<Sidereal['housesWithSpeedUT']>) =>
 	sidereal().housesWithSpeedUT(...args);
-export { ayanamshas, type SiderealOrigin } from './sidereal.mjs';
+export { ayanamshas, siderealModes, type SiderealOrigin } from './sidereal.mjs';
 type Sidereal = ReturnType<typeof createSidereal>;
 let indic: Sidereal;
 function sidereal() {
-	return (indic ??= createSidereal(read('orientation.bin'), { positionTT, julianTT, fixedStarTT, horizonEvents }));
+	return (indic ??= createSidereal(read('orientation.bin'), { positionTT, julianTT, fixedStarTT, starDirectionTT:fixedStarTT, horizonEvents }));
 }
 export const housesUT = (...args: Parameters<Sidereal['housesUT']>) => sidereal().housesUT(...args);
 export const ayanamshaTT = (...args: Parameters<Sidereal['ayanamshaTT']>) => sidereal().ayanamshaTT(...args);

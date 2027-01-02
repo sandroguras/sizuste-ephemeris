@@ -26,10 +26,11 @@ export interface ExtendedChart {
  *
  * @throws RangeError for an unsupported date, Delta T, site or house system.
  */
-export declare function extendedChartUT(jdUT1: number, deltaTSeconds: number, lat: number, lon: number, system?: string): ExtendedChart;
+export declare function extendedChartUT(jdUT1: number, deltaTSeconds: number, lat: number, lon: number, system?: string, solarDeclination?: number): ExtendedChart;
 import { type ExtendedAspectOptions } from './extended-aspects.mjs';
 export interface ExtendedChartOptions {
     system?: string;
+    solarDeclination?: number;
     node?: 'true' | 'mean' | false;
     aspects?: ExtendedAspectOptions;
 }
