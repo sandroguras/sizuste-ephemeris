@@ -1,6 +1,6 @@
 {
   "name": "sizuste",
-  "version": "0.36.0-rc.1",
+  "version": "0.36.0",
   "private": true,
   "description": "Offline TypeScript ephemeris for planetary states, stations and natal charts from 1900 to 2100",
   "license": "(GPL-3.0-only AND CC-BY-SA-4.0)",
