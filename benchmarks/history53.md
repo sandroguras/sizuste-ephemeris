@@ -1,6 +1,6 @@
 # Phase 53 evidence: 1600-01-01 to 1800-02-01
 
-The longitude, station and boundary numbers come from `node scripts/check53.mts`, which reads the committed fixtures. [history53.json](history53.json) is its saved output. The figures for nodes, house angles, aspect orbs, the frame rotation and the extrapolated centers were measured once in the prototype that built the tables. `tests/early53.test.mjs` checks nodes, houses and aspects against limits. `diagnose53.py` and `extend53.py` print the frame and center figures, but were not rerun after they moved here. The tables were built before the validation dates were requested and were not changed afterwards.
+The longitude, station and boundary numbers come from `node scripts/check53.mts`, which reads the committed fixtures. [history53.json](history53.json) is its saved output. The figures for nodes, house angles, aspect orbs, the frame rotation and the extrapolated centers were measured once in the prototype that built the tables. `tests/early53.test.mjs` checks nodes, houses and aspects against limits. `diagnose53.py` and `extend53.py` print the frame and center figures. The functions moved here were rerun on the cached files for the rotation table, which came out identical, and for the Pluto and Jupiter errors. The rest needs DE440 and was not rerun after the move. The tables were built before the validation dates were requested and were not changed afterwards.
 
 ## Results
 
@@ -75,7 +75,7 @@ Jupiter needs half-day samples because Io moves it with a period of 1.77 days.
 
 ## Reproduce
 
-[kernels53.json](kernels53.json) lists the JPL files, dates and hashes. Downloads go to `.cache/history53` and `.cache/de440.bsp` and are never committed. The environment needs numpy 2.6.0, scipy 1.18.1, pyerfa 2.0.1.5 and jplephem 2.24.
+[kernels53.json](kernels53.json) lists the JPL excerpts, dates and hashes. `fetch53.py` does not fetch DE440. Download [de440.bsp](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp) to `.cache/de440.bsp` first. `model53.py` checks its hash. Downloads are never committed. The environment needs numpy 2.6.0, scipy 1.18.1, pyerfa 2.0.1.5 and jplephem 2.24.
 
 ```sh
 python scripts/fetch53.py                  # kernel excerpts, several minutes
