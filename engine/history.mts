@@ -6,6 +6,7 @@
 // "SZMINORP" and "SZMINORF" hold the minor planets 1, 2, 3, 4 and 2060.
 // Record: float64 first JD TT, uint32 step in days, uint32 count, count int32 longitudes.
 // Longitudes are signed, in units of 1e-7 degree. All numbers are little endian.
+import { createGridInterpolator, halfTurn } from './longitude-grid.mjs';
 
 interface Pack {
 	name: string;
@@ -37,9 +38,6 @@ const futurePack: Pack = {
 	endDate: 2524228.5
 };
 const recordHeader = 16;
-const unitsPerDegree = 1e7;
-const halfTurn = 180 * unitsPerDegree;
-const turn = 2 * halfTurn;
 // Polynomial of degree 13 through the 14 nearest samples.
 const points = 14;
 /** Whether typed arrays on this platform can read the file's numbers in place. */
@@ -102,6 +100,7 @@ function decode(bytes: Uint8Array, { name, signature, ids, firstDate, endDate }:
 function createReader(bytes: Uint8Array, pack: Pack): Reader {
 	const series = decode(bytes, pack);
 	const { ids, firstDate, endDate } = pack;
+	const interpolate = createGridInterpolator(points);
 	return (jdTT, id) => {
 		const index = ids.indexOf(id);
 		if (!Number.isFinite(jdTT) || jdTT < firstDate || jdTT >= endDate || index < 0) {
@@ -113,30 +112,7 @@ function createReader(bytes: Uint8Array, pack: Pack): Reader {
 		const start = Math.max(0, Math.min(interval - points / 2 + 1, values.length - points));
 		const t = (jdTT - first - start * step) / step;
 
-		// Unwrap relative to the first sample. These integer operations are exact.
-		const base = values[start];
-		const p = new Array<number>(points).fill(0);
-		const d = new Array<number>(points).fill(0);
-		for (let i = 1; i < points; i++) {
-			let change = values[start + i] - values[start + i - 1];
-			if (change >= halfTurn) change -= turn;
-			else if (change < -halfTurn) change += turn;
-			p[i] = p[i - 1] + change;
-		}
-
-		// Neville's recurrence and its derivative. No divisor depends on t, so dates
-		// that fall exactly on a sample need no special case.
-		for (let m = 1; m < points; m++) {
-			for (let i = 0; i < points - m; i++) {
-				const left = t - i;
-				const right = left - m;
-				d[i] = (left * d[i + 1] + p[i + 1] - right * d[i] - p[i]) / m;
-				p[i] = (left * p[i + 1] - right * p[i]) / m;
-			}
-		}
-
-		const lon = ((((base + p[0]) / unitsPerDegree) % 360) + 360) % 360;
-		return { lon, speed: d[0] / step / unitsPerDegree };
+		return interpolate(values, start, t, step);
 	};
 }
 

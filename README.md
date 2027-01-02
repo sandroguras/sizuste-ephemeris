@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-33-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.95 ms** in desktop Chrome and 2,000 full charts took **81.35 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-34-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **25.50 ms** in desktop Chrome and 2,000 full charts took **81.00 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -13,14 +13,14 @@ The [paged browser build](#phase-33-chart-results) transferred **1.40 MB** with 
 
 ## Quick start
 
-The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-ephemeris**. Use Node 24 or newer with ESM. Choose one engine and keep optional packs on the same version.
+The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-ephemeris**. Use ESM with Node 24 or Bun 1.4.2. Choose one engine and keep optional packs on the same version.
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
 | `sizuste` | 18.45 MB | Standard data for charts, planets, stars, events and orbits |
 | `sizuste-core` | 1.68 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Once [version 0.33.0 is available on npm](https://www.npmjs.com/package/sizuste/v/0.33.0), install the standard package with `npm install --save-exact sizuste@0.33.0`. For just charts, install `sizuste-core@0.33.0` and change the import below to `sizuste-core`.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.34.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,11 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.33.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.34.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+
+### Bun development
+
+Run `bun test ./tests` from the checkout without installing dependencies. After installing the development tools, `bun run verify:bun` also checks generated modules and both TypeScript suites. The repository keeps the npm lockfile for reproducible release builds. See [Bun consumer checks](docs/NPM.md#registry-states-and-bun).
 
 ### From source
 
@@ -109,6 +113,42 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 34 runtime and reference checks
+
+[Bun and Node results](benchmarks/runtime34.json) use 20 alternating fresh processes per runtime on Apple silicon with warm file caches. Cold measures module import through the first chart, excluding process startup. Warm measures 2,000 charts after 500 warmups. The two runtimes passed the same offline accuracy checks.
+
+| Runtime | Cold median | Warm median |
+| --- | ---: | ---: |
+| Node 24.18.0 | 34.17 ms | 47.77 ms |
+| Bun 1.4.2 | 44.33 ms | 64.96 ms |
+
+The [extended longitude readers](benchmarks/grid34.json) now reuse interpolation arrays per reader. Against v0.33.0, median Node time for 32,100 lookups fell from 11.86 to 7.74 ms for daily data, 23.27 to 14.75 ms for solar windows and 12.89 to 7.51 ms for nodes. The 321 input pairs per reader returned identical longitudes and rates. Lunar eclipse peak timing now uses a local quadratic fit to squared shadow distance after bracketing the minimum.
+
+### Solar conjunctions
+
+[Independent DE440 reference](benchmarks/limb34.json) · [Methods and limitations](docs/PROVENANCE.md#phase-34-speed-reference)
+
+Across 317 samples outside the solar disk, absolute longitude rate discrepancies in arcseconds per day were:
+
+| Reader | Median | p95 | Maximum |
+| --- | ---: | ---: | ---: |
+| Sizuste daily | 0.000687 | 0.261815 | 2.087484 |
+| Sizuste precise | 0.000699 | 0.044433 | 0.888616 |
+| Swiss | 0.002935 | 0.027869 | 0.030591 |
+
+The two derivative step sizes agreed within 0.000007″/day across all 321 epochs. Four targets behind the solar disk account for the largest precise-reader discrepancies and remain in the full report. These comparisons are sensitive to reference conventions, especially system barycenters versus planetary centers. The precise reader had a smaller median discrepancy than Swiss, while Swiss had smaller p95 and maximum discrepancies on the outside-disk subset.
+
+### Phase 34 chart results
+
+[Chrome medians](benchmarks/browser34.json) in milliseconds, Sizuste / Swiss WASM. Each engine ran in 30 fresh contexts per profile. Cold includes the first chart, and warm batches include 2,000 charts. The 4× profile is CPU throttling on desktop hardware.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 25.50 / 40.90 | 81.00 / 184.80 | 51.25 / 128.15 |
+| 4× CPU slowdown | 46.65 / 77.55 | 338.05 / 780.20 | 214.95 / 545.70 |
+
+Brotli transfer stayed at **1,401,467 / 2,089,987 bytes** for the standard paged chart. Median longitude error across 7,395 held-out JPL positions remained **0.00242″ / 0.10835″** using the recorded Swiss baseline. Optional packs are excluded.
 
 ## Phase 33 chart results
 
@@ -403,7 +443,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.33.0.tgz ./sizuste-data-motion-0.33.0.tgz
+npm install --offline ./sizuste-core-0.34.0-rc.1.tgz ./sizuste-data-motion-0.34.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |

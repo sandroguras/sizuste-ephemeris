@@ -86,7 +86,7 @@ ${description}.
 
 ## Install
 
-Requires Node.js 24 or newer. Keep every Sizuste package at the same version.
+Tested on Node.js 24 and Bun 1.4.2. Keep every Sizuste package at the same version.
 
 \`\`\`sh
 npm install --save-exact ${install}

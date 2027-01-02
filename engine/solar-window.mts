@@ -4,6 +4,7 @@
 // Record: uint32 body ID (2 to 9), float64 centre JD TT, 49 int32 longitudes from
 // centre - 6 to centre + 6 days in steps of 0.25 day.
 // Longitudes are signed, in units of 1e-7 degree. All numbers are little endian.
+import { createGridInterpolator, halfTurn } from './longitude-grid.mjs';
 
 type Reader = (jd: number, id: number) => { lon: number; speed: number };
 
@@ -17,9 +18,6 @@ const reach = 6;
 const inner = 4;
 /** The base alone is used from this distance. The blend between them is one day wide. */
 const outer = 5;
-const unitsPerDegree = 1e7;
-const halfTurn = 180 * unitsPerDegree;
-const turn = 2 * halfTurn;
 // Polynomial of degree 9. Its samples stay centred on the date everywhere inside `outer`.
 const points = 10;
 /** Whether typed arrays on this platform can read the file's numbers in place. */
@@ -89,38 +87,6 @@ function decode(bytes: Uint8Array): Windows {
 
 const normalize = (degrees: number): number => ((degrees % 360) + 360) % 360;
 
-/** Interpolate one record at an offset in days from its centre. */
-function interpolate(words: Int32Array, record: number, offset: number): { lon: number; speed: number } {
-	const position = (offset + reach) / step;
-	const start = Math.max(0, Math.min(Math.floor(position) - points / 2 + 1, samples - points));
-	const t = position - start;
-	const first = firstSample + record * recordWords + start;
-
-	// Unwrap relative to the first sample. These integer operations are exact.
-	const p = new Array<number>(points).fill(0);
-	const d = new Array<number>(points).fill(0);
-	for (let i = 1; i < points; i++) {
-		let change = words[first + i] - words[first + i - 1];
-		if (change >= halfTurn) change -= turn;
-		else if (change < -halfTurn) change += turn;
-		p[i] = p[i - 1] + change;
-	}
-
-	// Neville's recurrence and its derivative, as in history.mts.
-	for (let m = 1; m < points; m++) {
-		for (let i = 0; i < points - m; i++) {
-			const left = t - i;
-			const right = left - m;
-			d[i] = (left * d[i + 1] + p[i + 1] - right * d[i] - p[i]) / m;
-			p[i] = (left * p[i + 1] - right * p[i]) / m;
-		}
-	}
-	return {
-		lon: normalize((words[first] + p[0]) / unitsPerDegree),
-		speed: d[0] / step / unitsPerDegree
-	};
-}
-
 /**
  * Refine a longitude reader with the contents of windows30.bin.
  *
@@ -138,6 +104,7 @@ export function createSolarWindow(
 	base: (jd: number, id: number) => { lon: number; speed: number }
 ): Reader {
 	const { ids, centers, words } = decode(bytes);
+	const interpolate = createGridInterpolator(points);
 	return (jd, id) => {
 		const outside = base(jd, id);
 
@@ -155,7 +122,9 @@ export function createSolarWindow(
 		// The negated form also rejects NaN.
 		if (!(distance < outer)) return outside;
 
-		const inside = interpolate(words, low, offset);
+		const position = (offset + reach) / step;
+		const start = Math.max(0, Math.min(Math.floor(position) - points / 2 + 1, samples - points));
+		const inside = interpolate(words, firstSample + low * recordWords + start, position - start, step);
 		if (distance <= inner) return inside;
 
 		// Smoothstep weight of the window: 1 at `inner`, 0 at `outer`.

@@ -136,6 +136,8 @@ assert(Number.isFinite(s.extendedNodeTT(2500000).lon));`
 
 function main() {
 	const fromRegistry = useRegistry(process.argv.slice(2));
+	const bun = Boolean(process.versions.bun);
+	if (bun && fromRegistry) throw Error('Run the npm registry integrity check in Node.');
 	const base = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
 	const release = resolve(base, '.cache/release');
 	const json = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
@@ -151,6 +153,7 @@ function main() {
 	const [full, core, pack] = staged;
 
 	const env = cleanEnv(process.env);
+	if (bun) env.BUN_CONFIG_NO_INSTALL = '1';
 	const cli = process.env.npm_execpath;
 	const temp = realpathSync(mkdtempSync(resolve(tmpdir(), 'consumer33-')));
 	try {
@@ -181,15 +184,33 @@ function main() {
 				...configs,
 				...(fromRegistry ? [] : ['--offline'])
 			];
-			execFileSync(cli ? process.execPath : 'npm', cli ? [cli, ...args] : args, {
-				cwd: dir,
-				env,
-				stdio: 'inherit'
-			});
-
+			if (bun) {
+				// Only audited local tarballs, no global links, scripts or remote dependencies.
+				execFileSync(
+					process.execPath,
+					[
+						'add',
+						'--ignore-scripts',
+						'--no-progress',
+						'--registry=http://127.0.0.1:1',
+						...group.map((p) => p.archive)
+					],
+					{
+						cwd: dir,
+						env: { ...env, BUN_INSTALL_CACHE_DIR: resolve(dir, 'cache') },
+						stdio: 'inherit'
+					}
+				);
+			} else {
+				execFileSync(cli ? process.execPath : 'npm', cli ? [cli, ...args] : args, {
+					cwd: dir,
+					env,
+					stdio: 'inherit'
+				});
+			}
 			const modules = resolve(dir, 'node_modules');
 			const errors = [
-				...checkLock(json(resolve(dir, 'package-lock.json')), group, fromRegistry),
+				...(bun ? [] : checkLock(json(resolve(dir, 'package-lock.json')), group, fromRegistry)),
 				...checkTree(
 					readdirSync(modules, { recursive: true, encoding: 'utf8' }),
 					group.map((p) => p.name)
@@ -200,7 +221,11 @@ function main() {
 
 			// Nothing from the packages runs before the checks above pass.
 			writeFileSync(resolve(dir, 'check.mjs'), program(group[0].name, label === 'core'));
-			execFileSync(process.execPath, ['check.mjs'], { cwd: dir, env, stdio: 'inherit' });
+			execFileSync(process.execPath, bun ? ['--no-install', 'check.mjs'] : ['check.mjs'], {
+				cwd: dir,
+				env,
+				stdio: 'inherit'
+			});
 			console.log('Passed', label, group.map((p) => `${p.name}@${p.version}`).join(' '));
 		}
 	} finally {

@@ -24,7 +24,7 @@ The manifest in .cache/release/manifest.json lists the exact filenames, versions
 For an isolated trial copy the desired files to a new project and install by relative path. For example, from a directory containing the candidate core and lunar node archives:
 
 ```sh
-npm install --offline --ignore-scripts ./sizuste-core-0.33.0.tgz ./sizuste-data-nodes31-0.33.0.tgz
+npm install --offline --ignore-scripts ./sizuste-core-0.34.0-rc.1.tgz ./sizuste-data-nodes31-0.34.0-rc.1.tgz
 node --input-type=module -e "import { extendedNodeTT } from 'sizuste-core'; console.log(extendedNodeTT(2400000))"
 ```
 
@@ -40,3 +40,9 @@ After publication run `npm run registry:verify` against that same directory. It 
 2. Review the exact tag, test results, sizes and archive manifest. Keep the reviewed tarballs immutable. For a candidate use the next tag. Keep latest for approved stable releases.
 3. After explicit publication approval, release the selected optional packs first, then the engine packages. Verify registry integrity and clean installs of exact versions before promoting tags. Record any partial completion by package and version. Never retry a name/version with different bytes.
 4. For later automation configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for each package with a protected release environment and a separate reviewed workflow. Keep pull request checks read-only. If a bad release escapes, move the affected tag back to the verified version and issue a corrected version.
+
+## Registry states and Bun
+
+A clean 404 is reported as `new`. A lone `0.0.0-stage` is a temporary `placeholder`. Wait and recheck instead of publishing again. A full unpublish record blocks reuse of a previously published version and enforces the [24-hour delay](https://docs.npmjs.com/cli/v11/commands/npm-unpublish/) before reporting a different version as a `retry-candidate`. Neither state proves name ownership or successful release. Only `published` with the expected integrity and distribution tag passes verification. Registry checks remain read-only.
+
+For an offline Bun consumer check run `bun scripts/consumer33.mts` after staging the tarballs. This uses Bun’s installer and runtime in temporary projects with a separate cache and a disabled remote registry. It checks the full engine and the core engine with the lunar node pack. Use Node for the npm lockfile and live registry integrity checks. Do not mix archives from different builds.

@@ -4,6 +4,7 @@
 // File: signature "SZIND31P" or "SZIND31F", float64 first JD TT, uint32 count, then count
 // pairs of int32 longitudes [true, mean] at half-day steps.
 // Longitudes are signed, in units of 1e-7 degree. All numbers are little endian.
+import { createGridInterpolator, halfTurn } from './longitude-grid.mjs';
 
 const periods = {
 	past: { signature: 'SZIND31P', firstDate: 2378527.5, endDate: 2415020.5 },
@@ -12,9 +13,6 @@ const periods = {
 const headerSize = 20;
 const pairSize = 8;
 const step = 0.5;
-const unitsPerDegree = 1e7;
-const halfTurn = 180 * unitsPerDegree;
-const turn = 2 * halfTurn;
 // Polynomial of degree 13 through the 14 nearest samples.
 const points = 14;
 // Days of data needed beyond each end of the range to keep every window centred.
@@ -63,6 +61,7 @@ export function createExtendedNodes(
 		values[i] = value;
 	}
 
+	const interpolate = createGridInterpolator(points, 2);
 	return (jdTT, kind = 'true') => {
 		if (!Number.isFinite(jdTT) || jdTT < firstDate || jdTT >= endDate) {
 			throw RangeError('Unsupported date');
@@ -73,30 +72,6 @@ export function createExtendedNodes(
 		const start = Math.floor(position) - points / 2 + 1;
 		const t = position - start;
 
-		// Unwrap relative to the first sample. These integer operations are exact.
-		const base = values[start * 2 + column];
-		const p = new Array<number>(points).fill(0);
-		const d = new Array<number>(points).fill(0);
-		for (let i = 1; i < points; i++) {
-			const at = (start + i) * 2 + column;
-			let change = values[at] - values[at - 2];
-			if (change >= halfTurn) change -= turn;
-			else if (change < -halfTurn) change += turn;
-			p[i] = p[i - 1] + change;
-		}
-
-		// Neville's recurrence and its derivative. No divisor depends on t, so dates
-		// that fall exactly on a sample need no special case.
-		for (let m = 1; m < points; m++) {
-			for (let i = 0; i < points - m; i++) {
-				const left = t - i;
-				const right = left - m;
-				d[i] = (left * d[i + 1] + p[i + 1] - right * d[i] - p[i]) / m;
-				p[i] = (left * p[i + 1] - right * p[i]) / m;
-			}
-		}
-
-		const lon = ((((base + p[0]) / unitsPerDegree) % 360) + 360) % 360;
-		return { lon, speed: d[0] / step / unitsPerDegree };
+		return interpolate(values, start * 2 + column, t, step);
 	};
 }

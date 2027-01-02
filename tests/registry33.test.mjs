@@ -16,6 +16,13 @@ const root = { name: audited[0], version, files };
 const names = packageNames(root.name);
 const integrity = (name) => 'sha512-' + name;
 const missing = { status: 404, body: { error: 'Not found' } };
+const unpublishedAt = '2027-01-01T12:00:00.000Z';
+const day = 86_400_000;
+const now = Date.parse(unpublishedAt) + day;
+const tombstone = (name, change = {}, status = 200) => ({
+	status,
+	body: { name, time: { unpublished: { time: unpublishedAt, versions: ['0.9.0', '1.0.0'], ...change } } }
+});
 const live = (name, v = version, tag = distTag(v)) => ({
 	status: 200,
 	body: {
@@ -59,7 +66,7 @@ async function check(reply, verify, change = () => {}) {
 		calls.push(name);
 		return reply(name);
 	};
-	return { ...(await run(release.manifest, root, (f) => release.archives[f], lookup, verify)), calls };
+	return { ...(await run(release.manifest, root, (f) => release.archives[f], lookup, now, verify)), calls };
 }
 
 test('derives the 16 package names', () => {
@@ -76,6 +83,25 @@ test('preflight accepts new names and a matching partial publication', async () 
 		result.states,
 		names.map((name) => ({ name, state: name === names[2] ? 'published' : 'new' }))
 	);
+});
+
+test('run separates placeholders, retry candidates and collisions', async () => {
+	const replies = {
+		[names[0]]: live(names[0], '0.0.0-stage'),
+		[names[1]]: tombstone(names[1]),
+		[names[2]]: live(names[2], '9.9.9')
+	};
+	const reply = (name) => replies[name] ?? missing;
+	const { states, errors } = await check(reply, false);
+	assert.deepEqual(
+		states.slice(0, 3).map((s) => s.state),
+		['placeholder', 'retry-candidate', 'new']
+	);
+	assert.equal(states.length, 15);
+	assert.deepEqual(errors, [`${names[2]}: name is taken without ${version}, found 9.9.9`]);
+	const verified = await check(reply, true);
+	assert.deepEqual(verified.states, []);
+	assert.equal(verified.errors.length, 16);
 });
 
 test('verify needs every package', async () => {
@@ -112,7 +138,50 @@ const edit = (change) => {
 };
 for (const [label, [reply, expected]] of Object.entries({
 	collision: [live(name, '9.9.9'), /name is taken .*9\.9\.9/],
-	'unpublished name': [{ status: 200, body: { name } }, /no versions/],
+	'an empty document': [{ status: 200, body: { name } }, /no versions/],
+	'an active document with status 404': [{ ...live(name), status: 404 }, /unrecognized 404/],
+	'a 404 error with package data': [{ status: 404, body: { error: 'Not found', name } }, /unrecognized 404/],
+	'versions as an array': [edit((b) => (b.versions = [version])), /malformed versions/],
+	'time as a string': [edit((b) => (b.time = unpublishedAt)), /malformed time/],
+	'null dist-tags': [edit((b) => (b['dist-tags'] = null)), /malformed dist-tags/],
+	'a dangling dist-tag': [edit((b) => (b['dist-tags'].beta = '8.0.0')), /dist-tag beta/],
+	'a placeholder beside another version': [
+		edit((b) => (b.versions = { '0.0.0-stage': {}, '9.9.9': {} }) && (b['dist-tags'] = {})),
+		/name is taken/
+	],
+	'a similar placeholder': [live(name, '0.0.0-stage.1'), /name is taken/],
+	'mismatched placeholder metadata': [
+		edit((b) => (b.versions = { '0.0.0-stage': {} }) && (b['dist-tags'] = {})),
+		/version metadata/
+	],
+	'an unpublished version of an active package': [
+		{ status: 200, body: { ...live(name, '0.0.0-stage').body, time: { [version]: unpublishedAt } } },
+		/can never be reused/
+	],
+	'an active package with an unpublish record': [
+		edit((b) => (b.time = tombstone(name).body.time)),
+		/both active and unpublished/
+	],
+	'a tombstone with dist-tags': [
+		{ status: 200, body: { ...tombstone(name).body, 'dist-tags': { latest: version } } },
+		/both active and unpublished/
+	],
+	'reuse of an unpublished version': [tombstone(name, { versions: ['1.0.0', version] }), /can never be reused/],
+	'a tombstone missing the published version': [
+		{ status: 200, body: { name, time: { ...tombstone(name).body.time, [version]: unpublishedAt } } },
+		/can never be reused/
+	],
+	'a null unpublish record': [{ status: 200, body: { name, time: { unpublished: null } } }, /malformed time\.unpublished/],
+	'a tombstone for another package': [tombstone(name, { name: 'other' }), /another package/],
+	'no unpublish time': [tombstone(name, { time: undefined }), /malformed unpublish time/],
+	'a numeric unpublish time': [tombstone(name, { time: 0 }), /malformed unpublish time/],
+	'an unpublish time without a zone': [tombstone(name, { time: '2026-01-01T12:00:00' }), /malformed unpublish time/],
+	'an impossible unpublish date': [tombstone(name, { time: '2026-02-30T12:00:00.000Z' }), /malformed unpublish time/],
+	'no unpublished versions': [tombstone(name, { versions: undefined }), /malformed unpublished versions/],
+	'empty unpublished versions': [tombstone(name, { versions: [] }), /malformed unpublished versions/],
+	'an invalid unpublished version': [tombstone(name, { versions: ['one'] }), /malformed unpublished versions/],
+	'a non-string unpublished version': [tombstone(name, { versions: [1] }), /malformed unpublished versions/],
+	'repeated unpublished versions': [tombstone(name, { versions: ['1.0.0', '1.0.0'] }), /malformed unpublished versions/],
 	'different bytes': [edit((b) => (b.versions[version].dist.integrity = 'sha512-other')), /different bytes/],
 	'missing integrity': [edit((b) => delete b.versions[version].dist), /different bytes/],
 	'mismatched version metadata': [edit((b) => (b.versions[version].version = '9.9.9')), /version metadata/],
@@ -124,15 +193,37 @@ for (const [label, [reply, expected]] of Object.entries({
 }))
 	test('rejects ' + label, () => {
 		for (const verify of [false, true])
-			assert.throws(() => inspect(name, version, integrity(name), reply, verify), expected);
+			assert.throws(() => inspect(name, version, integrity(name), reply, now, verify), expected);
 	});
+
+test('a new version waits exactly 24 hours after unpublishing', () => {
+	const look = (clock, verify = false, reply = tombstone(name)) =>
+		inspect(name, version, integrity(name), reply, clock, verify);
+	for (const clock of [now - day, now - 1])
+		assert.throws(() => look(clock), /less than 24 hours ago, retry after 2027-01-02T12:00:00\.000Z/);
+	assert.throws(() => look(now - day - 1), /in the future/);
+	assert.throws(() => look(NaN), /in the future/);
+	for (const status of [200, 404]) {
+		const reply = tombstone(name, {}, status);
+		for (const clock of [now, now + day]) assert.equal(look(clock, false, reply), 'retry-candidate');
+		assert.throws(() => look(now, true, reply), /not published, package was unpublished/);
+	}
+	const reused = tombstone(name, { versions: [version] });
+	assert.throws(() => look(now + 365 * day, false, reused), /can never be reused/);
+});
+
+test('a placeholder passes preflight only', () => {
+	const look = (verify) => inspect(name, version, integrity(name), live(name, '0.0.0-stage'), now, verify);
+	assert.equal(look(false), 'placeholder');
+	assert.throws(() => look(true), /not published, only the 0\.0\.0-stage placeholder/);
+});
 
 test('only verify checks the dist-tag', () => {
 	for (const [v, tag, other] of [
 		[version, 'latest', 'next'],
 		['1.2.3-rc.1', 'next', 'latest']
 	]) {
-		const look = (t, verify) => inspect(name, v, integrity(name), live(name, v, t), verify);
+		const look = (t, verify) => inspect(name, v, integrity(name), live(name, v, t), now, verify);
 		assert.equal(look(tag, true), 'published');
 		assert.equal(look(other, false), 'published');
 		assert.throws(() => look(other, true), new RegExp('dist-tag ' + tag));
