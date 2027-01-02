@@ -39,20 +39,16 @@ if (satellites) {
 		fs.writeFile('/sweph/sat/' + file, readFileSync('.cache/lab/' + file));
 	}
 }
-const phase = process.argv.includes('--phase49')
-	? 49
-	: process.argv.includes('--phase48')
-		? 48
-		: process.argv.includes('--phase47')
-			? 47
-			: process.argv.includes('--phase46')
-				? 46
-				: process.argv.includes('--phase45')
-					? 45
-					: process.argv.includes('--phase44')
-						? 44
-						: 42;
-const epochs = { 42: 54, 44: 48, 45: 40, 46: 40, 47: 40, 48: 40, 49: 96 }[phase];
+/** Number of dates in each workload. Phase 43 reused the Phase 42 dates. */
+const workloads: Record<string, number> = { 42: 54, 44: 48, 45: 40, 46: 40, 47: 40, 48: 40, 49: 96, 50: 96 };
+const requested = process.argv.filter((arg) => arg.startsWith('--phase'));
+assert.ok(requested.length < 2, 'Choose one phase');
+const selected = requested[0]?.slice(7) ?? '42',
+	phase = selected === '43' ? '42' : selected,
+	epochs = workloads[phase];
+assert.ok(epochs, 'Unknown phase ' + selected);
+/** Older results describe older releases. Those dates are still checked, but never saved again. */
+const save = selected === '50';
 const rows: { tt: number; states: number[][]; pairs: number[][] }[] = JSON.parse(
 	readFileSync(`tests/fixtures/orbits${phase}.json`, 'utf8')
 );
@@ -170,8 +166,8 @@ const errors = Object.fromEntries(Object.entries(samples).map(([k, v]) => [k, su
 console.table(errors);
 assert.ok(errors.solverKm.max < 0.0001);
 if (satellites) {
-	const selected = Object.fromEntries(Object.entries(errors).filter(([key]) => !key.endsWith('Swiss')));
-	writeFileSync(`benchmarks/centers${phase}.json`, JSON.stringify(selected, null, 2) + '\n');
+	const matched = Object.fromEntries(Object.entries(errors).filter(([key]) => !key.endsWith('Swiss')));
+	if (save) writeFileSync(`benchmarks/centers${phase}.json`, JSON.stringify(matched, null, 2) + '\n');
 	process.exit(0);
 }
 assert.equal(vectors.length, 72 * epochs);
@@ -222,8 +218,9 @@ if (process.argv.includes('--bench')) {
 			(t, id) => sw.orbit_max_min_true_distance(t, id, c ? 2 : 10)!.minDistance
 		);
 	console.log(timings);
-	writeFileSync(
-		`benchmarks/orbits${process.argv.includes('--phase43') ? 43 : phase}.json`,
-		JSON.stringify({ node: process.version, flags, errors, warmBatchMs: timings }, null, 2) + '\n'
-	);
+	if (save)
+		writeFileSync(
+			`benchmarks/orbits${phase}.json`,
+			JSON.stringify({ node: process.version, flags, errors, warmBatchMs: timings }, null, 2) + '\n'
+		);
 }

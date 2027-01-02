@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planetCenteredTT as relative, orbitalDistancesTT as ranges } from '../index.mjs';
+import { createHash } from 'node:crypto';
 import {
-	audit,
+	inspect,
 	loadRows,
-	metrics,
 	priorEpochs,
 	residuals,
 	summary,
@@ -176,23 +176,12 @@ test('cached outer states stay private and independent of call order', () => {
 	}
 });
 
-test('the committed audit reproduces and rejects altered values', () => {
-	const current = audit(rows);
-	verify(saved(), current);
-	assert.equal(current.version, '0.48.0');
-	assert.equal(current.epochs, 96);
-	assert.deepEqual(
-		current.planets.map((p) => p.name),
-		['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']
-	);
-	// Each worst date must itself give the reported maximum.
-	for (const [i, planet] of current.planets.entries())
-		for (const metric of metrics) {
-			const { median, p95, max, worstTT } = planet[metric],
-				row = rows.find((r) => r.tt === worstTT);
-			assert.ok(median <= p95 && p95 <= max, planet.name + ' ' + metric);
-			assert.equal(residuals(row, outer[i])[metric], max, planet.name + ' ' + metric);
-		}
+test('the historical audit is intact and rejects altered values', () => {
+	// These are the frozen 0.48.0 results. Later runtimes are measured by later audits.
+	const text = readFileSync(new URL('../benchmarks/audit49.json', import.meta.url));
+	assert.equal(createHash('sha256').update(text).digest('hex'), '0c7cfbdeb370317cac4107e448d8ed7549f42755bf8f6df4d308cd6efaae06fb');
+	const current = saved();
+	inspect(current, rows);
 	for (const damage of [
 		(a) => (a.version = '0.49.0'),
 		(a) => (a.extra = 1),

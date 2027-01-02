@@ -59,6 +59,37 @@ function ofDate(v, tt, data) {
     }
     return rz(mean, (nut * arcsec) / 1e6);
 }
+/**
+ * Values and slopes in normalized time for all three axes of one segment. The
+ * axes share the Chebyshev polynomials. Small terms are summed first.
+ */
+function segment(coeff, n, blocks, b, x) {
+    const i = b * n, j = i + blocks * n, k = j + blocks * n;
+    let px = 0, py = 0, pz = 0, vx = 0, vy = 0, vz = 0;
+    let t0 = 1, t1 = x, d0 = 0, d1 = 1;
+    const twice = 2 * x;
+    for (let m = 2; m < n; m++) {
+        const t = twice * t1 - t0, d = 2 * t1 + twice * d1 - d0;
+        t0 = t1;
+        t1 = t;
+        d0 = d1;
+        d1 = d;
+        px += coeff[i + m] * t;
+        py += coeff[j + m] * t;
+        pz += coeff[k + m] * t;
+        vx += coeff[i + m] * d;
+        vy += coeff[j + m] * d;
+        vz += coeff[k + m] * d;
+    }
+    return {
+        position: [
+            px + coeff[i + 1] * x + coeff[i],
+            py + coeff[j + 1] * x + coeff[j],
+            pz + coeff[k + 1] * x + coeff[k]
+        ],
+        velocity: [vx + coeff[i + 1], vy + coeff[j + 1], vz + coeff[k + 1]]
+    };
+}
 export function fixedOrbits({ start, end }, meta, bytes, series, displacement) {
     if (bytes.length !== meta.nutationOffset + 73431 * 4)
         throw RangeError('Invalid orbit table');
@@ -71,35 +102,53 @@ export function fixedOrbits({ start, end }, meta, bytes, series, displacement) {
         const i = Math.floor(days / width);
         const radius = width / 2 + 1;
         const x = days - (i + 0.5) * width;
-        const position = [], velocity = [];
-        for (let axis = 0; axis < 3; axis++) {
-            const segment = (b) => series(coeff, (axis * blocks + b) * n, n, (days - (b + 0.5) * width) / radius);
-            const p = segment(i);
-            const side = Math.sign(x), u = (Math.abs(x) - width / 2 + 1) / 2;
-            if (u > 0 && i + side >= 0 && i + side < blocks) {
-                const q = segment(i + side), w = u * u * (3 - 2 * u);
-                p.slope += w * (q.slope - p.slope) + radius * side * 3 * u * (1 - u) * (q.value - p.value);
-                p.value += w * (q.value - p.value);
+        const p = segment(coeff, n, blocks, i, (days - (i + 0.5) * width) / radius);
+        const side = Math.sign(x), u = (Math.abs(x) - width / 2 + 1) / 2;
+        if (u > 0 && i + side >= 0 && i + side < blocks) {
+            const q = segment(coeff, n, blocks, i + side, (days - (i + side + 0.5) * width) / radius), w = u * u * (3 - 2 * u), slope = radius * side * 3 * u * (1 - u);
+            for (let axis = 0; axis < 3; axis++) {
+                const jump = q.position[axis] - p.position[axis];
+                p.velocity[axis] += w * (q.velocity[axis] - p.velocity[axis]) + slope * jump;
+                p.position[axis] += w * jump;
             }
-            position.push(p.value);
-            velocity.push(p.slope / radius);
         }
-        return { position, velocity };
+        for (let axis = 0; axis < 3; axis++)
+            p.velocity[axis] /= radius;
+        return p;
+    }
+    // Most outer planets share the Uranus track. Keep its last state, and never
+    // hand out the stored arrays.
+    let sharedId = NaN, sharedDays = NaN, shared;
+    function system(id, days) {
+        if (!shared || sharedId !== id || sharedDays !== days) {
+            shared = evaluate(id, days);
+            sharedId = id;
+            sharedDays = days;
+        }
+        return shared;
+    }
+    function track(id, days) {
+        if (id === 7) {
+            const { position, velocity } = system(id, days);
+            return { position: position.slice(), velocity: velocity.slice() };
+        }
+        const state = evaluate(id, days);
+        const base = meta.tracks[id].relativeTo;
+        if (base !== undefined) {
+            const { position, velocity } = system(base, days);
+            for (let axis = 0; axis < 3; axis++) {
+                state.position[axis] += position[axis];
+                state.velocity[axis] += velocity[axis];
+            }
+        }
+        return state;
     }
     function fixed(tt, id) {
         if (!Number.isFinite(tt) || tt < start || tt > end || !Number.isInteger(id) || !Object.hasOwn(meta.tracks, id))
             throw RangeError('Unsupported orbit');
         const delta = correction(tt);
         const days = tt - meta.start + delta;
-        const { position, velocity } = evaluate(id, days);
-        const base = meta.tracks[id].relativeTo;
-        if (base !== undefined) {
-            const system = evaluate(base, days);
-            for (let axis = 0; axis < 3; axis++) {
-                position[axis] += system.position[axis];
-                velocity[axis] += system.velocity[axis];
-            }
-        }
+        const { position, velocity } = track(id, days);
         const center = meta.centers[id];
         if (center) {
             const time = tt - 2451545 + delta;

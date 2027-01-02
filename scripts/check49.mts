@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Survey the frozen 0.48.0 outer planets against JPL Horizons on 96 fresh dates.
 // This measures errors. It fits nothing and sets no accuracy target.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// The saved results are historical. By default only their integrity is checked, since the
+// current runtime may be newer. Use --runtime <checkout> to recompute them with 0.48.0 or 0.49.0.
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { planetCenteredTT, orbitalDistancesTT } from '../index.mjs';
 
@@ -11,7 +15,22 @@ export type Sample = { tt: number; error: number };
 export type Summary = { median: number; p95: number; max: number; worstTT: number };
 export type Metric = 'position' | 'velocity' | 'minimum' | 'maximum';
 export type Planet = { name: string } & Record<Metric, Summary>;
+export type Runtime = {
+	planetCenteredTT: typeof planetCenteredTT;
+	orbitalDistancesTT: typeof orbitalDistancesTT;
+};
 export type Audit = { version: string; epochs: number; planets: Planet[] };
+
+/** The runtime in this checkout. */
+export const live: Runtime = { planetCenteredTT, orbitalDistancesTT };
+/** The built checkout named by --runtime, if any. */
+export async function loadRuntime(): Promise<Runtime | undefined> {
+	const i = process.argv.indexOf('--runtime');
+	if (i < 0) return undefined;
+	const path = process.argv[i + 1];
+	assert.ok(path && !path.startsWith('--'), 'Missing --runtime path');
+	return (await import(pathToFileURL(resolve(path, 'index.mjs')).href)) as Runtime;
+}
 
 const fixtures = new URL('../tests/fixtures/', import.meta.url),
 	artifact = new URL('../benchmarks/audit49.json', import.meta.url);
@@ -51,18 +70,18 @@ const key = (a: number, b: number) => `${Math.min(a, b)}-${Math.max(a, b)}`;
 const allPairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => key(a, b))).sort();
 const distance = (a: number[], b: number[]) => Math.hypot(...a.map((x, i) => x - b[i]));
 
-/** Epochs of every earlier orbits*.json fixture, found by listing the directory. */
-export function priorEpochs(): Set<number> {
+/** Epochs of every orbits*.json fixture from before `before`, found by listing the directory. */
+export function priorEpochs(before = 49): Set<number> {
 	const names = readdirSync(fixtures).filter((name) => {
 		const phase = /^orbits(\d+).*\.json$/.exec(name)?.[1];
-		return phase !== undefined && Number(phase) < 49;
+		return phase !== undefined && Number(phase) < before;
 	});
 	assert.ok(names.length >= 14, 'Missing prior orbit fixtures');
 	return new Set(names.flatMap((name) => load<Row[]>(new URL(name, fixtures)).map((r) => r.tt)));
 }
 
-export function loadRows(): Row[] {
-	return load<Row[]>(new URL('orbits49.json', fixtures));
+export function loadRows(name = 'orbits49.json'): Row[] {
+	return load<Row[]>(new URL(name, fixtures));
 }
 
 export function validate(rows: Row[], prior: ReadonlySet<number>, expected = count): void {
@@ -108,12 +127,12 @@ export function summary(values: readonly Sample[]): Summary {
 }
 
 /** Metres, mm/s, then km for the two Earth distance bounds. */
-export function residuals({ tt, states, pairs }: Row, id: number): Record<Metric, number> {
+export function residuals({ tt, states, pairs }: Row, id: number, runtime = live): Record<Metric, number> {
 	const reference = states.find((r) => r[0] === id),
 		bounds = pairs.find(([a, b]) => key(a, b) === key(id, earth));
 	assert.ok(reference && bounds, `Missing reference ${tt} ${id}`);
-	const s = planetCenteredTT(tt, id, 0),
-		r = orbitalDistancesTT(tt, id, earth, options);
+	const s = runtime.planetCenteredTT(tt, id, 0),
+		r = runtime.orbitalDistancesTT(tt, id, earth, options);
 	return {
 		position: metres * distance(s.position, reference.slice(1, 4)),
 		velocity: mmps * distance(s.velocity, reference.slice(4, 7)),
@@ -122,9 +141,9 @@ export function residuals({ tt, states, pairs }: Row, id: number): Record<Metric
 	};
 }
 
-export function audit(rows: Row[]): Audit {
+export function audit(rows: Row[], runtime = live, label = version): Audit {
 	const planets = outer.map(([id, name]): Planet => {
-		const errors = rows.map((row) => ({ tt: row.tt, ...residuals(row, id) }));
+		const errors = rows.map((row) => ({ tt: row.tt, ...residuals(row, id, runtime) }));
 		const stats = (metric: Metric) => summary(errors.map((e) => ({ tt: e.tt, error: e[metric] })));
 		return {
 			name,
@@ -134,7 +153,7 @@ export function audit(rows: Row[]): Audit {
 			maximum: stats('maximum')
 		};
 	});
-	return { version, epochs: rows.length, planets };
+	return { version: label, epochs: rows.length, planets };
 }
 
 /** Require the exact schema, equal dates and errors equal to within rounding. */
@@ -164,15 +183,38 @@ export function verify(committed: Audit, current: Audit): void {
 	}
 }
 
+/** Check a saved audit without recomputing any error. */
+export function inspect(saved: Audit, rows: Row[], label = version): void {
+	verify(saved, saved);
+	assert.equal(saved.version, label, 'Artifact version');
+	assert.equal(saved.epochs, rows.length, 'Artifact epochs');
+	assert.deepEqual(
+		saved.planets.map((p) => p.name),
+		outer.map(([, name]) => name),
+		'Artifact planets'
+	);
+	for (const planet of saved.planets)
+		for (const metric of metrics) {
+			const { median, p95, max, worstTT } = planet[metric];
+			assert.ok(0 <= median && median <= p95 && p95 <= max, `${planet.name} ${metric} order`);
+			assert.ok(
+				rows.some((r) => r.tt === worstTT),
+				`${planet.name} ${metric} worstTT`
+			);
+		}
+}
+
 if (import.meta.main) {
 	const rows = loadRows();
 	validate(rows, priorEpochs());
-	const result = audit(rows);
+	const saved = load<Audit>(artifact),
+		runtime = await loadRuntime();
+	inspect(saved, rows);
+	if (runtime) verify(saved, audit(rows, runtime));
 	console.table(
 		Object.fromEntries(
-			result.planets.flatMap((planet) => metrics.map((metric) => [`${planet.name}/${metric}`, planet[metric]]))
+			saved.planets.flatMap((planet) => metrics.map((metric) => [`${planet.name}/${metric}`, planet[metric]]))
 		)
 	);
-	if (process.argv.includes('--write')) writeFileSync(artifact, JSON.stringify(result, null, 2) + '\n');
-	verify(load<Audit>(artifact), result);
+	console.log(runtime ? 'Recomputed with the given runtime' : 'Historical results, not recomputed');
 }

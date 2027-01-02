@@ -347,7 +347,9 @@ python3 scripts/tracks45.py .cache/base44 "$LAB" .cache/lab .cache/rebuilt45
 python3 scripts/outer45.py .cache/rebuilt45/orbits.json "$LAB" .cache/lab .cache/rebuilt45/orbits.json
 ```
 
-For the comparison, run `python3 scripts/reference44.py --phase45` and repeat with `--phase45-validation`. The first 40 epochs informed development. The other 24 epochs were sampled separately after fitting. Both use Horizons vectors and independent orbital elements as in Phase 42. The previous two byte ranges and associated metadata are recorded under tests/fixtures for offline comparisons. Run `node scripts/check45.mts --write` to compare against v0.44.0 and `node scripts/check42.mts --phase45 --bench` to benchmark stock Swiss WASM. Repeat the latter with `--satellites` instead of `--bench` to compare states with the five optional satellite files. The common solver isolates differences in the inputs. The data are correlated with the JPL ephemerides underlying both libraries.
+For the comparison, run `python3 scripts/reference44.py --phase45` and repeat with `--phase45-validation`. The first 40 epochs informed development. The other 24 epochs were sampled separately after fitting. Both use Horizons vectors and independent orbital elements as in Phase 42. The previous two byte ranges and associated metadata are recorded under tests/fixtures for offline comparisons. Run `node scripts/check45.mts` to compare against v0.44.0 and `node scripts/check42.mts --phase45 --bench` to benchmark stock Swiss WASM. Repeat the latter with `--satellites` instead of `--bench` to compare states with the five optional satellite files. The common solver isolates differences in the inputs. The data are correlated with the JPL ephemerides underlying both libraries.
+
+The archived byte ranges fit only the v0.49.0 layout of orbits.bin. Since Phase 50 the check takes the surrounding data from that release, by default through `git show`. In a shallow clone, add `--base .cache/base49` with the [0.49.0 checkout](#the-0490-checkout). Both files must match their recorded SHA-256 sums, and the rebuilt v0.44.0 errors must match the [saved results](../benchmarks/outer45.json). The check no longer writes that file. It compares the current runtime with the v0.44.0 baseline.
 
 ## Phase 46
 
@@ -421,16 +423,172 @@ The [audit](../scripts/check49.mts) evaluates v0.48.0 without refitting. With Py
 
 The [reference script](../scripts/reference44.py) requests geometric vectors and osculating elements from Horizons in batches of up to 40 dates. [The reference solver](../scripts/reference42.py) rotates the vectors to the J2000 ecliptic, converts TDB to TT and numerically optimizes the two independent orbital phases. The audit compares 480 heliocentric states and 480 Earth-relative bound pairs using the Horizons mass convention. It reports the midpoint median, nearest-rank 95th percentile, maximum and TT Julian date of each maximum. Each column can peak on a different date.
 
-With the existing Python environment, reproduce the results from the repository root. The first Python command needs Horizons access for uncached responses. The satellite comparison uses the optional files described for Phase 45.
+The [saved results](../benchmarks/audit49.json) describe v0.48.0, and v0.49.0 has the same runtime. They are historical, so the check has no `--write` option. Without options it checks the fixture and the saved file but recomputes nothing. To recompute the errors, pass the [0.49.0 checkout](#the-0490-checkout) with `--runtime`.
+
+```sh
+node scripts/check49.mts
+node scripts/check49.mts --runtime .cache/base49
+```
+
+To rebuild the fixture, use the existing Python environment. Uncached responses need Horizons access, and remote solutions can change.
 
 ```sh
 mkdir -p .cache/lab
 python3 scripts/reference44.py --phase49
-node scripts/check49.mts --write
-node scripts/check49.mts
-node scripts/check42.mts --phase49 --satellites
-node scripts/check42.mts --phase49 --bench
-npm run bench:gate
 ```
 
+The saved Swiss comparison and timings came from `node scripts/check42.mts --phase49` with `--satellites` and with `--bench`, using the optional files described for Phase 45. These commands now measure the current runtime on the same dates and print the results without saving them.
+
 The published report uses the same JSON artifact as the offline comparison. The historical Phase 48 regression thresholds remain on their original dates. The fresh audit records every result, including misses outside those earlier thresholds.
+
+## Phase 50
+
+Phase 50 rebuilds the Saturn, Uranus, Neptune and Pluto system tracks and the Saturn and Pluto centers. Other tracks and centers are unchanged from v0.49.0.
+
+### Training data
+
+The [grid script](../scripts/grid50.mjs) requests geometric J2000 vectors from JPL Horizons over 73,440 days from JD 2415003.5 TDB. For each planet it fetches daily heliocentric states and two-hour offsets from the system barycenter. Dropping repeated endpoints leaves 881,280 offsets per planet. The system track is the planet minus its offset on matching days. Horizons can take a bare barycenter from a different solution, so the script does not request one. The grid, fitting and packing scripts read no comparison fixture.
+
+### Tracks
+
+The [packer](../scripts/outer50.mjs) fits Chebyshev segments to daily positions and velocities by weighted least squares. A day of velocity has the same weight as a displacement. Coefficients are rounded to 0.1 mm.
+
+| Track | Stored as | Segment (days) | Coefficients per axis |
+| --- | --- | ---: | ---: |
+| Uranus | Heliocentric | 56 | 16 |
+| Saturn | Difference from Uranus | 168 | 10 |
+| Neptune | Difference from Uranus | 228 | 11 |
+| Pluto | Difference from Uranus | 228 | 11 |
+
+The Sun's short-period motion is common to all four, so it is resolved once in the Uranus track. Errors in that track therefore also reach the other three.
+
+### Centers
+
+**Pluto** has 42 terms. Four slow harmonics and a comb of 19 fixed frequencies describe the mean and the drifting main line. The other 19 come from a search of the residual spectrum that finds 12 extra lines, drops the least useful and refines the rest.
+
+**Saturn** has 109 terms, fitted by [saturn50.mjs](../scripts/saturn50.mjs) instead of the 72-term default in `outer50.mjs`. [Its seed](../scripts/saturn50-seed.mjs) contains the 72 terms released in v0.49.0 plus 37 frequencies from an 84-line trial on the same training grids. The added lines are more than 0.0006 rad/day from Titan's rate and more than 0.00002 rad/day from every released rate. They start at zero amplitude. All frequencies stay fixed while two least-squares passes adjust the mean and every amplitude. Several lines near Titan's rate are almost degenerate, so a small ridge keeps them close to their starting values. Individual terms should not be read as physical motions.
+
+Both fits use about 40,000 grid rows, chosen by a fixed rule that takes one from every 22.
+
+| Center error on the full two-hour grid | Median | 95th percentile | Maximum |
+| --- | ---: | ---: | ---: |
+| Saturn position (m) | 5.00 | 9.29 | 17.34 |
+| Saturn velocity (mm/s) | 0.0437 | 0.0787 | 0.186 |
+| Pluto position (m) | 0.116 | 0.221 | 0.585 |
+| Pluto velocity (mm/s) | 0.0014 | 0.0027 | 0.0066 |
+
+These are residuals of the center alone on the training grid. They exclude track error.
+
+### Rebuilding
+
+The fitting scripts need Node and no other dependency. The grid script needs Horizons access and skips files already in `.cache/lab`.
+
+```sh
+node scripts/grid50.mjs
+node scripts/outer50.mjs center 9
+node scripts/saturn50.mjs
+node scripts/outer50.mjs pack
+npm run build
+```
+
+The packing command updates orbits.json and orbits.bin in `data`. It replaces only the four tracks and two centers, so it can start from the v0.49.0 files. The build needs the development dependencies. Afterward, update `data/SHA256SUMS` for both files and standalone.mjs.
+
+On January 2, 2027, repeating both fits and the packing step from the cached grids on Node 24.18.0 reproduced the shipped centers and both files byte for byte. Downloading the grids again was not tested. Horizons can revise its solutions, and other math libraries could change the last digits.
+
+Saturn can be rebuilt only from its seed. The output of the trial that supplied the 37 added frequencies is not archived, so the repository does not reproduce that selection.
+
+### Reference dates
+
+[The fixture](../tests/fixtures/orbits50.json) follows the Phase 49 protocol with a new seed, 500096. It holds one TDB date from each of 96 equal intervals between JD 2415020.5 and 2488434.5. The seed was fixed before any error was measured, and the audit rejects dates found in an earlier orbital fixture. No fit used these dates as data.
+
+They did inform development. Prototypes were compared on them, and the 109-term Saturn center was preferred after the Phase 49 and Phase 50 errors were known. The 72-term version reached a worst position error of 37.30 m on the new dates. The audit is therefore not a blind test of the final model.
+
+The [generator](../scripts/reference50.py) needs only the Python standard library. It makes the same Horizons requests as the [Phase 44 script](../scripts/reference44.py) and ports the rotation, TDB to TT conversion and two-ellipse search from the [Phase 42 solver](../scripts/reference42.py). The simplex search may take 20,000 steps instead of 700, because one Neptune–Jupiter search follows a nearly flat valley. The audit does not use that pair.
+
+```sh
+python3 scripts/reference50.py
+python3 scripts/reference50.py --phase49
+```
+
+The first command writes the fixture, reusing any responses in `.cache/lab`. The second fetches the Phase 49 dates again and compares them with the committed fixture without writing it. On January 2, 2027 the TT dates were identical, and the largest differences were 3.6e-15 in the states (AU and AU per day) and 1.4e-14 AU in the distance bounds.
+
+### The 0.49.0 checkout
+
+The historical checks need the v0.49.0 release, commit `9f16c0a`, in a separate directory. Its compiled modules are committed, so it needs no build or dependencies. From a full clone run
+
+```sh
+git worktree add --detach .cache/base49 9f16c0ae0b175b85eefedd435d0ada7d174b1182
+```
+
+Remove it later with `git worktree remove .cache/base49`. Any clean checkout of that commit works. CI makes its own.
+
+### Comparison
+
+The [audit](../scripts/check50.mts) uses the Phase 49 error calculation, units and summary statistics. [The baseline](../benchmarks/baseline50.json) holds the v0.49.0 errors on the new dates. A runtime is accepted as the baseline only if it first reproduces the saved Phase 49 audit.
+
+```sh
+node scripts/check49.mts --runtime .cache/base49
+node scripts/check50.mts --runtime .cache/base49
+```
+
+For the current runtime, compile the sources, save the [results](../benchmarks/audit50.json) and check them. Use `--write` again after any change to the model.
+
+```sh
+npm run compile
+node scripts/check50.mts --write
+node scripts/check50.mts
+node scripts/check42.mts --phase50
+node --test tests/audit49.test.mjs tests/audit50.test.mjs tests/neptune50.test.mjs tests/boundaries50.test.mjs
+```
+
+The audit refuses to save results identical to the baseline. With `--write` it saves before judging the targets, so a miss stays on record. It also lists every statistic that is worse than the baseline, including those without a target. `check42.mts` covers all 72 directed pairs per date. Add `--satellites` or `--bench` to save the matched Swiss comparison or warm timings for this phase.
+
+### Targets and tests
+
+The audit targets were set before any result from the new model was available.
+
+- Saturn's position error must fall below the baseline in median, 95th percentile and maximum.
+- Pluto's Earth-relative minimum and maximum distance errors must each fall below the baseline in the same three statistics.
+- Neptune's Earth-relative distance errors must stay below 30 km.
+
+On the new dates v0.49.0 already meets the Neptune target, with maxima of 18.03 km for the minimum distance and 12.63 km for the maximum distance. Passing there does not show an improvement. The [Neptune test](../tests/neptune50.test.mjs) therefore applies the same limit to the current runtime on the Phase 49 dates, where v0.48.0 reached 33.61 km.
+
+The [audit tests](../tests/audit50.test.mjs) check the dates, the saved files and each target by name. The [Phase 49 tests](../tests/audit49.test.mjs) pin the historical file by its SHA-256 sum. The [boundary tests](../tests/boundaries50.test.mjs) decode the Saturn, Uranus, Neptune and Pluto tracks independently. They compare neighboring segments where they overlap and check continuity and derivatives across every boundary and near both ends of the date range.
+
+### Results
+
+All eleven audit targets pass. Errors below are median / maximum. The [README](../README.md#phase-50-outer-planets) lists every refitted planet.
+
+| Quantity | v0.49.0 | Phase 50 |
+| --- | ---: | ---: |
+| Saturn position (m) | 205.77 / 305.08 | 5.49 / 12.63 |
+| Pluto minimum distance (km) | 37.44 / 294.93 | 1.20 / 8.22 |
+| Pluto maximum distance (km) | 105.41 / 966.20 | 2.40 / 12.95 |
+| Neptune minimum distance (km) | 1.06 / 18.03 | 0.62 / 4.50 |
+| Neptune maximum distance (km) | 1.26 / 12.63 | 0.76 / 8.37 |
+
+On the Phase 49 dates, Neptune's maximum-distance error fell from 1.00 / 33.61 to 0.88 / 11.44 km and its minimum-distance error from 0.84 / 10.14 to 0.59 / 4.31 km. `check50.mts` prints the two new maxima.
+
+Six of 60 statistics are worse than in v0.49.0.
+
+| Statistic | v0.49.0 | Phase 50 |
+| --- | ---: | ---: |
+| Uranus position, maximum (m) | 3.509 | 3.923 |
+| Uranus maximum distance, 95th percentile (km) | 45.280 | 45.292 |
+| Uranus maximum distance, maximum (km) | 92.85440 | 92.85443 |
+| Jupiter velocity, median (mm/s) | 0.09895285 | 0.09895285 |
+| Jupiter velocity, maximum (mm/s) | 0.26373279 | 0.26373279 |
+| Jupiter maximum distance, maximum (km) | 38.853712 | 38.853713 |
+
+Jupiter's data did not change. Its differences come from the new evaluation order in the runtime.
+
+### Limitations
+
+- The model and references both draw on JPL Horizons. The audit measures agreement on dates outside the fitting data, not independent observational accuracy.
+- The new dates helped compare prototypes, so the final errors may be somewhat optimistic. A later fit needs new dates.
+- The sampled maxima come from 96 dates and are not error bounds. Saturn's center alone differs by up to 17.34 m on the training grid, more than the 12.63 m total error in the audit.
+- The Phase 49 dates and their worst cases were known before this model was built. Results on them are regression checks, not fresh validation.
+- The distance bounds let both bodies move independently on frozen ellipses. They do not describe actual encounters.
+- Uranus keeps its v0.49.0 center and has the largest distance errors of the outer planets. Jupiter was not refitted and has the largest position errors.
+- One warm Saturn vector call takes about 44% longer than in v0.49.0, and a Pluto call about 10% longer. These figures come from one computer and are not saved as a benchmark file.
+- The saved warm timings exclude loading and decoding the optional tables. Separate runs do not isolate the effect of this phase.

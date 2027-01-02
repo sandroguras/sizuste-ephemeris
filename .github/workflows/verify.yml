@@ -28,7 +28,14 @@ jobs:
       - run: node scripts/check42.mts --phase44
       - run: node scripts/check44.mts
       - run: node scripts/check42.mts --phase45
-      - run: node scripts/check45.mts
+      # The 0.49.0 release supplies frozen baselines. The checks compare them with the current runtime.
+      - uses: actions/checkout@v6
+        with:
+          ref: 9f16c0ae0b175b85eefedd435d0ada7d174b1182
+          path: .cache/base49
+          persist-credentials: false
+      # Without --base this reads the same data from git history, which a shallow checkout lacks.
+      - run: node scripts/check45.mts --base .cache/base49
       - run: node scripts/check42.mts --phase46
       - run: node scripts/check46.mts
       - run: node scripts/check42.mts --phase47
@@ -36,7 +43,11 @@ jobs:
       - run: node scripts/check42.mts --phase48
       - run: node scripts/check48.mts
       - run: node scripts/check42.mts --phase49
-      - run: node scripts/check49.mts
+      # Recompute the saved Phase 49 audit and Phase 50 baseline, then check the current runtime.
+      - run: node scripts/check49.mts --runtime .cache/base49
+      - run: node scripts/check50.mts --runtime .cache/base49
+      - run: node scripts/check42.mts --phase50
+      - run: node scripts/check50.mts
       - run: sha256sum -c data/SHA256SUMS
       - run: npm run release:dry-run
       - run: bun scripts/consumer33.mts
