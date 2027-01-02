@@ -18,7 +18,7 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_get_library_path` | System | No mutable Swiss state, file selector or runtime model override. |
 | `swe_calc` | Partial | `positionTT`, `asteroidTT` and `heliocentricTT` for specific bodies and frames. |
 | `swe_calc_ut` | Partial | `positionTT`, `asteroidTT` and `heliocentricTT` for specific bodies and frames. |
-| `swe_calc_pctr` | Absent | No public equivalent. |
+| `swe_calc_pctr` | Partial | `planetCenteredTT` for simultaneous geometric states in the fixed J2000 ecliptic. |
 | `swe_solcross` | Analog | `nextLongitudeTT` with 0 for Sun and 1 for Moon. |
 | `swe_solcross_ut` | Analog | `nextLongitudeTT` with 0 for Sun and 1 for Moon. |
 | `swe_mooncross` | Analog | `nextLongitudeTT` with 0 for Sun and 1 for Moon. |
@@ -82,7 +82,7 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_nod_aps` | Partial | `orbitalElementsTT`, `nextMoonNodeTT` and `nextLunarApsisTT` cover selected quantities. |
 | `swe_nod_aps_ut` | Partial | `orbitalElementsTT`, `nextMoonNodeTT` and `nextLunarApsisTT` cover selected quantities. |
 | `swe_get_orbital_elements` | Partial | `orbitalElementsTT` uses fixed J2000 ecliptic states and selectable mass convention. |
-| `swe_orbit_max_min_true_distance` | Absent | No public equivalent. |
+| `swe_orbit_max_min_true_distance` | Partial | `orbitalDistancesTT` for the Sun and nine planet centers, including Earth. |
 | `swe_deltat` | Partial | `julianTT` minus input yields the library clock offset in days. Modern UTC offsets differ from UT1. |
 | `swe_deltat_ex` | Partial | `julianTT` minus input yields the library clock offset in days. Modern UTC offsets differ from UT1. |
 | `swe_time_equ` | Analog | `equationOfTime` returns seconds. |

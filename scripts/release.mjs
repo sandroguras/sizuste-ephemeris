@@ -265,7 +265,7 @@ for (const [name, archive] of [
 	);
 	npm(dir, 'install', windows30, rotation30, minor30);
 	run(
-		'assert.equal(s.findGlobalOccultationsTT(2,2455862,2455863)[0].footprint.boundary.length,72);assert.equal(s.housesUT(2451545,40,10,s.houseCodes.G).cusps.length,36);assert.equal(s.siderealModes.length,47);assert.equal(s.localSolarContactsTT(2458798,2458800,{lat:0,lon:0})[0].id,2);assert.equal(s.solarContactsTT(2458798,2458800,2)[0].kind,"transit");assert.ok(Number.isFinite(s.boundaryLongitudeTT(2379364.3813476562,2).speed));assert.ok(Number.isFinite(s.limbLongitudeTT(2379364.3813476562,2).speed));assert.equal(s.extendedChartUT(2400000,5,40,20).bodies.length,15);assert.equal(s.extendedChartUT(2500000,100,40,20).bodies.length,15);'
+		'assert.ok(s.planetCenteredTT(2451545,2,5).distance>3);assert.ok(s.orbitalDistancesTT(2451545,2,14).minimum>0);assert.equal(s.findGlobalOccultationsTT(2,2455862,2455863)[0].footprint.boundary.length,72);assert.equal(s.housesUT(2451545,40,10,s.houseCodes.G).cusps.length,36);assert.equal(s.siderealModes.length,47);assert.equal(s.localSolarContactsTT(2458798,2458800,{lat:0,lon:0})[0].id,2);assert.equal(s.solarContactsTT(2458798,2458800,2)[0].kind,"transit");assert.ok(Number.isFinite(s.boundaryLongitudeTT(2379364.3813476562,2).speed));assert.ok(Number.isFinite(s.limbLongitudeTT(2379364.3813476562,2).speed));assert.equal(s.extendedChartUT(2400000,5,40,20).bodies.length,15);assert.equal(s.extendedChartUT(2500000,100,40,20).bodies.length,15);'
 	);
 	run(
 		'assert.equal(s.extendedChartWithAspectsUT(2400000,5,40,20,{node:false}).bodies.length,15);assert.throws(()=>s.extendedNodeTT(2400000),/sizuste-data-nodes31/);'

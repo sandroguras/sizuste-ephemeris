@@ -1,6 +1,8 @@
 // Compile against the package exports, including the browser entry point.
 import {
 	positionTT,
+	planetCenteredTT,
+	orbitalDistancesTT,
 	houseCodes,
 	findGlobalOccultationsTT,
 	occultationWhereTT,
@@ -87,3 +89,7 @@ const sectors40: number[] = housesUT(2451545, 47, 28, houseCodes.G, 1).cusps;
 const angle40: number = ayanamshaTT(2451545, siderealModes[35]);
 const global41: OccultationFootprint | null = occultationWhereTT(2455862.59, 2);
 const stellar41: number = findGlobalOccultationsTT('Spica', 2456100, 2456200, { samples: 36 })[0].jdTT;
+
+const centerDistance: number = planetCenteredTT(2451545, 2, 5).distance;
+const minimum: number = orbitalDistancesTT(2451545, 2, 5, { mass: 'horizons' }).minimum;
+void [centerDistance, minimum];

@@ -32,10 +32,13 @@ const horizonsGM: Record<number, number> = {
 	8: 2.9592744867548655e-4,
 	9: 2.9591221022247746e-4
 };
-// State in the fixed J2000 ecliptic, AU and AU/day.
-export function elementsFromFixed(r: number[], velocity: number[], id: number, { mass = 'system' }: MassOptions = {}) {
+export function orbitMu(id: number, { mass = 'system' }: MassOptions) {
 	if (mass !== 'system' && mass !== 'horizons') throw RangeError('Unknown mass convention');
-	const mu = mass === 'horizons' ? horizonsGM[id] : ((132712440041.279419 + gm[id]) * 86400 ** 2) / 149597870.7 ** 3;
+	return mass === 'horizons' ? horizonsGM[id] : ((132712440041.279419 + gm[id]) * 86400 ** 2) / 149597870.7 ** 3;
+}
+// State in the fixed J2000 ecliptic, AU and AU/day.
+export function elementsFromFixed(r: number[], velocity: number[], id: number, options: MassOptions = {}) {
+	const mu = orbitMu(id, options);
 	const R = Math.hypot(...r),
 		h = cross(r, velocity),
 		H = Math.hypot(...h);
