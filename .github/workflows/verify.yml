@@ -62,6 +62,14 @@ jobs:
       - run: node scripts/check50.mts --runtime .cache/base50
       - run: node scripts/check54.mts --runtime .cache/base50
       - run: node scripts/check54.mts
+      # Recompute the Phase 54 blind comparison. The Swiss satellite files are not available here.
+      - uses: actions/checkout@v6
+        with:
+          ref: cac99f265881ce5886cc3b44805157e751b9c321
+          path: .cache/base53
+          persist-credentials: false
+      - run: python3 scripts/reference54.py dates
+      - run: node scripts/blind54.mjs --swiss --runtime .cache/base49 --runtime .cache/base50 --runtime .cache/base53
       - run: sha256sum -c data/SHA256SUMS
       - run: npm run release:dry-run
       - run: bun scripts/consumer33.mts

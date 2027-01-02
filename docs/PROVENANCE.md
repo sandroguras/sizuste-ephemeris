@@ -741,7 +741,7 @@ The early53 pack covers JD 2305447.5 to 2378527.5, end excluded. It is computed 
 
 ## Phase 54
 
-Phase 54 refits Jupiter and the Uranus center and evaluates every outer planet center faster. The Uranus track and the other tracks and centers hold the same values as in v0.50.0. This section describes a model that has not yet been tested on blind dates.
+Phase 54 refits Jupiter and the Uranus center and evaluates every outer planet center faster. The Uranus track and the other tracks and centers hold the same values as in v0.50.0. The frozen model was then scored once on [blind dates](#phase-54-blind-test).
 
 ### Jupiter
 
@@ -803,22 +803,22 @@ The phase reduction is exact only below 2^20 half turns. A model with a faster l
 
 [Timings](../benchmarks/speed54.json) of one warm heliocentric state in µs, from `node scripts/speed54.mjs`. Each planet has its own process in which the engines take turns. Swiss is the stock WASM build.
 
-| Planet | v0.49.0 | v0.50.0 | v0.53.0 | Phase 54 | Swiss |
+| Planet | v0.49.0 | v0.50.0 | v0.53.0 | v0.54.0 | Swiss |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Jupiter | 2.78 | 2.67 | 2.67 | 1.22 | 5.47 |
-| Saturn | 2.46 | 3.57 | 3.56 | 1.40 | 5.30 |
-| Uranus | 3.75 | 5.00 | 4.97 | 2.50 | 5.08 |
-| Neptune | 3.01 | 2.58 | 2.61 | 1.67 | 4.97 |
-| Pluto | 1.49 | 1.65 | 1.67 | 0.92 | 5.05 |
-| Sum from Mercury to Pluto | 15.02 | 16.62 | 16.65 | 8.93 | 42.53 |
+| Jupiter | 2.95 | 2.82 | 2.80 | 1.36 | 5.72 |
+| Saturn | 2.68 | 3.83 | 3.81 | 1.51 | 5.67 |
+| Uranus | 4.18 | 5.44 | 5.55 | 2.74 | 5.65 |
+| Neptune | 3.08 | 2.82 | 2.83 | 1.83 | 5.42 |
+| Pluto | 1.58 | 1.73 | 1.73 | 0.99 | 5.30 |
+| Sum from Mercury to Pluto | 16.23 | 17.95 | 18.06 | 9.81 | 45.45 |
 
 The first state of a planet in a new process also decodes the tables and prepares the center, once. Medians in ms, without reading files:
 
-| Planet | v0.49.0 | v0.50.0 | v0.53.0 | Phase 54 |
+| Planet | v0.49.0 | v0.50.0 | v0.53.0 | v0.54.0 |
 | --- | ---: | ---: | ---: | ---: |
-| Jupiter | 2.70 | 2.77 | 2.76 | 3.14 |
-| Saturn | 2.69 | 2.88 | 2.93 | 3.24 |
-| Uranus | 3.23 | 3.46 | 3.36 | 3.64 |
+| Jupiter | 2.89 | 2.90 | 2.98 | 3.52 |
+| Saturn | 2.89 | 3.15 | 3.16 | 3.53 |
+| Uranus | 3.12 | 3.23 | 3.23 | 3.45 |
 
 The larger Uranus model costs about 21% per warm Uranus state against the same engine with the v0.50.0 model, in 21 pairs of separate processes. Uranus still takes half the time of v0.53.0.
 
@@ -844,10 +844,79 @@ Over all 72 directed pairs of planets on the Phase 50 dates, the worst position 
 | Minimum | 17.7 / 86.3 | 9.73 / 42.3 |
 | Maximum | 16.0 / 64.3 | 11.4 / 42.5 |
 
+### Phase 54 blind test
+
+| Step | Time on 2027-01-02, UTC |
+| --- | --- |
+| 251 dates drawn and committed by hash, before any request | 17:46:21 |
+| JPL Horizons values fetched and sealed by hash | 17:50:37 |
+| Model at commit 1ce00bb frozen by hash | 21:01:25 |
+| Set opened and scored, once | 21:01:34 |
+
+**Dates.** One date in each of 251 equal parts of the range, from seed 540251, which follows the rule of Phases 49 and 50. A date was redrawn if it fell within a day of an earlier orbit fixture or within 0.01 day of other dates found in working files. That happened 12 times. The working files are not published, so others can confirm that the dates follow the seed with 12 redraws, but not the reason for each redraw.
+
+**Reference.** [orbits54.json](../tests/fixtures/orbits54.json) has the format and the code of Phase 50. [barycenters54.json](../tests/fixtures/barycenters54.json) holds DE441 system barycenters, to separate model error from the choice of JPL solution. Both are the sealed files, byte for byte.
+
+**Results.** Each cell shows median / 95th percentile / maximum. v0.50.0 and v0.53.0 give identical results. [The full report](../benchmarks/blind54.json) covers all nine planets, every comparison, the worst dates and timings. It also includes v0.50.0-rc.1, which was still registered.
+
+| Quantity | v0.53.0 | v0.54.0 | Swiss with satellite files |
+| --- | ---: | ---: | ---: |
+| Jupiter position (m) | 38.3 / 66.7 / 89 | 3.12 / 5.96 / 7.51 | 40,000 / 59,300 / 66,800 |
+| Jupiter velocity (mm/s) | 0.103 / 0.202 / 0.257 | 0.039 / 0.0947 / 0.209 | 1.22 / 2.33 / 13.2 |
+| Jupiter minimum distance (km) | 5.33 / 24.3 / 47.5 | 2.06 / 11 / 28 | 58.6 / 251 / 912 |
+| Jupiter maximum distance (km) | 4.39 / 25.9 / 47.1 | 2.45 / 11.8 / 37.4 | 65.8 / 278 / 980 |
+| Uranus position (m) | 0.895 / 1.95 / 3.86 | 0.304 / 0.644 / 1.35 | 2,760,000 / 3,710,000 / 3,740,000 |
+| Uranus velocity (mm/s) | 0.0163 / 0.054 / 0.125 | 0.00684 / 0.0147 / 0.0367 | 5.92 / 9.2 / 20.7 |
+| Uranus minimum distance (km) | 5.93 / 25.6 / 55.1 | 2.18 / 9.97 / 26.8 | 695 / 2,240 / 3,510 |
+| Uranus maximum distance (km) | 4.32 / 28.9 / 119 | 1.96 / 8.7 / 21.7 | 434 / 1,990 / 13,900 |
+
+**Single dates.** Larger errors than each other engine, out of 8,534 comparisons, or 4,016 for native Swiss distances:
+
+| v0.54.0 against | Larger errors | Detail |
+| --- | ---: | --- |
+| v0.53.0 and v0.50.0 | 382 | 150 for Jupiter and 144 for Uranus. The other 88 are rounding, for Saturn and Pluto |
+| v0.49.0 | 1,821 | Includes 230 for Jupiter and Uranus, 106 for Saturn, 314 for Neptune, 7 for Pluto and rounding for Mercury to Mars |
+| Swiss with satellite files | 31 | Distances only: Mars 5, Jupiter 12, Saturn 11, Uranus 3 |
+| Swiss without satellite files | 5 | Mars distances |
+| Swiss native distances | 0 | These use system barycenters |
+
+The largest losses against v0.53.0:
+
+| Quantity | Jupiter | Uranus |
+| --- | --- | --- |
+| Position | none | 21 dates, 0.459 against 0.111 m |
+| Velocity | 21 dates, 0.130 against 0.0508 mm/s | 17 dates, 0.0118 against 0.00613 mm/s |
+| Minimum distance | 61 dates, 23.4 against 0.987 km | 49 dates, 11.8 against 2.29 km |
+| Maximum distance | 68 dates, 12.5 against 4.61 km | 57 dates, 21.7 against 10.9 km |
+
+Against v0.49.0, ten statistics of Mercury to Mars are worse, by at most 1.4e-7 km or 3e-9 mm/s.
+
+**Reproduction.** The first two commands need only the repository. The third needs `npm ci --ignore-scripts` and checkouts of the older releases. `--satellites` adds the Swiss satellite files, which are not included here, from `.cache/lab`. The last one fetches every JPL table again.
+
+```sh
+node scripts/blind54.mjs
+python3 scripts/reference54.py dates
+node scripts/blind54.mjs --swiss --runtime .cache/base49 --runtime .cache/base50 --runtime .cache/base53
+python3 scripts/reference54.py rebuild
+```
+
+Before the release, these commands reproduced every saved accuracy figure and every count above, also with the satellite files. The fixtures were rebuilt byte for byte from the JPL responses saved during the test.
+
+**Disclosures**
+
+- This is agreement with JPL, which also supplied the fitting data. The two-hour fitting grid covers the whole range, so every possible date lies within an hour of a fitting sample.
+- Horizons takes Uranus from ura184 and Neptune from nep098, while Swiss follows an older DE solution. Against DE441 centers, the largest Swiss position error falls from 3,737 to 1,196 km for Uranus and from 9,253 to 7,043 km for Neptune.
+- Swiss without satellite files returns system barycenters for Jupiter to Pluto, which is a different point. The column with satellite files is the fairer comparison.
+- Before the dates were committed, tests of the scoring program ran older releases and Swiss on 7 other dates. Those results were not kept.
+- Before the freeze, 3 of 8 tests of the scoring program failed, because they expected v0.50.0-rc.1 where v0.50.0 had replaced a saved file. Only that label was changed.
+- [protocol54.json](../benchmarks/protocol54.json) and the report are copies without local paths. They list the hashes of the originals. The program that drew the dates is not published, and `reference54.py` repeats its work.
+- Nothing was changed after the set was opened. The dates are no longer blind, and now [guard against regressions](../tests/blind54.test.mjs).
+
 ### Limitations
 
-- Uranus has not been scored on dates outside the training grid other than the known ones.
+- On the blind dates Saturn has the largest errors among the planets, 12.9 m and 49.5 km. Jupiter's largest maximum-distance error was 37.4 km there, against 20.3 km on the 96 Phase 50 dates.
+- Warm states for all planets at one date took 1.18 µs against 1.19 µs for Swiss without satellite files. That is a tie. Distance bounds took 40.4 µs against 41.6 µs for v0.53.0, a difference too small to claim on a busy computer.
 - On the Phase 50 dates Saturn now has the largest position error, 12.6 m, and the largest distance error, 42.5 km. Its model did not change.
 - The worst Uranus minimum-distance error on the Phase 49 dates hardly moved, from 29.0 to 27.3 km.
 - Nearly all of Jupiter's remaining distance error comes from velocity. Jupiter's worst minimum-distance error on the Phase 50 dates hardly moved, from 29.7 to 29.0 km.
-- Timings come from one computer and one Node version.
+- Timings come from one computer and one Node version. Loading files was not timed.
