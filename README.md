@@ -13,7 +13,7 @@ The [paged browser build](#phase-32-chart-results) transferred **1.40 MB** with 
 
 ## Quick start
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-ephemeris-0.32.0-rc.1.tgz`. Import from `sizuste-ephemeris` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-ephemeris-0.32.0.tgz`. Import from `sizuste-ephemeris` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### From source
 
@@ -373,7 +373,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.32.0-rc.1.tgz ./sizuste-data-motion-0.32.0-rc.1.tgz
+npm install --offline ./sizuste-ephemeris-core-0.32.0.tgz ./sizuste-data-motion-0.32.0.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
