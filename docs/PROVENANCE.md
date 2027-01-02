@@ -305,3 +305,16 @@ Run `node scripts/orbit-source.mjs` and repeat with `--angles` to populate the J
 Run `node scripts/check42.mts` offline after installing the locked dependencies. Add `--bench` to refresh warm times. Stock Swiss uses calc_pctr with SWIEPH, TRUEPOS, J2000, NONUT, SPEED, XYZ, EQUATORIAL and ICRS, then the same ecliptic rotation. The timing measures the native WASM wrapper calls without this benchmark-only rotation. For orbital distances use orbit_max_min_true_distance with SWIEPH and optionally HELCTR. Sizuste uses the Horizons mass option. Earth in the reference is the Earth center. The stock Earth-relative ellipse convention uses the Earth–Moon barycenter. See the [Swiss manual](https://www.astro.com/swisseph/swephprg.htm).
 
 For the separate matched comparison, place Swiss satellite files sepm9599.se1 through sepm9999.se1 from the Phase 21 comparison in .cache/lab and run `node scripts/check42.mts --satellites`. This requests center corrections for Jupiter through Pluto, subtracts two heliocentric vectors and uses identical gravitational parameters and the same solver for both state sources. The satellite files are excluded from the packages. The control labeled solverKm feeds the original Horizons vectors into the solver and compares against independently optimized Horizons elements. The 72 directed pairs at each epoch include both signs of each vector. They are correlated samples.
+
+## Phase 43
+
+The Saturn revision uses only the original center6.bin daily states, with time in TDB, positions in km and velocities in km/s. The original peak search emphasizes velocity, so slow position errors can persist. [The refit](../scripts/saturn43.py) replaces the last four frequencies with harmonics of a period twice the training span, then solves for all coefficients by least squares. The number of terms remains 72. To replay the update with the original training file and NumPy, use a clean checkout.
+
+```sh
+git show v0.42.0:data/orbits.json > .cache/orbits42.json
+python3 scripts/saturn43.py .cache/orbits42.json .cache/lab/center6.bin .cache/refit43.json
+```
+
+Small numerical differences between linear algebra implementations can affect serialized digits. The committed coefficients are checksummed. The full generator also applies the refit. Use `python3 scripts/edges43.py` with Skyfield for 12 epochs at each limit, from one second to about one year inside. These dates informed the decision to revise Saturn. Run again with `--holdout` for 32 different dates sampled after fixing the fit. Both queries use JPL Horizons heliocentric geometric ICRF vectors at TDB epochs converted from TT. The original 54 epochs are a separate comparison group.
+
+Use `node scripts/check43.mts --write` for stock Swiss and add `--satellites` for the Phase 42 satellite files. The offline check tests both range limits, the Saturn error ceiling and median accuracy by sample group. The historical Saturn column uses the same states and dates with `planetCenteredTT(tt, 6, 0)` from v0.42.0. Use `node scripts/check42.mts --bench --phase43` for warm timings on the original workload. Both directions of a pair are counted, so the observations are correlated. No orbital fits use these new references as training data.

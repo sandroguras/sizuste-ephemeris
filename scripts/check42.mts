@@ -209,7 +209,7 @@ if (process.argv.includes('--bench')) {
 		);
 	console.log(timings);
 	writeFileSync(
-		'benchmarks/orbits42.json',
+		process.argv.includes('--phase43') ? 'benchmarks/orbits43.json' : 'benchmarks/orbits42.json',
 		JSON.stringify({ node: process.version, flags, errors, warmBatchMs: timings }, null, 2) + '\n'
 	);
 }

@@ -95,4 +95,7 @@ with (dest/'orbits.bin').open('wb') as out:
     out.write(np.rint(np.degrees(dp)*3600*1e6).astype('<i4').tobytes())
 for i,n in [(5,72),(6,72),(7,42),(8,60),(9,42)]:
     meta['centers'][i]=center(i,n)
+    if i == 6:
+        from saturn43 import refit
+        meta['centers'][i] = refit(meta['centers'][i], np.fromfile(base/'center6.bin', '<f8').reshape(-1, 7), rotation)
 (dest/'orbits.json').write_text(json.dumps(meta,separators=(',',':'))+'\n')
