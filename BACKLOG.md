@@ -1,4 +1,4 @@
-# Roadmap after Phase 43
+# Roadmap after Phase 44
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Validate cusp rates near polar boundaries against independent references.
-6. **Phase 44 · Jupiter and orbital bounds.** Test a fixed-size Jupiter center refit, investigate the Earth-relative maximum error and evaluate both on fresh dates before changing the engine.
+6. **Phase 45 · Neptune and Uranus.** Investigate large outer-planet distance errors, starting with Neptune velocity. Validate against independent dates and preserve chart payload and cold performance.
 
 ## Optional performance experiments
 

@@ -318,3 +318,17 @@ python3 scripts/saturn43.py .cache/orbits42.json .cache/lab/center6.bin .cache/r
 Small numerical differences between linear algebra implementations can affect serialized digits. The committed coefficients are checksummed. The full generator also applies the refit. Use `python3 scripts/edges43.py` with Skyfield for 12 epochs at each limit, from one second to about one year inside. These dates informed the decision to revise Saturn. Run again with `--holdout` for 32 different dates sampled after fixing the fit. Both queries use JPL Horizons heliocentric geometric ICRF vectors at TDB epochs converted from TT. The original 54 epochs are a separate comparison group.
 
 Use `node scripts/check43.mts --write` for stock Swiss and add `--satellites` for the Phase 42 satellite files. The offline check tests both range limits, the Saturn error ceiling and median accuracy by sample group. The historical Saturn column uses the same states and dates with `planetCenteredTT(tt, 6, 0)` from v0.42.0. Use `node scripts/check42.mts --bench --phase43` for warm timings on the original workload. Both directions of a pair are counted, so the observations are correlated. No orbital fits use these new references as training data.
+
+## Phase 44
+
+The [shared refit](../scripts/saturn43.py) uses the Phase 43 least-squares procedure with 72 terms for Jupiter and all 42 original frequencies for Pluto. Use NumPy and the original daily states from the planetary lab. The optional last argument selects the body. The full generator applies the same update. The two baseline center objects under tests/fixtures are copied directly from the v0.43.0 orbital metadata.
+
+```sh
+git show v0.43.0:data/orbits.json > .cache/orbits43.json
+python3 scripts/saturn43.py .cache/orbits43.json .cache/lab/center5.bin .cache/jupiter44.json 5
+python3 scripts/saturn43.py .cache/jupiter44.json .cache/lab/center9.bin .cache/refit44.json 9
+```
+
+The [reference generator](../scripts/reference44.py) fetches Horizons geometric heliocentric vectors and orbital elements at identical TDB epochs, then applies the Phase 42 independent optimization. Run it with NumPy, SciPy and Skyfield, first without options for 48 dates and again with `--validation` for 24 disjoint dates. The first sample informed the decision to refit Pluto. None of the reference vectors were used as training observations.
+
+Run `node scripts/check44.mts --write` to compare with the previous centers across all three samples. The maximum distance refers to two independently varying anomalies on frozen ellipses. Run `node scripts/check42.mts --phase44 --bench` for the 48-date stock WASM comparison and repeat with `--satellites` instead of `--bench` for the common solver and optional satellite files described under Phase 42. The old and new workloads use different batch sizes.

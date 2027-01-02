@@ -51,25 +51,29 @@ def bounds(left, right):
     return out
 
 
-vectors, elements = [], []
-for target in range(199, 1000, 100):
-    def table(kind, columns):
-        return np.loadtxt(f'.cache/lab/{kind}-{target}.txt', delimiter=',', usecols=columns)
-    v = table('offgrid', [0, 2, 3, 4, 5, 6, 7])
-    el = table('angles', [0, 2, 4, 5, 6, 11, 3, 12])
-    assert np.array_equal(v[:, 0], el[:, 0])
-    if vectors:
-        assert np.array_equal(dates, v[:, 0])
-    dates = v[:, 0]
-    vectors.append(np.hstack([v[:, 1:4]@rot, v[:, 4:]@rot]))
-    elements.append(el[:, 1:])
+def build(vector_prefix, element_prefix, output):
+    vectors, elements = [], []
+    for target in range(199, 1000, 100):
+        def table(kind, columns):
+            return np.loadtxt(f'.cache/lab/{kind}-{target}.txt', delimiter=',', usecols=columns)
+        v = table(vector_prefix, [0, 2, 3, 4, 5, 6, 7])
+        el = table(element_prefix, [0, 2, 4, 5, 6, 11, 3, 12])
+        assert np.array_equal(v[:, 0], el[:, 0])
+        if vectors:
+            assert np.array_equal(dates, v[:, 0])
+        dates = v[:, 0]
+        vectors.append(np.hstack([v[:, 1:4]@rot, v[:, 4:]@rot]))
+        elements.append(el[:, 1:])
 
-rows = []
-for i, epoch in enumerate(dates):
-    states = [[body, *vec[i].tolist(), *el[i, 5:].tolist()] for body, vec, el in zip(bodies, vectors, elements)]
-    orbits = [ellipse(el[i, :5]) for el in elements]
-    pairs = [[bodies[j], bodies[k], *bounds(orbits[j], orbits[k])]
-             for j in range(len(bodies)) for k in range(j)]
-    rows.append(dict(tt=float(ts.tdb_jd(epoch).tt), states=states, pairs=pairs))
-print(len(rows), len(rows)*len(pairs))
-Path('tests/fixtures/orbits42.json').write_text(json.dumps(rows, allow_nan=False, separators=(',', ':'))+'\n')
+    rows = []
+    for i, epoch in enumerate(dates):
+        states = [[body, *vec[i].tolist(), *el[i, 5:].tolist()] for body, vec, el in zip(bodies, vectors, elements)]
+        orbits = [ellipse(el[i, :5]) for el in elements]
+        pairs = [[bodies[j], bodies[k], *bounds(orbits[j], orbits[k])]
+                 for j in range(len(bodies)) for k in range(j)]
+        rows.append(dict(tt=float(ts.tdb_jd(epoch).tt), states=states, pairs=pairs))
+    print(len(rows), len(rows)*len(pairs))
+    Path(output).write_text(json.dumps(rows, allow_nan=False, separators=(',', ':'))+'\n')
+
+if __name__ == '__main__':
+    build('offgrid', 'angles', 'tests/fixtures/orbits42.json')

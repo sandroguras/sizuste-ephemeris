@@ -39,8 +39,9 @@ if (satellites) {
 		fs.writeFile('/sweph/sat/' + file, readFileSync('.cache/lab/' + file));
 	}
 }
+const fresh = process.argv.includes('--phase44');
 const rows: { tt: number; states: number[][]; pairs: number[][] }[] = JSON.parse(
-	readFileSync('tests/fixtures/orbits42.json', 'utf8')
+	readFileSync(fresh ? 'tests/fixtures/orbits44.json' : 'tests/fixtures/orbits42.json', 'utf8')
 );
 // Ask Swiss for equatorial ICRS to avoid confusing different J2000 obliquities with position errors.
 const obliquity = ((84381.448 / 3600) * Math.PI) / 180,
@@ -157,12 +158,15 @@ console.table(errors);
 assert.ok(errors.solverKm.max < 0.0001);
 if (satellites) {
 	const selected = Object.fromEntries(Object.entries(errors).filter(([key]) => !key.endsWith('Swiss')));
-	writeFileSync('benchmarks/centers42.json', JSON.stringify(selected, null, 2) + '\n');
+	writeFileSync(
+		fresh ? 'benchmarks/centers44.json' : 'benchmarks/centers42.json',
+		JSON.stringify(selected, null, 2) + '\n'
+	);
 	process.exit(0);
 }
-assert.equal(vectors.length, 3888);
-assert.equal(earth.length, 432);
-assert.equal(solar.length, 486);
+assert.equal(vectors.length, fresh ? 3456 : 3888);
+assert.equal(earth.length, fresh ? 384 : 432);
+assert.equal(solar.length, fresh ? 432 : 486);
 for (const k of ['km', 'mps', 'solar', 'earthMin', 'earthMax', 'allMin', 'allMax']) {
 	const ref = errors[k + (k.startsWith('all') ? 'SwissStates' : 'Swiss')];
 	for (const stat of ['median', 'p95', 'max'] as const) assert.ok(errors[k][stat] < ref[stat], k + ' ' + stat);
@@ -209,7 +213,11 @@ if (process.argv.includes('--bench')) {
 		);
 	console.log(timings);
 	writeFileSync(
-		process.argv.includes('--phase43') ? 'benchmarks/orbits43.json' : 'benchmarks/orbits42.json',
+		fresh
+			? 'benchmarks/orbits44.json'
+			: process.argv.includes('--phase43')
+				? 'benchmarks/orbits43.json'
+				: 'benchmarks/orbits42.json',
 		JSON.stringify({ node: process.version, flags, errors, warmBatchMs: timings }, null, 2) + '\n'
 	);
 }
