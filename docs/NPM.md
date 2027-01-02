@@ -24,7 +24,7 @@ The manifest in .cache/release/manifest.json lists the exact filenames, versions
 For an isolated trial copy the desired files to a new project and install by relative path. For example, from a directory containing the candidate core and lunar node archives:
 
 ```sh
-npm install --offline --ignore-scripts ./sizuste-core-0.49.0-rc.1.tgz ./sizuste-data-nodes31-0.49.0-rc.1.tgz
+npm install --offline --ignore-scripts ./sizuste-core-0.49.0.tgz ./sizuste-data-nodes31-0.49.0.tgz
 node --input-type=module -e "import { extendedNodeTT } from 'sizuste-core'; console.log(extendedNodeTT(2400000))"
 ```
 
