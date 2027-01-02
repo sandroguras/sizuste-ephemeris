@@ -17,7 +17,7 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
-| `sizuste` | 18.41 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste` | 18.43 MB | Standard data for charts, planets, stars, events and orbits |
 | `sizuste-core` | 1.79 MB | Western and Vedic charts with optional calculations loaded separately |
 
 Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.53.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
