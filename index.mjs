@@ -43,6 +43,8 @@ export function findMutualOccultations(a, b, startTT, endTT) {
 }
 export * from './coordinates.mjs';
 export { historicalTT } from './historical-time.mjs';
+// The house factories of chronology.mjs stay out: historicalHousesUT and futureHousesUT read the tables.
+export { astronomicalYear, calendarFromJD, calendarToJD, convertCalendar, eraYear, historicalDeltaT, historicalDeltaTFromTT, historicalInstant, houseUncertainty, tdbMinusTT, tdbToTT, ttToTDB, ttToUT1, ut1ToTT } from './chronology.mjs';
 import { createFutureHouses } from './future-houses.mjs';
 import { createSolarWindow } from './solar-window.mjs';
 import { createHistory, createFuture, createDaily, createExtendedMinor } from './history.mjs';

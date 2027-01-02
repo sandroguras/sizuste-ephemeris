@@ -593,3 +593,93 @@ Jupiter's data did not change. Its differences come from the new evaluation orde
 - Uranus keeps its v0.49.0 center and has the largest distance errors of the outer planets. Jupiter was not refitted and has the largest position errors.
 - One warm Saturn vector call takes about 44% longer than in v0.49.0, and a Pluto call about 10% longer. These figures come from one computer and are not saved as a benchmark file.
 - The saved warm timings exclude loading and decoding the optional tables. Separate runs do not isolate the effect of this phase.
+
+## Phase 52
+
+Phase 52 adds code only. No data file, checksum or standard browser file changed. [sources52.json](sources52.json) lists the URL, size, MD5 and SHA-256 of each document. The documents are not stored here. Web pages were read through a fetch tool and have no hash.
+
+```sh
+npm run compile
+node --test tests/calendar52.test.mjs tests/time52.test.mjs tests/uncertainty52.test.mjs tests/envelope52.test.mjs tests/chronology52.test.mjs
+node scripts/check52.mts
+node scripts/spread52.mts
+node scripts/envelope52.mts
+node scripts/eclipse52.mts
+node scripts/browser52.mts
+python -I scripts/reference52.py tests/fixtures/erfa52.json
+```
+
+The last command needs pyerfa 2.0.1.5, numpy 2.6.0 and skyfield 1.55. [erfa52.json](../tests/fixtures/erfa52.json) was generated while the phase was prepared, and a second run there gave an identical file. One section and its code were removed later. The script was not run again after that.
+
+### Sources
+
+- **ΔT to 2004.** [Espenak and Meeus, NASA/TP-2006-214141](https://eclipse.gsfc.nasa.gov/5MCSE/5MCSE-Text.pdf) and the [NASA web page](https://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html), based on Morrison and Stephenson (2004). Equation 26 of the PDF prints the lunar correction without a minus sign. The web page has the sign, and only that reproduces the eclipse catalog, so the code uses it.
+- **ΔT from 2005 to 2018.** Observed TT − UT1 every 180 days, published by the IERS and the [U.S. Naval Observatory](https://maia.usno.navy.mil/ser7/). NASA's polynomial for these years is a prediction and is not used. The values were read from the copy in Skyfield 1.55 and not compared with a fresh download. The last is for 2018-11-02, and its trend is continued for 60 days.
+- **Published errors.** NASA's σ = 0.8 t², Huber's formula before −1000, and the [table of values](https://eclipse.gsfc.nasa.gov/SEcat5/deltat.html). Interpolation between them after 1200 is our choice.
+- **TDB − TT.** [USNO Circular 179](https://arxiv.org/pdf/astro-ph/0602086), equation 2.6.
+- **Eclipse limits** for 1361 to 1575: abstract of [Hayakawa, Sôma and Li (2026)](https://arxiv.org/abs/2604.06705).
+
+NASA and the U.S. Naval Observatory are U.S. government agencies. No table from a newer analysis is included, because the terms of the one considered were unclear. The model is therefore not the latest.
+
+### Uncertainty
+
+`uncertaintySeconds` is the larger of two values, and `uncertaintyKind` says which one.
+
+- `'published-error'` is the standard error from NASA. It applies up to about 240 CE.
+- `'model-spread'` is an envelope around the differences of the model from Swiss Ephemeris 2.10.03 and the USNO and IERS series. **We fitted it by hand. It is not a published error.** After about 600 the published errors are smaller than these differences.
+
+The knots are in `spread` in [delta-t.mts](../engine/delta-t.mts), and `spread52.mts` prints the data behind them. From 1800 to 1830 the envelope is 6 s and the largest difference 5.3 s. All differences from Swiss Ephemeris are taken at the same lunar acceleration. Another acceleration adds to them, by 55 s per 0.1″/cy² at −500 and 8 s at 1000. Newer analyses that were not compared can differ more. Tests against the same series only guard against later changes. They are not independent evidence.
+
+### Eclipse records
+
+A total or annular eclipse seen from a known place limits ΔT. Each record has its own test, including the one the model misses.
+
+| Record | Limits for ΔT (s) | Model (s) | Result |
+| --- | ---: | ---: | --- |
+| −135, Babylon | 11142 to 12072 | 11858 | Inside |
+| 1239, Arezzo | −4370 to 3552 | 609 | Inside |
+| 1361, China | −408 to 601 | 381 | Inside |
+| 1514, China | 277 to 890 | 184 | **93 s too low**, 4.7 published errors |
+| 1542, China | −328 to 332 | 158 | Inside |
+| 1560, Coimbra | −498 to 207 | 138 | Inside |
+| 1567, Rome | 127 to 197 | 133 | Inside |
+| 1575, China | −1762 to 1091 | 134 | Inside |
+| 1715, London | −369 to 1385 | 8 | Inside |
+
+The Chinese limits are published. The others are our own, from `eclipse52.mts` with the Moshier ephemeris in Swiss Ephemeris and modern city coordinates. That list was fixed before the calculation and nothing was removed. The places and types of these five eclipses come from general knowledge, and the original reports were not read. Except for Babylon and Rome the limits are wide. NASA's model was itself fitted to old eclipses, so agreement is not fully independent.
+
+The published error does not explain the miss in 1514. The envelope of 101 s covers it.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| ERFA 2.0.1 calendar functions, 400 dates from −4799 | Equal both ways |
+| JPL calendar service, 20 dates from −4712 to 2100, with weekdays | Equal both ways |
+| Swiss Ephemeris, 20,000 random dates in each calendar from −4700 to 2999 | Equal both ways |
+| Every day from −5000 to 2500 in all three calendars | Round trips, no gap except 1582 |
+| ERFA full TDB − TT series, 400 dates | At most 6.9 µs in 1600–2200, 79.3 µs in −2000–1600 |
+| ERFA apparent sidereal time, rotation for a ΔT error, 10 dates | Within 0.000001° |
+| ΔT against the NASA catalog, 30 eclipses | Within 1 s plus 0.1 year of ΔT change |
+| ΔT against IERS, 1973 to 2004 | Within 0.12 s |
+| ΔT against USNO, 82 dates from 1657 to 1981 | Within 12.1 s, and 1.5 s from 1800 on |
+| ΔT from 2005 to 2018 against Swiss Ephemeris | Within 0.06 s |
+| The same rows, each left out in turn | Within 0.07 s |
+| House ranges against a separate implementation, 5 dates, 8 latitudes, errors of 6 s to 1 hour | Within 0.000001° |
+| House ranges against a scan of Swiss Ephemeris houses at 1 s steps, 4 systems, 7 latitudes | Understated by at most 0.000002° |
+| Houses at the observed USNO and Swiss ΔT for 1800 to 1899 | Inside the ranges, using at most 79% |
+| Every month from February 1800 to 1899, rotation for the ΔT uncertainty | Below 0.03° |
+| Real houses and [unified charts](API.md#unified-charts) on nine dates from 1800 to 2198 | House ranges contain the chart angles at every sampled time |
+| `sizuste/chronology` in Chrome with real house tables | Equal to Node within 1e-8 |
+
+The NASA catalog check confirms the formula, not the model. Dates after 2100 in the tests use a supplied ΔT, not a prediction.
+
+The comparison with separate houses found an error in the first version. It sampled every 60 s and understated the range by up to 0.13° next to the polar circles. The sweep now adds samples where an angle turns, jumps or moves unevenly.
+
+### Limitations
+
+- Before −720 there are no observations. The model is an extrapolation and differs from Swiss Ephemeris by up to 589 s.
+- From 2005 the values are 180 days apart, so the seasonal variation of a few hundredths of a second is left out. Use `julianTT` within 1900–2100.
+- Years are Julian years from 2000. NASA counts from the middle of each month, so results can differ by up to about 2 s at −1999 and much less later.
+- Ancient ΔT should match the lunar ephemeris it is used with. No tidal acceleration for DE440 was found in its paper, so none is built in. A change of 0.1″/cy² moves ΔT by 55 s at −500.
+- Sizuste has no orientation table before 1800-02-01. The widths quoted for earlier years use mean Earth rotation and a fixed obliquity of 23.6°, which is enough for widths but not for positions.

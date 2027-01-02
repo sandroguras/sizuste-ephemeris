@@ -1,0 +1,47 @@
+{
+  "read": "2027-01-02",
+  "note": "Hashes are of the files as downloaded. Copies are not kept here. Repeat with scripts/sources52.py.",
+  "files": [
+    {
+      "title": "Espenak and Meeus, Five Millennium Canon of Solar Eclipses, NASA/TP-2006-214141",
+      "url": "https://eclipse.gsfc.nasa.gov/5MCSE/5MCSE-Text.pdf",
+      "used": "Equations 11 to 22 and 26 to 28, tables 2-1, 2-3, 2-4 and 2-5",
+      "bytes": 2030854,
+      "md5": "c502befe15fb46adc458c103be4608b1",
+      "sha256": "1c0386456e5c1985f90c628120ec2bc51c109f20750710eabd6df9bb5c005098"
+    },
+    {
+      "title": "Kaplan, USNO Circular 179",
+      "url": "https://arxiv.org/pdf/astro-ph/0602086",
+      "used": "Equation 2.6",
+      "bytes": 1074572,
+      "md5": "3b35d77a043f95e087e37b4ef3fc76e5",
+      "sha256": "112b1664402a6d72b746303e87e5f340bd0984930cddf34236b42cfb1f414885"
+    },
+    {
+      "title": "Park et al. 2021, DE440 and DE441",
+      "url": "https://ssd.jpl.nasa.gov/doc/Park.2021.AJ.DE440.pdf",
+      "used": "Searched for a lunar tidal acceleration on pages 7 to 14. None found.",
+      "bytes": 5501569,
+      "md5": "de9c54d0bd6f1fdf593237c85951d3cb",
+      "sha256": "96c3945deb12e0f0843c2bf0703d3542d950cf85ff903b1fe11a501634f68ee0"
+    }
+  ],
+  "earthRotation": {
+    "used": "TT - UT1 every 180 days and the USNO historic table, in tests/fixtures/erfa52.json. The 30 values from 2004-07-18 to 2018-11-02 are also in engine/delta-t.mts.",
+    "origin": "Observations published by the IERS and the U.S. Naval Observatory (https://maia.usno.navy.mil/ser7/), read from the tables bundled with Skyfield 1.55. They were not compared with a fresh download. No hash of the bundled IERS table was recorded.",
+    "sha256": {
+      "historic_deltat.npy": "f5346b780b36a0325b1847dc6c0083d66edc7e88b7f648b4c98a67bbd02b5d3f"
+    }
+  },
+  "eclipseRecords": {
+    "limits": "Calculated by scripts/eclipse52.mts",
+    "records": "Babylon -135, Arezzo 1239, Coimbra 1560, Rome 1567 and London 1715 are well-known records, listed from general knowledge. The original reports were not read for this phase."
+  },
+  "pagesWithoutHash": [
+    "https://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html",
+    "https://eclipse.gsfc.nasa.gov/SEcat5/uncertainty.html",
+    "https://eclipse.gsfc.nasa.gov/SEcat5/deltat.html",
+    "https://arxiv.org/abs/2604.06705"
+  ]
+}

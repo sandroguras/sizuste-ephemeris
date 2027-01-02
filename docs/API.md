@@ -13,12 +13,13 @@ In a core installation, import from `sizuste-core` and install the motion pack f
 
 ## Choosing a function
 
-Use Julian days within 1900–2100. UT denotes Universal Time and TT denotes Terrestrial Time. Convert UT once with `julianTT`. Keep TT event results in TT until converting for display. Give geographic longitude east-positive and latitude north-positive in degrees. Angles generally use degrees, distances AU and rates units per day. Check individual fields for exceptions, particularly time, magnitude and stellar motion.
+Use Julian days within 1900–2100 unless a function names another range. UT denotes Universal Time and TT denotes Terrestrial Time. Convert UT once with `julianTT`. Keep TT event results in TT until converting for display. Give geographic longitude east-positive and latitude north-positive in degrees. Angles generally use degrees, distances AU and rates units per day. Check individual fields for exceptions, particularly time, magnitude and stellar motion.
 
 | Goal | Entry points and conventions |
 | --- | --- |
 | Chart | Pass a UT chart input to `buildChart` or `buildVedicChart`. For a single point or house set use `bodyPosition` or `houseData`. See [chart options and polar behavior](../README.md#api). |
 | Chart from 1800 to 2198 | Pass a chart input to `buildUnifiedChart`, with ΔT outside 1900–2100. Browsers use `sizuste/unified`. See [unified charts](#unified-charts). |
+| Old dates and ΔT | Turn a Julian or Gregorian date into UT1, TT and TDB with `historicalInstant`. Estimate ΔT with `historicalDeltaT` and the spread of houses with `houseUncertainty`. Browsers use `sizuste/chronology`. See [calendars and historical time](#phase-52-calendars-and-historical-time). |
 | Positions | Index `bodies` for `positionTT`. Pass true for equatorial fields. Use `heliocentricTT` for Sun-centered vectors and `orbitalElementsTT` for elements. |
 | Brightness | Use simultaneous geocentric states for `illumination`, or request `magnitudeTT` and `phenomenaTT` by body ID. |
 | Stars and asteroids | Inspect `starCatalog` and `asteroids`. Use `fixedStarTT` for a named or supplied star, `propagateStar` for proper motion and `asteroidTT` for numbered minor planets. |
@@ -43,7 +44,7 @@ const input = {
   settings: { zodiac: 'tropical', houseSystem: 'placidus', node: 'mean' }
 } as const
 const modern = buildUnifiedChart({ ...input, jdUT: 2451545 })
-// Illustrative ΔT of 5 seconds. Supply your own estimate.
+// Illustrative ΔT of 5 seconds. For the 19th century historicalDeltaT gives an estimate.
 const old = buildUnifiedChart({ ...input, jdUT: 2400000, deltaTSeconds: 5 })
 const period = chartPeriod(2400000) // 'historical'
 ```
@@ -56,7 +57,7 @@ const period = chartPeriod(2400000) // 'historical'
 
 The orientation29 and rotation30 packs are needed only with `timeKnown: true`.
 
-**Time.** `deltaTSeconds` is TT minus UT1. It is required outside 1900–2100 and has no default, since Sizuste does not model past or future Earth rotation there. It is rejected within 1900–2100, where the built-in clock would otherwise ignore it. UT1 and TT must fall in the same period. With a positive ΔT, that leaves out the last ΔT seconds before 1900-01-01 and before 2199-01-01.
+**Time.** `deltaTSeconds` is TT minus UT1. It is required outside 1900–2100 and has no default. For 1800–1899 you can pass the estimate from [`historicalDeltaT`](#phase-52-calendars-and-historical-time). Sizuste does not predict Earth rotation after 2100. It is rejected within 1900–2100, where the built-in clock would otherwise ignore it. UT1 and TT must fall in the same period. With a positive ΔT, that leaves out the last ΔT seconds before 1900-01-01 and before 2199-01-01.
 
 **Result.** The fields of a standard chart, plus:
 
@@ -184,7 +185,7 @@ const time = historicalTT(1850, 1, 1, 43200, 7, 2)
 const moon = historicalLongitudeTT(time.jdTT, 1)
 ```
 
-`historicalTT` accepts a proleptic Gregorian year, month and day, seconds since UT1 midnight, TT minus UT1 in seconds and a nonnegative uncertainty in seconds. It returns `jdTT`, `earliestTT` and `latestTT`. Supply your own historical Earth rotation estimate. The example is synthetic. All three times must be in [2378527.5, 2415020.5) TT. Civil time zones and Julian-calendar conversion are outside this helper.
+`historicalTT` accepts a proleptic Gregorian year, month and day, seconds since UT1 midnight, TT minus UT1 in seconds and a nonnegative uncertainty in seconds. It returns `jdTT`, `earliestTT` and `latestTT`. Supply ΔT yourself or take it from [`historicalDeltaT`](#phase-52-calendars-and-historical-time). The example is synthetic. All three times must be in [2378527.5, 2415020.5) TT. Civil time zones are outside this helper. For Julian calendar dates use `historicalInstant`.
 
 `historicalLongitudeTT` takes a TT Julian day and an integer from 0 through 9 (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto). It returns apparent geocentric ecliptic longitude of date in degrees as `lon` and its interpolated derivative in degrees per TT day as `speed`. It loads the optional `history28` table once. For an application managing its own data, import `createHistory` from `sizuste/history` and pass the bytes of `history28.bin` to get the same evaluator. The raw factory checks structure. Verify the checksum before calling it with external bytes.
 
@@ -205,7 +206,7 @@ const houses = historicalHousesUT(2400000, 5, 40, 20, 'equal')
 const mercury = futureStationsTT(2, 2500000, 2500365)
 ```
 
-The sample ΔT is illustrative. No time zone, civil-calendar reform or predicted Earth rotation model is implied.
+The sample ΔT is illustrative. These functions apply no time zone, calendar reform or Earth rotation model. [Phase 52](#phase-52-calendars-and-historical-time) has calendars and a historical ΔT estimate.
 
 ## Phase 30 extended tropical charts
 
@@ -216,7 +217,7 @@ const chart = extendedChartUT(2500000, 100, 40, 20, 'placidus')
 const { jdTT, houses, bodies } = chart
 ```
 
-`extendedChartUT` takes UT1 Julian day, ΔT (TT minus UT1, seconds), geodetic latitude, east longitude and an optional system. The example uses an illustrative time offset. Supply your own ΔT, especially for future dates. UT1 and TT must both fall within one interval, 1800-02-01 through 1899-12-31 or 2101-01-01 through 2198-12-31. Use the existing chart API for standard dates.
+`extendedChartUT` takes UT1 Julian day, ΔT (TT minus UT1, seconds), geodetic latitude, east longitude and an optional system. The example uses an illustrative time offset. Supply your own ΔT for future dates. For past dates `historicalDeltaT` gives an estimate. UT1 and TT must both fall within one interval, 1800-02-01 through 1899-12-31 or 2101-01-01 through 2198-12-31. Use the existing chart API for standard dates.
 
 An `ExtendedChart` has 15 `ExtendedChartBody` entries. Each gives a lowercase name, tropical longitude in degrees, daily rate in degrees per TT day, retrograde flag and house number. A longitude exactly on a cusp belongs to the house starting there. Ambiguous partitions return null for house membership. Inspect `houses.systemUsed` for polar fallback. This snapshot excludes aspects, nodes, sidereal modes and birth-time conversion.
 
@@ -323,3 +324,95 @@ import { planetCenteredTT, orbitalDistancesTT } from 'sizuste';
 const marsFromVenus = planetCenteredTT(2451545, 4, 3);
 const limits = orbitalDistancesTT(2451545, 4, 3, { mass: 'horizons' });
 ```
+
+## Phase 52 calendars and historical time
+
+```ts
+import {
+  astronomicalYear, buildUnifiedChart, historicalHousesUT, historicalInstant, houseUncertainty
+} from 'sizuste'
+
+// 28 May 585 BCE in the Julian calendar, noon UT1.
+const old = historicalInstant('julian', astronomicalYear(585, 'BCE'), 5, 28, 43200)
+
+// A birth on 3 March 1850 (Julian) at 14:30 local mean time, 30.3° E, recorded to 10 minutes.
+const t = historicalInstant('julian', 1850, 3, 3, 14.5 * 3600 - 240 * 30.3)
+const chart = buildUnifiedChart({
+  jdUT: t.jdUT1, deltaTSeconds: t.deltaTSeconds, lat: 59.9, lon: 30.3, timeKnown: true,
+  settings: { zodiac: 'tropical', houseSystem: 'placidus', node: 'mean' }
+})
+const range = houseUncertainty((ut, dt) => historicalHousesUT(ut, dt, 59.9, 30.3), {
+  jdUT1: t.jdUT1, deltaTSeconds: t.deltaTSeconds, deltaTUncertaintySeconds: t.uncertaintySeconds,
+  clockUncertaintySeconds: 600, known: 'UT1'
+})
+// range.asc.minus and range.asc.plus are in degrees.
+```
+
+| Topic | Functions |
+| --- | --- |
+| Calendars | `calendarToJD`, `calendarFromJD`, `convertCalendar`, `astronomicalYear`, `eraYear` |
+| Time scales | `ut1ToTT`, `ttToUT1`, `tdbMinusTT`, `ttToTDB`, `tdbToTT` |
+| Historical ΔT | `historicalDeltaT`, `historicalDeltaTFromTT`, `historicalInstant` |
+| House uncertainty | `houseUncertainty` |
+
+These functions need no data files. The houses in this example need orientation29, and the chart needs the historical packs.
+
+### Calendars
+
+- `calendarToJD(calendar, year, month, day, seconds = 0)` gives a Julian date in the time scale of the input. `calendarFromJD(calendar, jd)` is its inverse.
+- `convertCalendar(date, from, to)` names the same day in another calendar.
+- `astronomicalYear(585, 'BCE')` is −584 and `eraYear(-584)` does the reverse. All other functions take astronomical years, in which 1 BCE is 0.
+
+`'julian'` and `'gregorian'` also apply before their historical introduction. `'1582'` switches after 4 October 1582 and rejects the ten skipped days. Countries changed at other dates, so use the calendar of the local record. Roman leap years before 8 CE were irregular, and years did not always start on 1 January. Neither is modeled. Years run from −99999 to 99999.
+
+### Time scales
+
+- `ut1ToTT(jdUT1, deltaTSeconds)` and `ttToUT1(jdTT, deltaTSeconds)` add and remove ΔT, which is TT minus UT1.
+- `tdbMinusTT(jd)` gives the periodic difference in seconds, at most about 2 ms. `ttToTDB` and `tdbToTT` apply it.
+
+One Julian date resolves about 40 µs. Use `tdbMinusTT` itself when the offset matters.
+
+### Historical ΔT
+
+`historicalDeltaT(jdUT1, options?)` estimates ΔT, and `historicalDeltaTFromTT(jdTT, options?)` does so from a TT date. Dates start at −1999-01-01 (Julian). There is no prediction, so dates from 2019-01-01 on throw a RangeError.
+
+Values to 2004 are NASA polynomials by Espenak and Meeus (2006). Values from 2005 to 2018 are observations by the IERS and the U.S. Naval Observatory.
+
+- `uncertaintySeconds` is **not a strict limit**.
+- `uncertaintyKind` tells where it comes from. `'published-error'` is one standard error given by NASA, up to about 240 CE. `'model-spread'` is our own envelope around the differences between analyses, fitted by hand. It is not a published error.
+- `publishedErrorSeconds` is the NASA value alone.
+- `lunarAcceleration` adjusts ΔT before 1955 to another tidal acceleration of the Moon, in arcseconds per century squared. The default is −26. To match the NASA eclipse catalogs pass `{ lunarAcceleration: -25.858 }`.
+- `model` can only be `'2006'`, the default. Other values throw a RangeError.
+
+Before −720 there are no observations and ΔT is an extrapolated parabola. Around 1514 an eclipse record suggests that the model is at least 93 s too low. Within 1900–2100 use `julianTT`, which matches the clock of the standard charts.
+
+`historicalInstant(calendar, year, month, day, secondsUT1, estimate?)` returns `jdUT1`, `jdTT`, `jdTDB`, the ΔT estimate, and `earliestTT` and `latestTT` one uncertainty away. Pass your own `{ deltaTSeconds, uncertaintySeconds }` to replace the built-in model and its date limits, for example after 2100. Its `uncertaintyKind` is then `'supplied'`. For local mean time, subtract 240 seconds per degree of east longitude. If the result is outside [0, 86400), change the day yourself. A sundial shows apparent time, which differs from mean time by up to about 16 minutes.
+
+### House uncertainty
+
+`houseUncertainty(houses, input)` sweeps any houses function over the possible times. It returns the `nominal` houses, the Earth's `rotationDegrees`, and `minus` and `plus` in degrees for `asc`, `mc`, `vertex` and each cusp. A range is null if the angle is undefined somewhere in the interval. `systemChanged` reports that some times use another house system, such as a polar fallback.
+
+Houses follow UT1, so the result depends on which scale is `known`.
+
+- `'UT1'` is for a time read from the Sun, the stars or a clock set by them, as in most historical birth records. ΔT then hardly matters for houses. The clock error does, at 0.25° of rotation per minute. ΔT still moves the Moon by about 0.55″ per second.
+- `'TT'` is for a computed time, such as an eclipse peak. An error in ΔT then turns the houses by 15.04″ per second. At −500 that is 1.8° of rotation, and up to 3.1° for the Ascendant at latitude 40°.
+
+The sweep samples every 60 seconds or less and adds samples where an angle turns, jumps or moves unevenly. A change that begins and ends between two samples can still be missed. A jump to the opposite point counts as 180° to both sides. The vertex can do this in the tropics and the Ascendant on the polar circles. An interval of more than half a day either way throws a RangeError. So does a date the houses function does not support. **Sizuste has houses only from 1800-02-01 to 2198-12-31.** For earlier dates supply a houses function from another source.
+
+### Historical time in the browser
+
+`sizuste/chronology` has no Node imports and loads no data by itself. It exports the functions above plus `createHistoricalHouses` and `createFutureHouses`, which take the bytes of `orientation29.bin` or `rotation30.bin`. The standard browser bundle does not include any of this.
+
+```ts
+import { createHistoricalHouses, historicalInstant, houseUncertainty } from 'sizuste/chronology'
+const response = await fetch('./data/orientation29.bin')
+if (!response.ok) throw new Error('Could not load orientation29.bin')
+const houses = createHistoricalHouses(new Uint8Array(await response.arrayBuffer()))
+const t = historicalInstant('gregorian', 1850, 3, 15, 43200)
+const range = houseUncertainty((ut, dt) => houses(ut, dt, 59.9, 30.3), {
+  jdUT1: t.jdUT1, deltaTSeconds: t.deltaTSeconds,
+  deltaTUncertaintySeconds: t.uncertaintySeconds, known: 'TT'
+})
+```
+
+Sources, checks and limits are in the [provenance notes](PROVENANCE.md#phase-52).

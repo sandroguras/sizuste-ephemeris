@@ -45,9 +45,9 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_get_ayanamsa_ut` | Partial | `ayanamshaTT` for 50 named origins and custom anchors. No general flag selection. |
 | `swe_get_ayanamsa_name` | Partial | `ayanamshas` lists supported identifiers. |
 | `swe_get_current_file_data` | System | No mutable Swiss state, file selector or runtime model override. |
-| `swe_date_conversion` | Absent | No public equivalent. |
-| `swe_julday` | Absent | No public equivalent. |
-| `swe_revjul` | Absent | No public equivalent. |
+| `swe_date_conversion` | Analog | `calendarToJD` rejects invalid dates. Times are seconds since 0h. |
+| `swe_julday` | Analog | `calendarToJD` with `'julian'` or `'gregorian'`. Invalid dates throw instead of rolling over. |
+| `swe_revjul` | Analog | `calendarFromJD` with `'julian'` or `'gregorian'`. Returns seconds since 0h. |
 | `swe_utc_to_jd` | Partial | `julianTT` accepts a Julian day, without a civil calendar parser or UT1 output pair. |
 | `swe_jdet_to_utc` | Absent | No public equivalent. |
 | `swe_jdut1_to_utc` | Absent | No public equivalent. |
@@ -83,8 +83,8 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_nod_aps_ut` | Partial | `orbitalElementsTT`, `nextMoonNodeTT` and `nextLunarApsisTT` cover selected quantities. |
 | `swe_get_orbital_elements` | Partial | `orbitalElementsTT` uses fixed J2000 ecliptic states and selectable mass convention. |
 | `swe_orbit_max_min_true_distance` | Partial | `orbitalDistancesTT` for the Sun and nine planet centers, including Earth. |
-| `swe_deltat` | Partial | `julianTT` minus input yields the library clock offset in days. Modern UTC offsets differ from UT1. |
-| `swe_deltat_ex` | Partial | `julianTT` minus input yields the library clock offset in days. Modern UTC offsets differ from UT1. |
+| `swe_deltat` | Partial | `historicalDeltaT` gives seconds and an uncertainty for −1999 to 2018, from another model. `julianTT` minus input yields the library clock offset in days for 1900–2100. Modern UTC offsets differ from UT1. |
+| `swe_deltat_ex` | Partial | As above. `historicalDeltaT` takes the lunar acceleration per call and selects no ephemeris. |
 | `swe_time_equ` | Analog | `equationOfTime` returns seconds. |
 | `swe_lmt_to_lat` | Analog | `meanToApparent` and `apparentToMean` use local Julian dates and east longitude. |
 | `swe_lat_to_lmt` | Analog | `meanToApparent` and `apparentToMean` use local Julian dates and east longitude. |
@@ -94,7 +94,7 @@ Inventory of 107 C declarations and 27 SEFLG names in the [pinned public header]
 | `swe_cotrans` | Analog | `rotateSky` rotates three or six spherical components. |
 | `swe_cotrans_sp` | Analog | `rotateSky` rotates three or six spherical components. |
 | `swe_get_tid_acc` | System | No mutable Swiss state, file selector or runtime model override. |
-| `swe_set_tid_acc` | System | No mutable Swiss state, file selector or runtime model override. |
+| `swe_set_tid_acc` | System | No global setting. Pass `lunarAcceleration` to `historicalDeltaT` instead. |
 | `swe_set_delta_t_userdef` | System | No mutable Swiss state, file selector or runtime model override. |
 | `swe_degnorm` | Absent | No public equivalent. |
 | `swe_radnorm` | Absent | No public equivalent. |

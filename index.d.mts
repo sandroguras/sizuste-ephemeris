@@ -58,6 +58,7 @@ export declare function findMutualOccultations(a: number, b: number, startTT: nu
 }[];
 export * from './coordinates.mjs';
 export { historicalTT, type HistoricalTT } from './historical-time.mjs';
+export { astronomicalYear, calendarFromJD, calendarToJD, convertCalendar, eraYear, historicalDeltaT, historicalDeltaTFromTT, historicalInstant, houseUncertainty, tdbMinusTT, tdbToTT, ttToTDB, ttToUT1, ut1ToTT, type AngleRange, type Calendar, type CalendarDate, type CalendarMoment, type DeltaTEstimate, type DeltaTModel, type DeltaTOptions, type Era, type HistoricalDeltaT, type HistoricalInstant, type HouseAngles, type HousesAt, type HouseUncertainty, type HouseUncertaintyInput } from './chronology.mjs';
 import { createFutureHouses } from './future-houses.mjs';
 import { createHistoricalHouses } from './historical-houses.mjs';
 export type { ExtendedStation } from './extended-stations.mjs';
@@ -375,7 +376,7 @@ export declare function localStarOccultationUT(seed: number, site: Site, key: St
     };
 } | null;
 export declare function lunarContactsTT(seed: number): {
-    readonly type: "total" | "penumbral" | "partial";
+    readonly type: "total" | "partial" | "penumbral";
     readonly times: {
         peak: number;
         p1?: number;
@@ -387,7 +388,7 @@ export declare function lunarContactsTT(seed: number): {
     };
 } | null;
 export declare function localLunarEclipseUT(seed: number, site: Site): {
-    type: "total" | "penumbral" | "partial";
+    type: "total" | "partial" | "penumbral";
     contacts: {
         phase: string;
         jdTT: number;

@@ -17,8 +17,8 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 
 | Package | Packed size | Use |
 | --- | ---: | --- |
-| `sizuste` | 18.37 MB | Standard data for charts, planets, stars, events and orbits |
-| `sizuste-core` | 1.75 MB | Western and Vedic charts with optional calculations loaded separately |
+| `sizuste` | 18.41 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste-core` | 1.79 MB | Western and Vedic charts with optional calculations loaded separately |
 
 Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.50.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
@@ -105,6 +105,8 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 | `houseData(jdUT, lat, lon, system, zodiac)` | Twelve cusps, Ascendant, MC, Vertex and system used |
 | `buildChart(input)` | Points, signs, houses, aspects, applying flags and retrograde status |
 | `buildUnifiedChart(input)` | The same chart for 1800-02-01 through 2198-12-31, with caller-supplied ΔT and optional packs outside 1900–2100 |
+| `historicalInstant(calendar, year, month, day, secondsUT1)` | UT1, TT and TDB for a Julian or Gregorian date from −1999 to 2018, with estimated ΔT and its uncertainty |
+| `houseUncertainty(houses, input)` | How far each cusp can move when the time or ΔT is uncertain |
 | `buildVedicChart(input)` | Lagna, grahas, nakshatras, padas, Navamsa, drishti and dasha calculations |
 | `julianTT(jdUT)` | Approximate Terrestrial Time for the state and station functions |
 | `positionTT(jdTT, id, equatorial = false)` | Geocentric longitude, latitude, range, their rates, retrograde flag and optional right ascension and declination |
@@ -116,6 +118,33 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 52 calendars and historical time
+
+[API and examples](docs/API.md#phase-52-calendars-and-historical-time) · [Sources, checks and limits](docs/PROVENANCE.md#phase-52)
+
+Phase 52 converts Julian and Gregorian dates, including BCE, and estimates ΔT (TT minus UT1) from −1999 to 2018. It also measures how far houses move when the time is uncertain. Browsers use `sizuste/chronology`. The standard chart and its download are unchanged.
+
+```js
+import { astronomicalYear, historicalInstant } from 'sizuste';
+const noon = historicalInstant('julian', astronomicalYear(585, 'BCE'), 5, 28, 43200);
+console.log(noon.jdUT1, Math.round(noon.deltaTSeconds), Math.round(noon.uncertaintySeconds)); // 1507900 18467 462
+```
+
+Houses follow the rotation of the Earth. For a time read from the Sun or a local clock, ΔT hardly affects them and the clock error dominates. For a computed time, such as an eclipse peak, the ΔT uncertainty turns them as follows.
+
+| Year | ΔT (s) | Uncertainty (s) | Rotation | Ascendant at 40° |
+| ---: | ---: | ---: | ---: | ---: |
+| −500 | 17203 | 431 | 1.80° | 3.10° |
+| 0 | 10583 | 265 | 1.11° | 1.91° |
+| 1000 | 1574 | 200 | 0.84° | 1.44° |
+| 1500 | 198 | 111 | 0.46° | 0.80° |
+| 1800 | 14 | 6 | 0.025° | 0.043° |
+| 1900 | −3 | 2.5 | 0.010° | 0.018° |
+
+The Ascendant column is the largest movement to one side over 96 times in one day. After about 240 CE the uncertainty is mostly our own envelope around the differences between analyses, marked `uncertaintyKind: 'model-spread'`. It is not a published error or a strict limit.
+
+Calendar dates agree with ERFA, the JPL calendar service and Swiss Ephemeris on every date tested. ΔT uses NASA's 2006 polynomials to 2004 and observed values from 2005 to 2018. Of nine old eclipse records it contradicts the one of 1514, where it is at least 93 s too low. Most of the others set only wide limits, so they are weak evidence for the model. House ranges agree with two separate calculations. Sizuste's own houses still start in February 1800.
 
 ## Phase 50 outer planets
 
@@ -954,8 +983,8 @@ npm install --offline ./sizuste-core-0.50.0-rc.1.tgz ./sizuste-data-motion-0.50.
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste | 18.37 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-core | 1.75 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste | 18.41 | Standard tables, excluding minor26 and the extended date packs |
+| sizuste-core | 1.79 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.34 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.65 | Heliocentric vectors |
 | sizuste-data-sky | 1.97 | Orientation, limb and lunar tables |
