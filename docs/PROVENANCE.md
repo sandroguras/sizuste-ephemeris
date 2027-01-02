@@ -444,7 +444,7 @@ The published report uses the same JSON artifact as the offline comparison. The 
 
 ## Phase 50
 
-Phase 50 rebuilds the Saturn, Uranus, Neptune and Pluto system tracks and the Saturn and Pluto centers. Other tracks and centers are unchanged from v0.49.0.
+Phase 50 rebuilds the Saturn, Uranus, Neptune and Pluto system tracks and the Saturn, Uranus and Pluto centers. Other tracks and centers are unchanged from v0.49.0.
 
 ### Training data
 
@@ -469,12 +469,32 @@ The Sun's short-period motion is common to all four, so it is resolved once in t
 
 **Saturn** has 109 terms, fitted by [saturn50.mjs](../scripts/saturn50.mjs) instead of the 72-term default in `outer50.mjs`. [Its seed](../scripts/saturn50-seed.mjs) contains the 72 terms released in v0.49.0 plus 37 frequencies from an 84-line trial on the same training grids. The added lines are more than 0.0006 rad/day from Titan's rate and more than 0.00002 rad/day from every released rate. They start at zero amplitude. All frequencies stay fixed while two least-squares passes adjust the mean and every amplitude. Several lines near Titan's rate are almost degenerate, so a small ridge keeps them close to their starting values. Individual terms should not be read as physical motions.
 
-Both fits use about 40,000 grid rows, chosen by a fixed rule that takes one from every 22.
+The Saturn and Pluto fits use about 40,000 grid rows, chosen by a fixed rule that takes one from every 22.
+
+**Uranus** has 143 terms and the four-day waveform introduced in Phase 47, fitted by [uranus50.mjs](../scripts/uranus50.mjs). The 0.50.0 release candidate kept the v0.49.0 center and lost some accuracy. On the daily training grid its new track was better, with a maximum error of 0.27 m instead of 1.02 m. The old track had absorbed part of the slow error of the center, which the better track exposed. The fit starts from [the v0.49.0 center](../scripts/uranus50-seed.mjs), and adds 40 lines from the residual spectrum. Smaller trial sizes then drop the least useful lines. The mean, all amplitudes and the waveform are adjusted together on about 63,000 rows, one from every 14. The frequencies of the starting lines and the waveform rate stay fixed. A strong constraint makes the value and rate of each waveform join the next.
+
+The size was chosen on the training grid, with every third 200-day block held out from the fit. These trials ran before the join constraint was added. The starting center had been fitted to the whole grid, so the held-out blocks are not fully independent.
+
+| Held-out center error | Median (m) | 95th percentile (m) | Maximum (m) |
+| --- | ---: | ---: | ---: |
+| v0.49.0, 103 terms | 1.62 | 3.39 | 7.80 |
+| No lines added, 103 kept | 1.62 | 3.40 | 8.05 |
+| 20 lines added, 103 kept | 1.59 | 3.40 | 8.52 |
+| 40 lines added, 103 kept | 1.44 | 2.94 | 7.80 |
+| 70 lines added, 103 kept | 1.40 | 2.92 | 8.47 |
+| 100 lines added, 103 kept | 1.38 | 2.92 | 8.20 |
+| 20 lines added, 123 kept | 1.37 | 2.89 | 7.77 |
+| 40 lines added, 123 kept | 1.20 | 2.58 | 7.62 |
+| 100 lines added, 123 kept | 1.22 | 2.54 | 7.34 |
+| 40 lines added, 143 kept | 0.89 | 1.91 | 5.24 |
+| 100 lines added, 143 kept | 1.19 | 2.51 | 7.16 |
 
 | Center error on the full two-hour grid | Median | 95th percentile | Maximum |
 | --- | ---: | ---: | ---: |
 | Saturn position (m) | 5.00 | 9.29 | 17.34 |
 | Saturn velocity (mm/s) | 0.0437 | 0.0787 | 0.186 |
+| Uranus position (m) | 0.887 | 1.91 | 5.32 |
+| Uranus velocity (mm/s) | 0.0169 | 0.0525 | 0.166 |
 | Pluto position (m) | 0.116 | 0.221 | 0.585 |
 | Pluto velocity (mm/s) | 0.0014 | 0.0027 | 0.0066 |
 
@@ -488,13 +508,15 @@ The fitting scripts need Node and no other dependency. The grid script needs Hor
 node scripts/grid50.mjs
 node scripts/outer50.mjs center 9
 node scripts/saturn50.mjs
+node scripts/uranus50.mjs
 node scripts/outer50.mjs pack
+node scripts/uranus50.mjs --pack
 npm run build
 ```
 
-The packing command updates orbits.json and orbits.bin in `data`. It replaces only the four tracks and two centers, so it can start from the v0.49.0 files. The build needs the development dependencies. Afterward, update `data/SHA256SUMS` for both files and standalone.mjs.
+The first packing command updates orbits.json and orbits.bin in `data`. It replaces only the four tracks and the Saturn and Pluto centers, so it can start from the v0.49.0 files. The second replaces only the Uranus center in orbits.json. The build needs the development dependencies. Afterward, update `data/SHA256SUMS` for both files and standalone.mjs.
 
-On January 2, 2027, repeating both fits and the packing step from the cached grids on Node 24.18.0 reproduced the shipped centers and both files byte for byte. Downloading the grids again was not tested. Horizons can revise its solutions, and other math libraries could change the last digits.
+On January 2, 2027, repeating the Saturn and Pluto fits and their packing step from the cached grids on Node 24.18.0 reproduced those centers and both files of the release candidate byte for byte. A second Uranus fit also reproduced the shipped orbits.json. Downloading the grids again was not tested. Horizons can revise its solutions, and other math libraries could change the last digits.
 
 Saturn can be rebuilt only from its seed. The output of the trial that supplied the 37 added frequencies is not archived, so the repository does not reproduce that selection.
 
@@ -502,7 +524,7 @@ Saturn can be rebuilt only from its seed. The output of the trial that supplied 
 
 [The fixture](../tests/fixtures/orbits50.json) follows the Phase 49 protocol with a new seed, 500096. It holds one TDB date from each of 96 equal intervals between JD 2415020.5 and 2488434.5. The seed was fixed before any error was measured, and the audit rejects dates found in an earlier orbital fixture. No fit used these dates as data.
 
-They did inform development. Prototypes were compared on them, and the 109-term Saturn center was preferred after the Phase 49 and Phase 50 errors were known. The 72-term version reached a worst position error of 37.30 m on the new dates. The audit is therefore not a blind test of the final model.
+They did inform development. Prototypes were compared on them, and the 109-term Saturn center was preferred after the Phase 49 and Phase 50 errors were known. The 72-term version reached a worst position error of 37.30 m on the new dates. The 143-term Uranus center was chosen on the training grid and then audited. Because it slows Uranus calls, a 103-term version was audited as well. Its worst position error was 3.97 m, above the 3.51 m of v0.49.0, so the 143-term center was kept. The audit is therefore not a blind test of the final model.
 
 The [generator](../scripts/reference50.py) needs only the Python standard library. It makes the same Horizons requests as the [Phase 44 script](../scripts/reference44.py) and ports the rotation, TDB to TT conversion and two-ellipse search from the [Phase 42 solver](../scripts/reference42.py). The simplex search may take 20,000 steps instead of 700, because one Neptune–Jupiter search follows a nearly flat valley. The audit does not use that pair.
 
@@ -539,7 +561,7 @@ npm run compile
 node scripts/check50.mts --write
 node scripts/check50.mts
 node scripts/check42.mts --phase50
-node --test tests/audit49.test.mjs tests/audit50.test.mjs tests/neptune50.test.mjs tests/boundaries50.test.mjs
+node --test tests/audit49.test.mjs tests/audit50.test.mjs tests/neptune50.test.mjs tests/uranus50.test.mjs tests/boundaries50.test.mjs
 ```
 
 The audit refuses to save results identical to the baseline. With `--write` it saves before judging the targets, so a miss stays on record. It also lists every statistic that is worse than the baseline, including those without a target. `check42.mts` covers all 72 directed pairs per date. Add `--satellites` or `--bench` to save the matched Swiss comparison or warm timings for this phase.
@@ -554,7 +576,7 @@ The audit targets were set before any result from the new model was available.
 
 On the new dates v0.49.0 already meets the Neptune target, with maxima of 18.03 km for the minimum distance and 12.63 km for the maximum distance. Passing there does not show an improvement. The [Neptune test](../tests/neptune50.test.mjs) therefore applies the same limit to the current runtime on the Phase 49 dates, where v0.48.0 reached 33.61 km.
 
-The [audit tests](../tests/audit50.test.mjs) check the dates, the saved files and each target by name. The [Phase 49 tests](../tests/audit49.test.mjs) pin the historical file by its SHA-256 sum. The [boundary tests](../tests/boundaries50.test.mjs) decode the Saturn, Uranus, Neptune and Pluto tracks independently. They compare neighboring segments where they overlap and check continuity and derivatives across every boundary and near both ends of the date range.
+The [Uranus test](../tests/uranus50.test.mjs) requires every Uranus statistic to be no worse than in v0.49.0 on both the Phase 49 and Phase 50 dates. It was added with the Uranus refit. The [audit tests](../tests/audit50.test.mjs) check the dates, the saved files and each target by name. The [Phase 49 tests](../tests/audit49.test.mjs) pin the historical file by its SHA-256 sum. The [boundary tests](../tests/boundaries50.test.mjs) decode the Saturn, Uranus, Neptune and Pluto tracks independently. They compare neighboring segments where they overlap and check continuity and derivatives across every boundary and near both ends of the date range.
 
 ### Results
 
@@ -565,18 +587,18 @@ All eleven audit targets pass. Errors below are median / maximum. The [README](.
 | Saturn position (m) | 205.77 / 305.08 | 5.49 / 12.63 |
 | Pluto minimum distance (km) | 37.44 / 294.93 | 1.20 / 8.22 |
 | Pluto maximum distance (km) | 105.41 / 966.20 | 2.40 / 12.95 |
+| Uranus position (m) | 1.50 / 3.51 | 0.85 / 2.35 |
+| Uranus minimum distance (km) | 10.14 / 161.08 | 4.58 / 86.35 |
+| Uranus maximum distance (km) | 13.79 / 92.85 | 5.85 / 64.32 |
 | Neptune minimum distance (km) | 1.06 / 18.03 | 0.62 / 4.50 |
 | Neptune maximum distance (km) | 1.26 / 12.63 | 0.76 / 8.37 |
 
 On the Phase 49 dates, Neptune's maximum-distance error fell from 1.00 / 33.61 to 0.88 / 11.44 km and its minimum-distance error from 0.84 / 10.14 to 0.59 / 4.31 km. `check50.mts` prints the two new maxima.
 
-Six of 60 statistics are worse than in v0.49.0.
+Three of 60 statistics are worse than in v0.49.0, all at rounding level.
 
 | Statistic | v0.49.0 | Phase 50 |
 | --- | ---: | ---: |
-| Uranus position, maximum (m) | 3.509 | 3.923 |
-| Uranus maximum distance, 95th percentile (km) | 45.280 | 45.292 |
-| Uranus maximum distance, maximum (km) | 92.85440 | 92.85443 |
 | Jupiter velocity, median (mm/s) | 0.09895285 | 0.09895285 |
 | Jupiter velocity, maximum (mm/s) | 0.26373279 | 0.26373279 |
 | Jupiter maximum distance, maximum (km) | 38.853712 | 38.853713 |
@@ -590,8 +612,8 @@ Jupiter's data did not change. Its differences come from the new evaluation orde
 - The sampled maxima come from 96 dates and are not error bounds. Saturn's center alone differs by up to 17.34 m on the training grid, more than the 12.63 m total error in the audit.
 - The Phase 49 dates and their worst cases were known before this model was built. Results on them are regression checks, not fresh validation.
 - The distance bounds let both bodies move independently on frozen ellipses. They do not describe actual encounters.
-- Uranus keeps its v0.49.0 center and has the largest distance errors of the outer planets. Jupiter was not refitted and has the largest position errors.
-- One warm Saturn vector call takes about 44% longer than in v0.49.0, and a Pluto call about 10% longer. These figures come from one computer and are not saved as a benchmark file.
+- Uranus has the largest distance errors of the outer planets, up to 86.35 km. Its center alone differs by up to 5.32 m on the training grid, more than the 2.35 m total error in the audit. Jupiter was not refitted and has the largest position errors.
+- One warm Saturn vector call takes about 44% longer than in v0.49.0, and a Pluto call about 10% longer. A heliocentric Uranus call takes about 40% longer than in the release candidate, which we estimate is a third longer than in v0.49.0. These figures come from one computer and are not saved as a benchmark file.
 - The saved warm timings exclude loading and decoding the optional tables. Separate runs do not isolate the effect of this phase.
 
 ## Phase 52

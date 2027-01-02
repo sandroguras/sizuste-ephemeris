@@ -1,6 +1,8 @@
 # Phase 53 evidence: 1600-01-01 to 1800-02-01
 
-The longitude, station and boundary numbers come from `node scripts/check53.mts`, which reads the committed fixtures. [history53.json](history53.json) is its saved output. The figures for nodes, house angles, aspect orbs, the frame rotation and the extrapolated centers were measured once in the prototype that built the tables. `tests/early53.test.mjs` checks nodes, houses and aspects against limits. `diagnose53.py` and `extend53.py` print the frame and center figures. After the move here, the rotation table was rebuilt with ERFA and is identical. The Pluto error was measured again on the cached kernel, and the Jupiter error from three new start dates. Both agree with the figures below. The rest needs DE440 and was not rerun after the move. The tables were built before the validation dates were requested and were not changed afterwards.
+The longitude, station and boundary numbers come from `node scripts/check53.mts`, which reads the committed fixtures. [history53.json](history53.json) is its saved output. The figures for nodes, house angles and aspect orbs were measured once in the prototype that built the tables, and `tests/early53.test.mjs` checks them against limits. `diagnose53.py` and `extend53.py` print the frame, Neptune, Uranus and Pluto figures. No script prints the Jupiter figure. A separate check from three other start dates also gave 0.14 km.
+
+Before the 0.53.0 release the scripts here were run again on the cached JPL files and Horizons responses, without network access. All four tables, the three fixtures and kernels53.json came out identical byte for byte. This shows that the results can be repeated from the same inputs, not that the model is right. The downloads themselves were not repeated. The tables were built before the validation dates were requested and were not changed afterwards.
 
 ## Results
 
@@ -82,5 +84,6 @@ python scripts/fetch53.py                  # kernel excerpts, several minutes
 python scripts/build53.py .cache/history53/data
 python scripts/validate53.py longitudes    # also: stations, angles
 python scripts/diagnose53.py
+python scripts/extend53.py
 node scripts/check53.mts --write
 ```
