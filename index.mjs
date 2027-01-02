@@ -405,3 +405,9 @@ let boundaryModel;
 export function boundaryLongitudeTT(jdTT, id) {
     return (boundaryModel ??= createBoundaryReader(read('limb36.bin'), read('edge37.bin'), preciseLongitudeTT))(jdTT, id);
 }
+import { createContactReader38 } from './contacts38.mjs';
+let contactReader;
+/** Geocentric astrometric solar transits and occultations starting in [startTT, endTT). */
+export function solarContactsTT(startTT, endTT, id, scale = 1) {
+    return (contactReader ??= createContactReader38(read('contacts38.bin')))(startTT, endTT, id, scale);
+}

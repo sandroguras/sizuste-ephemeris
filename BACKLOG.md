@@ -1,4 +1,4 @@
-# Roadmap after Phase 37
+# Roadmap after Phase 38
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Evaluate additional house systems beyond the current 18 and validate cusp rates near polar boundaries against independent references.
-6. **Phase 38 · Contact timing.** Validate geometric ingress and egress times against an independent reference, including grazing contacts and uncertainty from disk radius and observer location. Keep coordinate jumps separate from physical contact events and retain the browser performance gates.
+6. **Phase 39 · Local contacts.** Add site-specific Mercury and Venus transit times, validate at multiple latitudes and elevations with direct topocentric references, and distinguish local visibility from geometric contact. Retain geocentric results and natal performance gates.
 
 ## Optional performance experiments
 

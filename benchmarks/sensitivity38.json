@@ -1,0 +1,18 @@
+{
+  "unit": "seconds",
+  "lastNewtonChange": {
+    "median": 4.313361495196658e-05,
+    "p95": 0.00026946951779538344,
+    "max": 0.006077751970121976
+  },
+  "projectedEarthRadiusLinearEstimate": {
+    "median": 233.90488909877462,
+    "p95": 774.6915223542812,
+    "max": 8728.817892486732
+  },
+  "solarRadiusPlus100kmLinearEstimate": {
+    "median": 4.518790653629303,
+    "p95": 18.71414336732802,
+    "max": 322.1401948274678
+  }
+}

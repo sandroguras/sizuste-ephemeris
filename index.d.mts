@@ -477,3 +477,7 @@ export declare function boundaryLongitudeTT(jdTT: number, id: number): {
     lon: number;
     speed: number;
 };
+import { type Contact38 } from './contacts38.mjs';
+export type { Contact38 as SolarContact } from './contacts38.mjs';
+/** Geocentric astrometric solar transits and occultations starting in [startTT, endTT). */
+export declare function solarContactsTT(startTT: number, endTT: number, id?: number, scale?: number): Contact38[];
