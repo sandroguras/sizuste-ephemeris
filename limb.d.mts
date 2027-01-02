@@ -20,4 +20,19 @@ export declare function createLimbReader(bytes: Uint8Array, base: (jdTT: number,
     lon: number;
     speed: number;
 }): Reader;
+/**
+ * Refine a longitude reader near and behind the Sun with corrected Chebyshev series.
+ *
+ * This is internal to the engine. `bytes` is the same file that createLimbReader takes, and
+ * `corrections` has one record for each of its records. Less than 2 days from a record's
+ * centre the longitude is A + bias + slope * offset, plus B / C where the offset is outside
+ * [start, end) and C is above 0.25. It is blended smoothly into `base` from 1.5 to 2 days.
+ * The longitude jumps where the bending is switched on or off. The speed there is the
+ * one-sided rate of the side that applies, without an impulse for the jump. Elsewhere it
+ * returns the result of `base`. Every call goes through `base` first, and its errors are
+ * passed on.
+ *
+ * @throws RangeError for malformed data, or corrections that do not match the records.
+ */
+export declare function createBoundaryReader(bytes: Uint8Array, corrections: Uint8Array, base: Reader): Reader;
 export {};

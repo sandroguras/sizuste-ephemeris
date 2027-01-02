@@ -472,3 +472,8 @@ export declare function limbLongitudeTT(jdTT: number, id: number): {
     lon: number;
     speed: number;
 };
+/** Horizons observer convention. Speed is one-sided at solar-disk switches. */
+export declare function boundaryLongitudeTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};

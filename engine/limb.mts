@@ -9,6 +9,11 @@
 // B / C: solar light bending in degrees.
 // C: squared geometric separation from the Sun's centre, in solar radii squared.
 // D: squared apparent separation from the Sun's centre, in solar radii squared.
+//
+// Corrections file: the signature "SZEDGE37", then one record of 16 bytes for each record above,
+// in the same order: int32 bias of A in microarcseconds, int32 slope of A in microarcseconds per
+// day, then float32 start and float32 end of the crossing behind the Sun, in days from the
+// centre. Both are 0 when there is no crossing.
 
 type Reader = (jdTT: number, id: number) => { lon: number; speed: number };
 
@@ -41,6 +46,15 @@ const geometricHigh = 0.8;
 const apparentLow = 0.8;
 const apparentHigh = 0.99;
 
+const edgeSignature = 'SZEDGE37';
+const edgeRecordSize = 16;
+/** Microarcseconds in a degree. */
+const microarcseconds = 3.6e9;
+/** Largest absolute bias (microarcseconds) and slope (microarcseconds per day): 10 arcseconds. */
+const edgeLimit = 1e7;
+/** The boundary reader adds light bending only where C is above this value. */
+const bendingLow = 0.25;
+
 interface Limbs {
 	ids: Uint8Array;
 	centers: Float64Array;
@@ -48,20 +62,33 @@ interface Limbs {
 	coefficients: Float64Array;
 }
 
-function decode(bytes: Uint8Array): Limbs {
-	const invalid = 'Invalid limb data: ';
+interface Edges {
+	/** Correction to A in degrees, and its slope in degrees per day. */
+	biases: Float64Array;
+	slopes: Float64Array;
+	/** The crossing is [start, end) in days from the centre, and empty when both are 0. */
+	starts: Float64Array;
+	ends: Float64Array;
+}
+
+/** Check the signature and the size of a file, and count its records. */
+function open(bytes: Uint8Array, expected: string, size: number, invalid: string): { view: DataView; count: number } {
 	if (!(bytes instanceof Uint8Array)) throw RangeError(invalid + 'expected a Uint8Array');
-	const size = bytes.byteLength;
-	if (size < signature.length) throw RangeError(invalid + 'truncated');
-	for (let i = 0; i < signature.length; i++) {
-		if (bytes[i] !== signature.charCodeAt(i)) throw RangeError(invalid + 'wrong signature');
+	const length = bytes.byteLength;
+	if (length < expected.length) throw RangeError(invalid + 'truncated');
+	for (let i = 0; i < expected.length; i++) {
+		if (bytes[i] !== expected.charCodeAt(i)) throw RangeError(invalid + 'wrong signature');
 	}
-	const count = (size - signature.length) / recordSize;
+	const count = (length - expected.length) / size;
 	if (count === 0) throw RangeError(invalid + 'no records');
 	if (!Number.isInteger(count)) throw RangeError(invalid + 'incomplete record');
-
 	// The numbers are not aligned to 8 bytes, so they are copied through a DataView.
-	const view = new DataView(bytes.buffer, bytes.byteOffset, size);
+	return { view: new DataView(bytes.buffer, bytes.byteOffset, length), count };
+}
+
+function decode(bytes: Uint8Array): Limbs {
+	const invalid = 'Invalid limb data: ';
+	const { view, count } = open(bytes, signature, recordSize, invalid);
 	const ids = new Uint8Array(count);
 	const centers = new Float64Array(count);
 	const coefficients = new Float64Array(count * terms);
@@ -95,6 +122,37 @@ function decode(bytes: Uint8Array): Limbs {
 	return { ids, centers, coefficients };
 }
 
+/** Read the corrections of `records` limb records. */
+function decodeEdges(bytes: Uint8Array, records: number): Edges {
+	const invalid = 'Invalid limb corrections: ';
+	const { view, count } = open(bytes, edgeSignature, edgeRecordSize, invalid);
+	if (count !== records) throw RangeError(`${invalid}expected ${records} records, found ${count}`);
+
+	const biases = new Float64Array(count);
+	const slopes = new Float64Array(count);
+	const starts = new Float64Array(count);
+	const ends = new Float64Array(count);
+	for (let r = 0; r < count; r++) {
+		const offset = edgeSignature.length + r * edgeRecordSize;
+		const bias = view.getInt32(offset, true);
+		const slope = view.getInt32(offset + 4, true);
+		const start = view.getFloat32(offset + 8, true);
+		const end = view.getFloat32(offset + 12, true);
+		if (Math.abs(bias) > edgeLimit) throw RangeError(`${invalid}bias out of range in record ${r}`);
+		if (Math.abs(slope) > edgeLimit) throw RangeError(`${invalid}slope out of range in record ${r}`);
+		const none = start === 0 && end === 0;
+		// The negated form also rejects NaN, and the bounds reject infinities.
+		if (!none && !(-inner <= start && start < end && end <= inner)) {
+			throw RangeError(`${invalid}bad crossing in record ${r}`);
+		}
+		biases[r] = bias / microarcseconds;
+		slopes[r] = slope / microarcseconds;
+		starts[r] = start;
+		ends[r] = end;
+	}
+	return { biases, slopes, starts, ends };
+}
+
 const normalize = (degrees: number): number => ((degrees % 360) + 360) % 360;
 
 /** Sum a Chebyshev series by Clenshaw's recurrence. The rate is per day, not per unit of x. */
@@ -126,6 +184,41 @@ function smoothstep({ value, rate }: Rated, low: number, high: number): Rated {
 	return { value: x * x * (3 - 2 * x), rate: (6 * x * (1 - x) * rate) / (high - low) };
 }
 
+/** Find the record of this body less than `reach` days from jdTT, or return -1. */
+function locate({ ids, centers }: Limbs, jdTT: number, id: number): number {
+	// Find the first record of this body whose centre is later than jdTT - reach.
+	let low = 0;
+	let high = ids.length;
+	while (low < high) {
+		const middle = (low + high) >>> 1;
+		if (ids[middle] < id || (ids[middle] === id && jdTT - centers[middle] >= reach)) low = middle + 1;
+		else high = middle;
+	}
+	if (low === ids.length || ids[low] !== id) return -1;
+	// This comparison is also false for NaN.
+	return Math.abs(jdTT - centers[low]) < reach ? low : -1;
+}
+
+/** Solar light bending B / C, with its derivative. */
+function bend(b: Rated, c: Rated): Rated {
+	const value = b.value / c.value;
+	return { value, rate: (b.rate - value * c.rate) / c.value };
+}
+
+/** Weight of the series by time: 1 up to `inner` days from the centre, 0 from `reach` days. */
+const fadeAt = (offset: number): Rated =>
+	smoothstep({ value: reach - Math.abs(offset), rate: -Math.sign(offset) }, 0, reach - inner);
+
+/** Blend the base into the series. The speed includes the derivative of the weight. */
+function blend(outside: { lon: number; speed: number }, inside: Rated, weight: Rated): { lon: number; speed: number } {
+	// Shortest signed difference, so the blend never goes the long way round.
+	const difference = normalize(inside.value - outside.lon + 180) - 180;
+	return {
+		lon: normalize(outside.lon + weight.value * difference),
+		speed: outside.speed + weight.value * (inside.rate - outside.speed) + weight.rate * difference
+	};
+}
+
 /**
  * Refine a longitude reader near the limb of the Sun with Chebyshev series.
  *
@@ -143,52 +236,80 @@ export function createLimbReader(
 	bytes: Uint8Array,
 	base: (jdTT: number, id: number) => { lon: number; speed: number }
 ): Reader {
-	const { ids, centers, coefficients } = decode(bytes);
+	const limbs = decode(bytes);
+	const { centers, coefficients } = limbs;
 	return (jdTT, id) => {
 		const outside = base(jdTT, id);
+		const record = locate(limbs, jdTT, id);
+		if (record < 0) return outside;
 
-		// Find the first record of this body whose centre is later than jdTT - reach.
-		let low = 0;
-		let high = ids.length;
-		while (low < high) {
-			const middle = (low + high) >>> 1;
-			if (ids[middle] < id || (ids[middle] === id && jdTT - centers[middle] >= reach)) low = middle + 1;
-			else high = middle;
-		}
-		if (low === ids.length || ids[low] !== id) return outside;
-		const offset = jdTT - centers[low];
-		const distance = Math.abs(offset);
-		// The negated form also rejects NaN.
-		if (!(distance < reach)) return outside;
-
+		const offset = jdTT - centers[record];
 		const x = offset / reach;
-		const first = low * terms;
+		const first = record * terms;
 		const c = evaluate(coefficients, first + startC, shortTerms, x);
 		if (c.value <= geometricLow) return outside;
 		const d = evaluate(coefficients, first + startD, shortTerms, x);
 		if (d.value <= apparentLow) return outside;
 		const a = evaluate(coefficients, first, longTerms, x);
-		const b = evaluate(coefficients, first + startB, shortTerms, x);
-
-		const bending = b.value / c.value;
-		const insideLon = a.value + bending;
-		const insideSpeed = a.rate + (b.rate - bending * c.rate) / c.value;
+		const bending = bend(evaluate(coefficients, first + startB, shortTerms, x), c);
 
 		// Weight of the series: the product of the three blends, with its derivative.
 		const geometric = smoothstep(c, geometricLow, geometricHigh);
 		const apparent = smoothstep(d, apparentLow, apparentHigh);
-		const fade = smoothstep({ value: reach - distance, rate: -Math.sign(offset) }, 0, reach - inner);
-		const weight = geometric.value * apparent.value * fade.value;
-		const weightRate =
-			geometric.rate * apparent.value * fade.value +
-			geometric.value * apparent.rate * fade.value +
-			geometric.value * apparent.value * fade.rate;
+		const fade = fadeAt(offset);
+		return blend(
+			outside,
+			{ value: a.value + bending.value, rate: a.rate + bending.rate },
+			{
+				value: geometric.value * apparent.value * fade.value,
+				rate:
+					geometric.rate * apparent.value * fade.value +
+					geometric.value * apparent.rate * fade.value +
+					geometric.value * apparent.value * fade.rate
+			}
+		);
+	};
+}
 
-		// Shortest signed difference, so the blend never goes the long way round.
-		const difference = normalize(insideLon - outside.lon + 180) - 180;
-		return {
-			lon: normalize(outside.lon + weight * difference),
-			speed: outside.speed + weight * (insideSpeed - outside.speed) + weightRate * difference
+/**
+ * Refine a longitude reader near and behind the Sun with corrected Chebyshev series.
+ *
+ * This is internal to the engine. `bytes` is the same file that createLimbReader takes, and
+ * `corrections` has one record for each of its records. Less than 2 days from a record's
+ * centre the longitude is A + bias + slope * offset, plus B / C where the offset is outside
+ * [start, end) and C is above 0.25. It is blended smoothly into `base` from 1.5 to 2 days.
+ * The longitude jumps where the bending is switched on or off. The speed there is the
+ * one-sided rate of the side that applies, without an impulse for the jump. Elsewhere it
+ * returns the result of `base`. Every call goes through `base` first, and its errors are
+ * passed on.
+ *
+ * @throws RangeError for malformed data, or corrections that do not match the records.
+ */
+export function createBoundaryReader(bytes: Uint8Array, corrections: Uint8Array, base: Reader): Reader {
+	const limbs = decode(bytes);
+	const { centers, coefficients } = limbs;
+	const { biases, slopes, starts, ends } = decodeEdges(corrections, centers.length);
+	return (jdTT, id) => {
+		const outside = base(jdTT, id);
+		const record = locate(limbs, jdTT, id);
+		if (record < 0) return outside;
+
+		const offset = jdTT - centers[record];
+		const x = offset / reach;
+		const first = record * terms;
+		const a = evaluate(coefficients, first, longTerms, x);
+		const inside: Rated = {
+			value: a.value + biases[record] + offset * slopes[record],
+			rate: a.rate + slopes[record]
 		};
+		if (offset < starts[record] || offset >= ends[record]) {
+			const c = evaluate(coefficients, first + startC, shortTerms, x);
+			if (c.value > bendingLow) {
+				const bending = bend(evaluate(coefficients, first + startB, shortTerms, x), c);
+				inside.value += bending.value;
+				inside.rate += bending.rate;
+			}
+		}
+		return blend(outside, inside, fadeAt(offset));
 	};
 }

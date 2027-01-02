@@ -221,3 +221,23 @@ node scripts/check36.mts --gate
 ```
 
 The Python scripts cache JPL responses by query digest. Kernel revisions and floating-point library versions can change regenerated coefficients. Review the data and checksums before accepting new files.
+
+## Phase 37 solar disk boundary
+
+The optional `boundaryLongitudeTT` reader targets [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) geocentric apparent ecliptic longitude, observer quantity 31 in TT. This convention changes the solar bending term near the disk. The apparent coordinate may jump even though a physical trajectory is continuous. The aim is to reproduce observer output at new epochs. The measurements do not establish physical contact times or observational accuracy.
+
+### Calibration
+
+Start with the 1,110 Phase 36 windows. For each, fit an intercept and a daily slope to the wrapped difference between the quarter-day Horizons grid and the Phase 36 unblended series. Use offsets from −1.75 to +1.75 days with C at least 1.05. The offset absorbs local differences between the two reference calculations.
+
+Find both geometric roots of C = 1 around each minimum below unity. This gives 450 edges across 225 windows. For the 390 roots with modeled longitude bending larger than 0.005″, use 33 then 17 nearby observer samples to locate where the closer branch changes. For the remaining 60 use the geometric root. The training archive contains 19,500 query rows. No Swiss output enters calibration.
+
+The optional edge37.bin contains the eight-byte SZEDGE37 header followed by one 16-byte record per limb36.bin window in the same order. Two signed little-endian int32 values encode microarcseconds and microarcseconds/day. Two little-endian float32 offsets in days mark the switches or both equal zero if there is no crossing. The reader suppresses B/C over the half-open interval and guards its denominator. It includes the time derivative of the blend with the older reader 1.5–2 days away.
+
+### Holdouts and limits
+
+Sample each predicted boundary on both sides at nominal distances of 5, 30 and 120 seconds. Move a pair outward together in 0.125-second steps if either epoch would fall within 0.05 seconds of calibration. The 2,700 positions represent 1,350 pairs at 450 edges. The inside and outside labels refer to the modeled interval. Each pair tests the wrapped outside-minus-inside change in longitude. Another 2,220 times test both fades for every record. The holdouts use new epochs from the same reference provider, so agreement is specific to that convention. They do not bound the switch timing error within the innermost pair.
+
+For the seven Phase 36 cases where the wider samples reach the disk, apply the same nine-point difference to each model and to the rounded observer positions. This measures change across an interval. The Phase 36 table compared instantaneous rates to a finite difference spanning a discontinuity. The numbers are therefore not directly comparable. Swiss WASM uses flags 258 with file mode verified at every call. Compare absolute errors using medians, nearest-rank p95 and maxima. Horizons positions are rounded to 0.0000001° (0.00036″), which limits interpretation at smaller scales.
+
+Run `node scripts/fit37.mts` to reproduce the correction table from the archived calibration and Phase 36 packs. The existing calibration file supplies the requested samples, with missing rows fetched from Horizons. Run `node scripts/holdouts37.mts` to refresh the direct observer holdouts from the request cache or Horizons. With development dependencies installed, `node scripts/check37.mts --gate` compares all three readers offline and writes the report.

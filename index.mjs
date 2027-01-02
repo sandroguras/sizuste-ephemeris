@@ -394,9 +394,14 @@ export function extendedNodeTT(jdTT, kind = 'true') {
     throw RangeError('Unsupported extended node date');
 }
 export { extendedChartWithAspectsUT, extendedChartUT } from './extended-chart.mjs';
-import { createLimbReader } from './limb.mjs';
+import { createBoundaryReader, createLimbReader } from './limb.mjs';
 let limbModel;
 /** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */
 export function limbLongitudeTT(jdTT, id) {
     return (limbModel ??= createLimbReader(read('limb36.bin'), preciseLongitudeTT))(jdTT, id);
+}
+let boundaryModel;
+/** Horizons observer convention. Speed is one-sided at solar-disk switches. */
+export function boundaryLongitudeTT(jdTT, id) {
+    return (boundaryModel ??= createBoundaryReader(read('limb36.bin'), read('edge37.bin'), preciseLongitudeTT))(jdTT, id);
 }

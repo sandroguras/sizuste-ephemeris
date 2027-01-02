@@ -472,9 +472,15 @@ export {
 	type ExtendedChartBody
 } from './extended-chart.mjs';
 
-import { createLimbReader } from './limb.mjs';
+import { createBoundaryReader, createLimbReader } from './limb.mjs';
 let limbModel: ReturnType<typeof createLimbReader> | undefined;
 /** Optional planet-center solar bending model, with preciseLongitudeTT outside fitted intervals. */
 export function limbLongitudeTT(jdTT: number, id: number) {
 	return (limbModel ??= createLimbReader(read('limb36.bin'), preciseLongitudeTT))(jdTT, id);
+}
+
+let boundaryModel: ReturnType<typeof createBoundaryReader> | undefined;
+/** Horizons observer convention. Speed is one-sided at solar-disk switches. */
+export function boundaryLongitudeTT(jdTT: number, id: number) {
+	return (boundaryModel ??= createBoundaryReader(read('limb36.bin'), read('edge37.bin'), preciseLongitudeTT))(jdTT, id);
 }
