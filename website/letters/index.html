@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="polaris.svg"><title>Sizuste · Letter S</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:3.4vw 5vw;color:#15223f;background:#f4ecdb;font-family:Baskerville,Georgia,serif;max-width:1300px}
+header,footer,button,nav{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:3px double;margin-bottom:1rem;padding-bottom:1rem}
+h1{font-weight:400;font-size:clamp(26px,3.2vw,52px);margin:0}
+small,em{font:500 12px/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase}
+em{color:#ad321c}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+button{cursor:pointer;border:1px solid #15223f45;flex-direction:column;color:inherit;background:#faf5e9;padding:20px 24px;font:inherit;gap:18px}
+button:hover,button:focus-visible{outline:2px solid #c5351b}
+button>small{width:100%;text-align:left}
+span{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(45px,5.6vw,80px);letter-spacing:-.045em}
+img{width:1.23em;height:1.23em}
+footer{width:100%;border-top:1px solid #15223f33;padding-top:14px}
+footer span,nav span{font-size:24px;letter-spacing:0;gap:.36em}
+footer>img{width:18px;height:18px}
+nav{border-bottom:3px double;padding:1rem 0;margin-bottom:1rem}
+nav a{color:inherit;text-decoration:none;margin-left:1.5em}
+nav span img{width:37px;height:37px}
+p{font-size:18px}
+@media(max-width:720px){main{grid-template-columns:1fr}header small,nav a:not(:last-child){display:none}}
+button>img{width:118px;height:118px}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c5351b}
+footer span img{width:36px;height:36px}
+@media(max-width:900px) and (min-width:721px){main{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><h1>Sizuste <em> / სიზუსტე</em></h1><small>Letter S &nbsp; · &nbsp; 01 — 06</small></header>
+<main></main>
+<p>Select a mark to preview the website header and browser tab.</p>
+<nav aria-label="Header preview"><span><img alt="" src="polaris.svg">Sizuste</span><div><a href="../index.html#daily">Table</a><a href="https://github.com/sandroguras/sizuste-ephemeris/blob/main/docs/API.md">API</a><a href="https://natalview.com">NatalView</a><a href="https://github.com/sandroguras/sizuste-ephemeris">GitHub</a></div></nav>
+<script>
+for(const [i,name] of ['Polaris','Equinox','Kepler','Parallax','Comet','Sundial'].entries()){
+ const src=name.toLowerCase()+'.svg';
+ const logo='<img alt="" src="'+src+'">';
+ const mark='<span>'+logo+'Sizuste</span>';
+ const b=document.createElement('button');
+ b.innerHTML='<small><em>0'+(i+1)+'</em> &nbsp; '+name+'</small>'+logo+'<footer>'+mark+logo+'</footer>';
+ b.onclick=()=>{
+ const nav=document.querySelector('nav');
+ nav.querySelector('img').src=src;
+ for(const item of document.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===b));
+ document.querySelector('link[rel=icon]').href=src;
+ nav.scrollIntoView({block:'nearest'});
+ };
+ document.querySelector('main').append(b);
+}
+</script>
+</html>

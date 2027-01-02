@@ -11,3 +11,9 @@ Run `node website/generate.mjs` from the repository root to refresh the embedded
 Open [the comparison page](logos/index.html) locally and select any of the four SVGs to preview it at header size. The main mockup keeps the original logo until a selection is made.
 
 ![Meridian, Eclipse, Solstice and Transit](logos/options.png)
+
+## Letter S studies
+
+Open [the S gallery](letters/index.html) in a browser with the SVG files alongside it. Choose a mark to try it in the header and browser tab. The main site is unchanged.
+
+![Polaris, Equinox, Kepler, Parallax, Comet and Sundial](letters/options.png)
