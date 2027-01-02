@@ -90,11 +90,104 @@ function segment(coeff, n, blocks, b, x) {
         velocity: [vx + coeff[i + 1], vy + coeff[j + 1], vz + coeff[k + 1]]
     };
 }
+// TDB days from J2000 that the cluster bound covers, beyond both range ends.
+const planDays = 36900;
+/**
+ * Terms within 0.02 rad of a shared carrier over the whole range become one
+ * carrier times a polynomial. Truncating each envelope after degree five leaves
+ * less than sum(amplitude) * 0.02^6 / 720, under 1e-13 of the cluster amplitude.
+ * Only a cluster of eight or more terms pays for the polynomial.
+ */
+function planCenter({ mean, terms }) {
+    const sorted = [...terms].sort((a, b) => a[0] - b[0]);
+    const spread = 0.04 / planDays;
+    let first = 0, count = 0;
+    for (let i = 0, j = 0; j < sorted.length; j++) {
+        while (sorted[j][0] - sorted[i][0] > spread)
+            i++;
+        if (j - i + 1 > count) {
+            first = i;
+            count = j - i + 1;
+        }
+    }
+    if (count < 8)
+        return null;
+    const cluster = sorted.splice(first, count);
+    const carrier = (cluster[0][0] + cluster[count - 1][0]) / 2;
+    const envelope = new Float64Array(36);
+    for (const term of cluster) {
+        const delta = term[0] - carrier;
+        for (let axis = 0; axis < 3; axis++) {
+            let c = term[axis + 1], s = term[axis + 4];
+            for (let k = 0; k < 6; k++) {
+                envelope[6 * k + axis] += c;
+                envelope[6 * k + axis + 3] += s;
+                const scale = delta / (k + 1), next = s * scale;
+                s = -c * scale;
+                c = next;
+            }
+        }
+    }
+    return { terms: Float64Array.from(sorted.flat()), mean, carrier, envelope };
+}
+/**
+ * Same sum as the plain term loop. Each phase is reduced once to [-pi/2, pi/2],
+ * where Taylor polynomials give sine and cosine within 2e-17 before rounding.
+ * The high part of pi has 33 bits, so its product with n is exact. Phases stay
+ * below 2^18 rad.
+ */
+function planned({ terms, mean, carrier, envelope: e }, time) {
+    let [x, y, z] = mean;
+    let vx = 0, vy = 0, vz = 0;
+    for (let i = 0; i < terms.length; i += 7) {
+        const w = terms[i], a = w * time, n = Math.floor(a * 0.3183098861837907 + 0.5), r = a - n * 3.1415926534682512 - n * 1.2154201013012384e-10, q = r * r, sign = 1 - 2 * (n & 1);
+        let s = q / 51090942171709440000 - 1 / 121645100408832000;
+        s = s * q + 1 / 355687428096000;
+        s = s * q - 1 / 1307674368000;
+        s = s * q + 1 / 6227020800;
+        s = s * q - 1 / 39916800;
+        s = s * q + 1 / 362880;
+        s = s * q - 1 / 5040;
+        s = s * q + 1 / 120;
+        s = s * q - 1 / 6;
+        s = sign * (r + r * q * s);
+        let c = q / 2432902008176640000 - 1 / 6402373705728000;
+        c = c * q + 1 / 20922789888000;
+        c = c * q - 1 / 87178291200;
+        c = c * q + 1 / 479001600;
+        c = c * q - 1 / 3628800;
+        c = c * q + 1 / 40320;
+        c = c * q - 1 / 720;
+        c = c * q + 1 / 24;
+        c = c * q - 1 / 2;
+        c = sign * (1 + q * c);
+        const cx = terms[i + 1], cy = terms[i + 2], cz = terms[i + 3], sx = terms[i + 4], sy = terms[i + 5], sz = terms[i + 6];
+        x += cx * c + sx * s;
+        y += cy * c + sy * s;
+        z += cz * c + sz * s;
+        vx += w * (sx * c - cx * s);
+        vy += w * (sy * c - cy * s);
+        vz += w * (sz * c - cz * s);
+    }
+    const c = Math.cos(carrier * time), s = Math.sin(carrier * time);
+    const value = (j) => e[j] + time * (e[j + 6] + time * (e[j + 12] + time * (e[j + 18] + time * (e[j + 24] + time * e[j + 30]))));
+    const slope = (j) => e[j + 6] + time * (2 * e[j + 12] + time * (3 * e[j + 18] + time * (4 * e[j + 24] + time * 5 * e[j + 30])));
+    const px = value(0), py = value(1), pz = value(2), qx = value(3), qy = value(4), qz = value(5);
+    return {
+        x: x + c * px + s * qx,
+        y: y + c * py + s * qy,
+        z: z + c * pz + s * qz,
+        vx: vx + c * (slope(0) + carrier * qx) + s * (slope(3) - carrier * px),
+        vy: vy + c * (slope(1) + carrier * qy) + s * (slope(4) - carrier * py),
+        vz: vz + c * (slope(2) + carrier * qz) + s * (slope(5) - carrier * pz)
+    };
+}
 export function fixedOrbits({ start, end }, meta, bytes, series, displacement) {
     if (bytes.length !== meta.nutationOffset + 73431 * 4)
         throw RangeError('Invalid orbit table');
     const nut = new DataView(bytes.buffer, bytes.byteOffset + meta.nutationOffset);
     const cache = [];
+    const plans = [];
     function evaluate(id, days) {
         const track = meta.tracks[id];
         const coeff = (cache[id] ??= decode(track, bytes));
@@ -152,7 +245,10 @@ export function fixedOrbits({ start, end }, meta, bytes, series, displacement) {
         const center = meta.centers[id];
         if (center) {
             const time = tt - 2451545 + delta;
-            const q = displacement(center, time, 1);
+            if (plans[id] === undefined)
+                plans[id] = planCenter(center);
+            const plan = plans[id];
+            const q = plan && Math.abs(time) <= planDays ? planned(plan, time) : displacement(center, time, 1);
             if (center.block || center.waves) {
                 // Use the phase at the left TDB endpoint. The series derivative
                 // is with respect to normalized time, so scale it by 2/width.
