@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-27-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.25 ms** in desktop Chrome and 2,000 full charts took **79.45 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-28-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.20 ms** in desktop Chrome and 2,000 full charts took **79.60 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -82,6 +82,32 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 28 historical longitudes
+
+The optional **523,132-byte** table covers 1 February 1800 through 31 December 1899 TT. Call `historicalLongitudeTT(jdTT, id)` for longitude and daily motion of the Sun, Moon and eight planets including Pluto (IDs 0–9). Use [historicalTT](docs/API.md#phase-28-historical-longitudes) for Gregorian UT1 dates with your own ΔT estimate and uncertainty. The normal 1900–2100 chart model and the browser download remain unchanged. Install `sizuste-data-history28` alongside either local npm archive, or use the table included in the Git checkout.
+
+[980 held-out JPL Horizons longitudes](benchmarks/history28.json) · [Benchmark](scripts/check28.mts) · [Generation and limits](docs/PROVENANCE.md#phase-28-historical-data)
+
+| Historical comparison | Sizuste | Swiss WASM |
+| --- | ---: | ---: |
+| Median absolute error | 0.00441″ | 0.39111″ |
+| 95th percentile | 0.04029″ | 0.92223″ |
+| Maximum | 0.80155″ | 1.19164″ |
+| Warm batch of 980 positions | 0.39 ms | 10.48 ms |
+
+Both engines used the same TT epochs. The reference samples are separate from the interpolation grid and share its JPL source. This measures agreement with Horizons. The largest Sizuste error was on Uranus. Swiss had smaller worst cases on Venus and Neptune. Speeds are checked by numerical differentiation. Historical houses, complete charts and uncertainty in the underlying observations are outside this experiment. Warm timings are medians of 15 alternating Node runs. Swiss flag 258 computes additional coordinates and velocities. The historical reader returns only longitude and its derivative.
+
+### Phase 28 chart results
+
+[Chrome](benchmarks/browser28.json) used 30 fresh contexts per engine and profile. Median milliseconds below show Sizuste / Swiss. Cold includes the first chart and warm batches include 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 25.20 / 40.00 | 79.60 / 182.05 | 49.65 / 124.90 |
+| 4× CPU slowdown | 46.55 / 79.65 | 340.80 / 792.00 | 215.85 / 551.40 |
+
+The standard chart transferred 1,411,282 vs 2,089,987 Brotli bytes. Across 7,395 held-out longitudes the median error remained 0.00242″ vs the recorded 0.10835″ Swiss baseline. The optional historical table is excluded from these chart measurements.
 
 ## Phase 27 conventions and storage
 
@@ -234,18 +260,19 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates eight archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.27.0.tgz ./sizuste-data-motion-0.27.0.tgz
+npm install --offline ./sizuste-ephemeris-core-0.28.0-rc.1.tgz ./sizuste-data-motion-0.28.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste-ephemeris | 18.4 | All tables except the Phase 26 asteroid extension |
+| sizuste-ephemeris | 18.4 | All tables except minor26 and history28 |
 | sizuste-ephemeris-core | 1.67 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.32 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.80 | Heliocentric vectors |
 | sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
 | sizuste-data-stars | 4.68 | Stellar catalog and stellar corrections |
 | sizuste-data-minor | 5.09 | Six original minor planets |
+| sizuste-data-history28 | 0.54 | Optional nineteenth-century longitudes |
 | sizuste-data-minor26 | 1.85 | Eight additional minor planets |
 
 The core package resolves external tables on demand and verifies each against the bundled checksum manifest. It never fetches packages. Composite events may require several packs. The normal Git installation remains self-contained. The browser download is measured separately from npm archives.

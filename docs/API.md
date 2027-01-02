@@ -100,3 +100,19 @@ The Node entry point unpacks the eight new asteroid tables automatically. For di
 `housesWithSpeedUT` takes the same arguments as `housesUT`. It adds `cuspSpeeds`, `ascSpeed`, `mcSpeed` and `vertexSpeed` in degrees per UT day. The central difference needs a margin of 1/65536 day on each side. Rates are individually null for nonfinite differences, one-sided changes exceeding 1° or differences between those changes exceeding 0.001°. Whole-sign cusps have zero speed between jumps.
 
 For `ayanamshaTT`, `siderealPositionTT` and houses, a `SiderealOrigin` may specify `{ epochTT, offset }` in Julian TT days and apparent degrees. Propagation adds the change in P03 precession and nutation in longitude. Alternatively `{ star: 'Spica', longitude: 180 }` fixes a star at a chosen sidereal longitude using its apparent position. Sizuste defines `true-regulus` at 150° and `true-antares` at 225°. These are local conventions with no claim of a matching Swiss mode number.
+
+## Phase 28 historical longitudes
+
+```ts
+import { historicalTT, historicalLongitudeTT } from 'sizuste-ephemeris'
+
+// Illustrative UT1 noon and a caller-supplied ΔT of 7 ± 2 seconds.
+const time = historicalTT(1850, 1, 1, 43200, 7, 2)
+const moon = historicalLongitudeTT(time.jdTT, 1)
+```
+
+`historicalTT` accepts a proleptic Gregorian year, month and day, seconds since UT1 midnight, TT minus UT1 in seconds and a nonnegative uncertainty in seconds. It returns `jdTT`, `earliestTT` and `latestTT`. Supply your own historical Earth rotation estimate. The example is synthetic. All three times must be in [2378527.5, 2415020.5) TT. Civil time zones and Julian-calendar conversion are outside this helper.
+
+`historicalLongitudeTT` takes a TT Julian day and an integer from 0 through 9 (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto). It returns apparent geocentric ecliptic longitude of date in degrees as `lon` and its interpolated derivative in degrees per TT day as `speed`. It loads the optional `history28` table once. For an application managing its own data, import `createHistory` from `sizuste-ephemeris/history` and pass the bytes of `history28.bin` to get the same evaluator. The raw factory checks structure. Verify the checksum before calling it with external bytes.
+
+The standard chart and `positionTT` ranges are unchanged. Treat rates as estimates near stationary points. Only longitude has independent reference scores.

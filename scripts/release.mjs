@@ -45,7 +45,7 @@ const optional = new Set(
 		.flat()
 		.map((f) => 'data/' + f)
 );
-const external = new Set(packs.minor26.map((f) => 'data/' + f));
+const external = new Set([...packs.minor26, ...packs.history28].map((f) => 'data/' + f));
 for (const file of optional) assert.equal(full.paths.includes(file), !external.has(file), file);
 for (const file of full.paths) if (file !== 'package.json' && !optional.has(file)) copy(coreDir, file);
 const coreName = 'sizuste-ephemeris-core';
@@ -69,7 +69,7 @@ for (const [group, files] of Object.entries(packs)) {
 	});
 	extras[group] = pack(dir).archive;
 }
-const { minor26, ...bundled } = extras;
+const { history28, minor26, ...bundled } = extras;
 const sample = `
  import assert from 'node:assert/strict';
  import * as s from 'PACKAGE';
@@ -116,7 +116,9 @@ for (const [name, archive] of [
 	// Everything else must work without the optional Phase 26 pack.
 	run(extended + missing26);
 	npm(dir, 'install', minor26);
-	run(extended + installed26);
+	run(extended + installed26 + 'assert.throws(()=>s.historicalLongitudeTT(2400000,0),/sizuste-data-history28/);');
+	npm(dir, 'install', history28);
+	run('assert(Number.isFinite(s.historicalLongitudeTT(2400000,0).lon));');
 	const api = readFileSync('tests/api.mts', 'utf8').replaceAll(pkg.name, name);
 	writeFileSync(resolve(dir, 'api.mts'), api);
 	execFileSync(

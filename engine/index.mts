@@ -62,6 +62,13 @@ export function findMutualOccultations(a: number, b: number, startTT: number, en
 }
 
 export * from './coordinates.mjs';
+export { historicalTT, type HistoricalTT } from './historical-time.mjs';
+import { createHistory } from './history.mjs';
+let historicalModel: ReturnType<typeof createHistory> | undefined;
+/** Optional historical longitude and daily rate. This does not extend positionTT. */
+export function historicalLongitudeTT(jdTT: number, id: number) {
+	return (historicalModel ??= createHistory(read('history28.bin')))(jdTT, id);
+}
 import { unpackMinor } from './minor-codec.mjs';
 import { packs } from './packs.mjs';
 import { asteroidModel, asteroids, stellarModel, propagateStar } from './stellar.mjs';
