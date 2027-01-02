@@ -503,3 +503,20 @@ export declare function findGlobalOccultationsTT(target: number | Star | string,
     beginTT: number;
     endTT: number;
 }[];
+/** Simultaneous geometric target minus center, fixed J2000 ecliptic, AU and AU/day. */
+export declare function planetCenteredTT(t: number, id: number, center: number): {
+    position: number[];
+    velocity: number[];
+    distance: number;
+    distanceSpeed: number;
+    lon: number;
+    lat: number;
+    speed: number;
+    latSpeed: number;
+};
+/** Distances in AU. The two frozen osculating ellipses vary independently in phase. */
+export declare function orbitalDistancesTT(t: number, id: number, center?: number, options?: MassOptions): {
+    minimum: number;
+    maximum: number;
+    current: number;
+};

@@ -466,3 +466,12 @@ export function findGlobalOccultationsTT(target, startTT, endTT, options = {}) {
         return { ...event, footprint };
     });
 }
+import { relativeState, extrema } from './relative42.mjs';
+/** Simultaneous geometric target minus center, fixed J2000 ecliptic, AU and AU/day. */
+export function planetCenteredTT(t, id, center) {
+    return relativeState(orbitTable().fixed, t, id, center);
+}
+/** Distances in AU. The two frozen osculating ellipses vary independently in phase. */
+export function orbitalDistancesTT(t, id, center = 0, options = {}) {
+    return extrema(orbitTable().fixed, t, id, center, options);
+}

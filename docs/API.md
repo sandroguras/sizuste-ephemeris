@@ -235,3 +235,18 @@ const later = occultationWhereTT(event.jdTT + 5/1440, 2, { samples: 180 })
 ```
 
 Options include `samples` (integer 12–720, default 72) and `deltaTSeconds` (TT minus UT1). The latter overrides rotation for a fixed TT, leaving the search times unchanged. Otherwise the built-in clock approximates UT1, using UTC in modern years. In a core install add motion and sky, and stars for stellar targets. For visibility at one site, convert the peak to UT and use `localOccultationUT` with that site. The global results use smooth limbs and exclude terrain, refraction, rings and daylight constraints.
+
+## Planet-centered states and orbital distances
+
+Use `planetCenteredTT` for state vectors and `orbitalDistancesTT` for the distance bounds.
+
+Use TT Julian dates from 2415020.5 inclusive to 2488434.5 exclusive. Choose two distinct bodies from Sun (0), Mercury through Pluto (2–9) and Earth (14). Unsupported dates and IDs throw RangeError. These Node functions load the existing orbital table on demand.
+
+- `planetCenteredTT(t, id, center)` returns the simultaneous geometric target minus center in the fixed J2000 ecliptic. Arrays `position` and `velocity` use AU and AU/day. The corresponding spherical fields are lon, lat (degrees), speed, latSpeed (degrees/day), distance and distanceSpeed (AU and AU/day). No apparent, observer or light-time corrections apply.
+- `orbitalDistancesTT(t, id, center = 0, options = {})` returns minimum, maximum and current in AU. The solar case gives perihelion and aphelion. For two planets the two frozen heliocentric osculating ellipses vary independently in phase. These extrema do not predict a future encounter or its date. The default mass convention is system. Pass `{ mass: 'horizons' }` for the JPL ELEMENTS comparison.
+
+```js
+import { planetCenteredTT, orbitalDistancesTT } from 'sizuste';
+const marsFromVenus = planetCenteredTT(2451545, 4, 3);
+const limits = orbitalDistancesTT(2451545, 4, 3, { mass: 'horizons' });
+```
