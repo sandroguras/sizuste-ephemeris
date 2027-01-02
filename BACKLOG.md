@@ -1,4 +1,4 @@
-# Roadmap after Phase 28
+# Roadmap after Phase 29
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Evaluate additional house systems beyond the current 18 and validate cusp rates near polar boundaries against independent references.
-6. **Phase 29 · Historical validation.** Validate longitude rates and station timing against off-grid references. Measure the effect of uncertain Earth rotation on houses before adding historical charts. Explore a separate post-2100 pack.
+6. **Phase 30 · Extended chart coverage.** Independently enumerate and match station events, investigate maximum velocity errors, and validate additional bodies and Earth rotation models before extending full charts.
 
 ## Optional performance experiments
 

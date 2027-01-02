@@ -1,14 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Geocentric apparent ecliptic longitude of date for 1800-02-01 to 1900-01-01.
-// File: "SZHIST28", then one record for each ID from 0 (Sun) to 9 (Pluto).
+// Geocentric apparent ecliptic longitude of date for two optional packs:
+// "SZHIST28" covers 1800-02-01 to 1900-01-01, "SZFUTR29" covers 2101-01-01 to 2199-01-01.
+// File: the signature, then one record for each ID from 0 (Sun) to 9 (Pluto).
 // Record: float64 first JD TT, uint32 step in days, uint32 count, count int32 longitudes.
 // Longitudes are signed, in units of 1e-7 degree. All numbers are little endian.
 
-const signature = 'SZHIST28';
+interface Pack {
+	name: string;
+	signature: string;
+	/** First supported JD TT, inclusive. */
+	firstBody?: number;
+	firstDate: number;
+	/** End of the supported range in JD TT, exclusive. */
+	endDate: number;
+}
+
+type Reader = (jdTT: number, id: number) => { lon: number; speed: number };
+
+const historyPack: Pack = { name: 'history', signature: 'SZHIST28', firstDate: 2378527.5, endDate: 2415020.5 };
+const futurePack: Pack = { name: 'future', signature: 'SZFUTR29', firstDate: 2488434.5, endDate: 2524228.5 };
 const bodies = 10;
 const recordHeader = 16;
-const firstDate = 2378527.5;
-const endDate = 2415020.5;
 const unitsPerDegree = 1e7;
 const halfTurn = 180 * unitsPerDegree;
 const turn = 2 * halfTurn;
@@ -21,28 +33,29 @@ interface Series {
 	values: Int32Array;
 }
 
-function decode(bytes: Uint8Array): Series[] {
-	if (!(bytes instanceof Uint8Array)) throw RangeError('Invalid history data: expected a Uint8Array');
+function decode(bytes: Uint8Array, { name, signature, firstDate, endDate, firstBody = 0 }: Pack): Series[] {
+	const invalid = `Invalid ${name} data: `;
+	if (!(bytes instanceof Uint8Array)) throw RangeError(invalid + 'expected a Uint8Array');
 	const size = bytes.byteLength;
-	if (size < signature.length) throw RangeError('Invalid history data: truncated');
+	if (size < signature.length) throw RangeError(invalid + 'truncated');
 	for (let i = 0; i < signature.length; i++) {
-		if (bytes[i] !== signature.charCodeAt(i)) throw RangeError('Invalid history data: wrong signature');
+		if (bytes[i] !== signature.charCodeAt(i)) throw RangeError(invalid + 'wrong signature');
 	}
 	const view = new DataView(bytes.buffer, bytes.byteOffset, size);
 	const series: Series[] = [];
 	let offset = signature.length;
-	for (let id = 0; id < bodies; id++) {
-		if (size - offset < recordHeader) throw RangeError('Invalid history data: truncated');
+	for (let id = firstBody; id < bodies; id++) {
+		if (size - offset < recordHeader) throw RangeError(invalid + 'truncated');
 		const first = view.getFloat64(offset, true);
 		const step = view.getUint32(offset + 8, true);
 		const count = view.getUint32(offset + 12, true);
 		offset += recordHeader;
 		if (!Number.isFinite(first) || step === 0 || count < points) {
-			throw RangeError(`Invalid history data: bad header for body ${id}`);
+			throw RangeError(`${invalid}bad header for body ${id}`);
 		}
-		if (count * 4 > size - offset) throw RangeError('Invalid history data: truncated');
+		if (count * 4 > size - offset) throw RangeError(invalid + 'truncated');
 		if (first > firstDate || first + step * (count - 1) < endDate) {
-			throw RangeError(`Invalid history data: incomplete coverage for body ${id}`);
+			throw RangeError(`${invalid}incomplete coverage for body ${id}`);
 		}
 		// A copy keeps the result independent of later changes to the input.
 		const values = new Int32Array(count);
@@ -50,41 +63,32 @@ function decode(bytes: Uint8Array): Series[] {
 			const value = view.getInt32(offset + i * 4, true);
 			// Rounding can carry a longitude just below 180 degrees to exactly 180.
 			if (value < -halfTurn || value > halfTurn) {
-				throw RangeError(`Invalid history data: longitude out of range for body ${id}`);
+				throw RangeError(`${invalid}longitude out of range for body ${id}`);
 			}
 			values[i] = value;
 		}
 		offset += count * 4;
 		series.push({ first, step, values });
 	}
-	if (offset !== size) throw RangeError('Invalid history data: trailing bytes');
+	if (offset !== size) throw RangeError(invalid + 'trailing bytes');
 	return series;
 }
 
-/**
- * Create a longitude reader from the contents of history28.bin.
- *
- * The reader takes a TT Julian date in [2378527.5, 2415020.5) and a body ID from
- * 0 (Sun) to 9 (Pluto). It returns the geocentric apparent ecliptic longitude of
- * date in degrees [0, 360) and its rate in degrees per day.
- *
- * @throws RangeError for malformed data or incomplete coverage. The reader throws
- * RangeError for an unsupported date or body.
- */
-export function createHistory(bytes: Uint8Array): (jdTT: number, id: number) => { lon: number; speed: number } {
-	const series = decode(bytes);
+function createReader(bytes: Uint8Array, pack: Pack): Reader {
+	const series = decode(bytes, pack);
+	const { firstDate, endDate } = pack;
 	return (jdTT, id) => {
 		if (
 			!Number.isFinite(jdTT) ||
 			jdTT < firstDate ||
 			jdTT >= endDate ||
 			!Number.isInteger(id) ||
-			id < 0 ||
+			id < (pack.firstBody ?? 0) ||
 			id >= bodies
 		) {
 			throw RangeError('Unsupported date or body');
 		}
-		const { first, step, values } = series[id];
+		const { first, step, values } = series[id - (pack.firstBody ?? 0)];
 		const interval = Math.floor((jdTT - first) / step);
 		// Centre the window on the date, or shift it inward at the ends of the table.
 		const start = Math.max(0, Math.min(interval - points / 2 + 1, values.length - points));
@@ -115,4 +119,41 @@ export function createHistory(bytes: Uint8Array): (jdTT: number, id: number) => 
 		const lon = ((((base + p[0]) / unitsPerDegree) % 360) + 360) % 360;
 		return { lon, speed: d[0] / step / unitsPerDegree };
 	};
+}
+
+/**
+ * Create a longitude reader from the contents of history28.bin.
+ *
+ * The reader takes a TT Julian date in [2378527.5, 2415020.5) and a body ID from
+ * 0 (Sun) to 9 (Pluto). It returns the geocentric apparent ecliptic longitude of
+ * date in degrees [0, 360) and its rate in degrees per day.
+ *
+ * @throws RangeError for malformed data or incomplete coverage. The reader throws
+ * RangeError for an unsupported date or body.
+ */
+export function createHistory(bytes: Uint8Array): (jdTT: number, id: number) => { lon: number; speed: number } {
+	return createReader(bytes, historyPack);
+}
+
+/**
+ * Create a longitude reader from the contents of future29.bin.
+ *
+ * The reader takes a TT Julian date in [2488434.5, 2524228.5), 2101-01-01 to
+ * 2199-01-01, and otherwise behaves like the reader from createHistory.
+ *
+ * @throws RangeError for malformed data or incomplete coverage. The reader throws
+ * RangeError for an unsupported date or body.
+ */
+export function createFuture(bytes: Uint8Array): (jdTT: number, id: number) => { lon: number; speed: number } {
+	return createReader(bytes, futurePack);
+}
+
+/** Daily Mercury–Pluto tables for rate and station calculations. */
+export function createDaily(bytes: Uint8Array, period: 'past' | 'future'): Reader {
+	if (period !== 'past' && period !== 'future') throw RangeError('Invalid period');
+	return createReader(bytes, {
+		...(period === 'past' ? historyPack : futurePack),
+		firstBody: 2,
+		signature: period === 'past' ? 'SZDAILYP' : 'SZDAILYF'
+	});
 }

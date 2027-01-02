@@ -58,6 +58,25 @@ export declare function findMutualOccultations(a: number, b: number, startTT: nu
 }[];
 export * from './coordinates.mjs';
 export { historicalTT, type HistoricalTT } from './historical-time.mjs';
+import { createHistoricalHouses } from './historical-houses.mjs';
+export type { ExtendedStation } from './extended-stations.mjs';
+export declare function historicalHousesUT(...args: Parameters<ReturnType<typeof createHistoricalHouses>>): {
+    asc: number;
+    mc: number;
+    vertex: number;
+    cusps: number[];
+    systemUsed: string;
+};
+export declare function futureLongitudeTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};
+export declare function dailyLongitudeTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};
+export declare function historicalStationsTT(id: number, startTT: number, endTT: number): import("./extended-stations.mjs").ExtendedStation[];
+export declare function futureStationsTT(id: number, startTT: number, endTT: number): import("./extended-stations.mjs").ExtendedStation[];
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
 export declare function historicalLongitudeTT(jdTT: number, id: number): {
     lon: number;
