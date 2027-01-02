@@ -632,7 +632,7 @@ Phase 54 refits Jupiter and evaluates every outer planet center faster. The othe
 - **Center.** 72 lines, as before, from a new search of the two-hour offsets. The search collects 132 lines from the residual spectrum and refines all rates and amplitudes together. It then removes the weakest lines and tries to replace weak ones with stronger residual lines. [The resulting rates](../scripts/jupiter54-rates.json) are frozen. Amplitudes are fitted at those rates and rounded to 0.1 mm.
 - **Track.** The difference from Uranus in 168-day segments of 11 coefficients per axis, like Saturn, Neptune and Pluto. Both sides of the difference are raw JPL data, not a packed track.
 
-Three velocity weights were compared, on training rows only. The model was then frozen and scored once on 1,200 seeded dates off the training grid. Each cell shows median / 95th percentile / maximum. The holdout data are not in the repository.
+Three velocity weights were compared, on training rows only. The model was then frozen and scored once on 1,200 seeded dates off the training grid. Each cell shows median / 95th percentile / maximum. The holdout data are not in the repository, and neither are the trials with other velocity weights. The prototype was scored with the v0.50.0 engine. The released binary and Jupiter center equal the scored ones exactly, and the faster engine moves Jupiter by less than rounding.
 
 | Jupiter on the 1,200 dates | v0.50.0 | Phase 54 |
 | --- | ---: | ---: |
@@ -683,6 +683,8 @@ node scripts/check54.mts
 ```
 
 Both date sets were known during development. Passing here shows no regression and is not fresh validation.
+
+Over all 72 directed pairs of planets on the Phase 50 dates, the worst position error fell from 77.5 to 16.3 m and the 95th percentile from 47.9 to 7.7 m. The 95th percentile of the Earth-relative distance errors fell from 17.7 to 14.6 km for the minimum and from 16.0 to 14.4 km for the maximum. Their worst values did not change, because they belong to Uranus.
 
 ### Limitations
 

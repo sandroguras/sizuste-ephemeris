@@ -85,6 +85,14 @@ test('centers with very fast lines fall back to the plain sum', () => {
 	}
 });
 
+// 80 rad/day is four times the fastest released line and just below the fallback.
+test('the fast sum is accurate up to the limit of its range', () => {
+	const model = { mean: [0, 0, 0], terms: [[80, 1, 0, 0.5, 0, 1, 0.5], [-80, 0, 1, 0, 1, 0, 0]] },
+		[position, velocity] = worst(engine(8, model), plain(model), dates);
+	assert.ok(position < 2e-14, `position ${position} km`);
+	assert.ok(velocity < 2e-12, `velocity ${velocity} km/day`);
+});
+
 test('the comparison detects one term that is off by ten micrometers', () => {
 	for (const [id, inside] of [
 		[6, (w) => w > 0.3939577 && w < 0.3939584],
