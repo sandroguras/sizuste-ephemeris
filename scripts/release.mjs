@@ -53,7 +53,7 @@ const starLicense = pkg.license;
 assert.match(starLicense, /^\(?GPL-3\.0-only AND CC-BY-SA-4\.0\)?$/, 'Root license must cover the star catalog');
 const publishConfig = { access: 'public', registry: 'https://registry.npmjs.org/' };
 const meta = { ...rootMeta, publishConfig };
-const coreName = 'sizuste-ephemeris-core';
+const coreName = pkg.name + '-core';
 // Each usage expression must run with core and the listed packs. The smoke tests check this.
 const details = {
 	motion: ['Geocentric planetary series and station corrections', 'positionTT(2451545, 1).lon'],
@@ -274,7 +274,9 @@ for (const [name, archive] of [
 	run(
 		'const chart=s.extendedChartWithAspectsUT(2500000,100,40,20);assert.equal(chart.bodies.length,17);assert(chart.aspects.length);'
 	);
-	const api = readFileSync('tests/api.mts', 'utf8').replaceAll(pkg.name, name);
+	const api = readFileSync('tests/api.mts', 'utf8')
+		.replaceAll("from '" + pkg.name + "'", "from '" + name + "'")
+		.replaceAll("from '" + pkg.name + '/', "from '" + name + '/');
 	writeFileSync(resolve(dir, 'api.mts'), api);
 	execFileSync(
 		process.execPath,

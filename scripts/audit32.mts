@@ -17,7 +17,7 @@ export interface Root {
 	version: string;
 	files: string[];
 }
-const fullName = 'sizuste-ephemeris';
+const fullName = 'sizuste';
 const coreName = fullName + '-core';
 const registry = 'https://registry.npmjs.org/';
 const notices = ['LICENSE', 'NOTICE.md', 'README.md', 'data/STARS.md', 'docs/PROVENANCE.md'];

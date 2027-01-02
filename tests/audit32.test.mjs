@@ -11,7 +11,7 @@ import { audit, names, readArchive } from '../scripts/audit32.mts';
 
 const { files } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const root = { version: '1.2.3', files };
-const full = 'sizuste-ephemeris';
+const full = 'sizuste';
 const core = full + '-core';
 const stars = 'sizuste-data-stars';
 const motion = 'sizuste-data-motion';
@@ -28,7 +28,7 @@ function fixture() {
 				: name === full
 					? ['motion', 'orbits', 'sky', 'stars', 'minor'].flatMap((g) => packs[g])
 					: packs[name.slice('sizuste-data-'.length)];
-		const paths = [...common, ...(name.startsWith(full) ? code : []), ...data.map((f) => 'data/' + f)];
+		const paths = [...common, ...(name === full || name === core ? code : []), ...data.map((f) => 'data/' + f)];
 		archives[name] = {
 			bytes: 10,
 			sha256: 'a'.repeat(64),
@@ -72,7 +72,7 @@ const cases = {
 	'filename traversal': [(r) => (r.manifest[0].filename = '../x.tgz'), /filename is/],
 	'wrong size': [(r) => r.manifest[0].bytes++, /size mismatch/],
 	'wrong digest': [(r) => (r.manifest[0].sha256 = 'b'.repeat(64)), /sha256 mismatch/],
-	'unreadable archive': [(r) => delete r.archives[full], /^sizuste-ephemeris: /],
+	'unreadable archive': [(r) => delete r.archives[full], /^sizuste: /],
 	'wrong name': [(r) => (r.archives[core].pkg.name = full), /package name is/],
 	'wrong version': [(r) => (r.archives[core].pkg.version = '1.2.4'), /version is/],
 	'full license': [(r) => (r.archives[full].pkg.license = 'GPL-3.0-only'), /license is/],

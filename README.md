@@ -5,15 +5,34 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-32-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.90 ms** in desktop Chrome and 2,000 full charts took **82.95 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-33-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.95 ms** in desktop Chrome and 2,000 full charts took **81.35 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
-[npm packaging guide](docs/NPM.md) · Packages are in offline testing. Registry publication is pending.
+[npm packaging guide](docs/NPM.md) · [Data notices](NOTICE.md)
 
 ## Quick start
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-ephemeris-0.32.0.tgz`. Import from `sizuste-ephemeris` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-ephemeris**. Use Node 24 or newer with ESM. Choose one engine and keep optional packs on the same version.
+
+| Package | Packed size | Use |
+| --- | ---: | --- |
+| `sizuste` | 18.45 MB | Standard data for charts, planets, stars, events and orbits |
+| `sizuste-core` | 1.68 MB | Western and Vedic charts with optional calculations loaded separately |
+
+Once [version 0.33.0 is available on npm](https://www.npmjs.com/package/sizuste/v/0.33.0), install the standard package with `npm install --save-exact sizuste@0.33.0`. For just charts, install `sizuste-core@0.33.0` and change the import below to `sizuste-core`.
+
+```js
+import { buildChart } from 'sizuste';
+
+const chart = buildChart({
+  jdUT: 2451545, lat: 37, lon: -33, timeKnown: true,
+  settings: { houseSystem: 'placidus', zodiac: 'tropical', node: 'true' }
+});
+console.log(chart.cusps.length); // 12
+```
+
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.33.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### From source
 
@@ -90,6 +109,17 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 33 chart results
+
+The npm rename leaves the numerical engine and data unchanged. [Fresh Chrome results](benchmarks/browser33.json) show Sizuste / Swiss WASM medians in milliseconds for 30 fresh contexts per engine per profile. Cold includes the first chart. Each warm batch contains 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.95 / 44.90 | 81.35 / 186.15 | 51.40 / 127.40 |
+| 4× CPU slowdown | 49.25 / 85.40 | 351.55 / 827.10 | 224.95 / 570.70 |
+
+The paged browser chart uses **1,401,467 / 2,089,987 Brotli bytes**. Median longitude error across 7,395 held-out JPL positions remains **0.00242″ / 0.10835″** using the recorded Swiss reference. These figures exclude optional packs and measure the browser build separately from npm archive sizes.
 
 ## Phase 32 npm preparation
 
@@ -373,13 +403,13 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.32.0.tgz ./sizuste-data-motion-0.32.0.tgz
+npm install --offline ./sizuste-core-0.33.0.tgz ./sizuste-data-motion-0.33.0.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
-| sizuste-ephemeris | 18.4 | Standard tables, excluding minor26 and the extended date packs |
-| sizuste-ephemeris-core | 1.70 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste | 18.45 | Standard tables, excluding minor26 and the extended date packs |
+| sizuste-core | 1.68 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.32 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.80 | Heliocentric vectors |
 | sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
@@ -404,7 +434,7 @@ The core package resolves external tables on demand and verifies each against th
 The runtime is written in strict TypeScript under [engine](engine) and [src/lib](src/lib). The published ES modules retain their existing paths. Both JavaScript and TypeScript consumers can use the prebuilt package without installing a compiler. Declarations ship beside the modules, including the browser entry. Development benchmarks still use Node scripts and the offline data generators use Python.
 
 ```ts
-import { localOccultationUT, timedGauquelinUT, type Site } from 'sizuste-ephemeris';
+import { localOccultationUT, timedGauquelinUT, type Site } from 'sizuste';
 
 const site: Site = { lat: 30, lon: -120 };
 const event = localOccultationUT(2460505.5, site, 'Spica');
@@ -463,7 +493,7 @@ node scripts/migration-check.mjs
 [NatalView PR #130](https://github.com/sandroguras/natalview/pull/130) introduced Phase 20. Phase 21 adds global and local lunar circumstances, plus an optional mass convention for matching JPL Horizons.
 
 ```js
-import { lunarContactsTT, localLunarEclipseUT, orbitalElementsTT, julianTT } from 'sizuste-ephemeris';
+import { lunarContactsTT, localLunarEclipseUT, orbitalElementsTT, julianTT } from 'sizuste';
 
 const ut = 2459891.96;
 const eclipse = lunarContactsTT(julianTT(ut));
@@ -595,7 +625,7 @@ python3 scripts/direct-contacts.py
 import {
   julianTT, housesUT, gauquelinUT, orbitalElementsTT, magnitudeTT,
   localEclipseUT, localStarOccultationUT, heliacalUT
-} from 'sizuste-ephemeris';
+} from 'sizuste';
 
 const site = { lat: 32.78, lon: -96.8, height: 0 };
 const ut = 2460409.25;
@@ -667,7 +697,7 @@ import {
   julianTT, siderealTimeUT, equationOfTime, meanToApparent, apparentToMean,
   rotateSky, toHorizon, fromHorizon, atmosphere, phenomenaTT,
   nextLongitudeTT, nextMoonNodeTT, nextLunarApsisTT, heliocentricCrossingTT
-} from 'sizuste-ephemeris';
+} from 'sizuste';
 
 const ut = 2460310.5, lon = 44.8, lat = 41.7;
 const tt = julianTT(ut);
@@ -689,7 +719,7 @@ const venus = heliocentricCrossingTT(tt, 3, 90);
 ```
 
 - Sidereal time is an apparent angle in degrees, Greenwich by default. The equation of time is apparent minus mean solar time in **seconds**. Local time conversions take Julian dates and longitude in degrees east. Supply UT1 for Earth rotation. The existing TT approximation and civil-time uncertainties still apply.
-- The browser export `sizuste-ephemeris/sky` provides the coordinate and atmosphere functions without tables. Positive rotation takes equatorial to ecliptic coordinates. A three-value position can include three more values for its rates at fixed obliquity. Longitude is undefined at a rotated pole. Horizon azimuth runs north through east. The horizon transformation alone adds neither parallax nor refraction.
+- The browser export `sizuste/sky` provides the coordinate and atmosphere functions without tables. Positive rotation takes equatorial to ecliptic coordinates. A three-value position can include three more values for its rates at fixed obliquity. Longitude is undefined at a rotated pole. Horizon azimuth runs north through east. The horizon transformation alone adds neither parallax nor refraction.
 - The dry spherical atmosphere takes station pressure in hPa, temperature in °C, height in metres and optional lapse in K/m. `bending` and `geometric` take apparent altitudes of 0–90°. `apparent` inverts the model and returns null below its visible range. Real near-horizon bending depends on local weather. This helper leaves existing rise/set defaults unchanged.
 - `phenomenaTT` returns apparent elongation, phase angle, illuminated fraction and angular diameter for IDs 1–9. It uses apparent center directions, distances and mean spherical radii. Ring brightness, magnitudes and retarded illumination are outside this calculation.
 - `nextLongitudeTT` searches for the next geocentric Sun (0) or Moon (1) crossing. Heliocentric crossings use geometric longitude for 2–9 and Earth (14), with an optional fourth argument of −1 for previous. Both return a TT Julian date. A lunar node has `jdTT`, `lon` and `ascending`. A lunar apsis has `jdTT`, `kind` and `distance` at an extremum of apparent range. Searches return null at the ephemeris boundary when no event is found.
@@ -738,7 +768,7 @@ The paged build transfers about 91 KB more than the historical compact benchmark
 
 ```js
 import { julianTT, housesUT, ayanamshaTT, siderealPositionTT,
-  panchangaTT, panchangaDay, panchangaTransitions } from 'sizuste-ephemeris';
+  panchangaTT, panchangaDay, panchangaTransitions } from 'sizuste';
 
 const ut = 2460310.5;
 const tt = julianTT(ut);
@@ -756,7 +786,7 @@ const changes = panchangaTransitions(tt, tt + 1);
 - Our P03 convention advances a mean origin by general precession in longitude and adds IAU 2006/2000A nutation. At JD 2435553.5 TT the true offsets are 23°15′00.658″ for `lahiri` and 23°15′ for `icrc`. Mean anchors are 24°02′31.36″ at B1950 for `fagan-bradley`, 22.363889° at JD 2415020.5 for `krishnamurti`, and zero at the named epoch for `j2000` and `b1950`. These are scalar longitude shifts. `true-chitra` instead keeps apparent Spica at 180°. See [conventions and variants](https://www.astro.com/swisseph/swisseph.htm).
 - `panchangaTT` returns one-based tithi (1–30), karana (1–60) with name, nakshatra (1–27), pada (1–4), yoga (1–27) and paksha. `panchangaTransitions(startTT, endTT, mode)` returns tithi, karana, nakshatra and yoga boundaries, ordered by TT, with the incoming index. Searches include the start and exclude the end. Both endpoints must fall in 1900–2100.
 - `panchangaDay(localMidnightJD, utcOffsetHours, site, mode)` takes the civil date expressed as a midnight JD ending in .5 before applying the fixed offset. It samples at geometric sunrise (topocentric Sun center, zero refraction), with Sunday = 0 for vara. No rise returns null. This implementation covers astronomical limbs. Regional sunrise rules, DST changes within the day, festivals and intercalary month rules are outside this API. See the [Indian national panchang](https://packolkata.imd.gov.in/panchang/en/explanation).
-- Node reads the **881,172-byte** orientation table on the first precision call. Planetary states and Spica load their own tables on demand. For a browser bundler, use `createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horizonEvents })` from `sizuste-ephemeris/sidereal` with orientation bytes and the callbacks needed by the selected methods. The standalone chart retains its compact orientation model. Its JS grew by 737 raw bytes and its natal data is unchanged.
+- Node reads the **881,172-byte** orientation table on the first precision call. Planetary states and Spica load their own tables on demand. For a browser bundler, use `createSidereal(bytes, { positionTT, julianTT, fixedStarTT, horizonEvents })` from `sizuste/sidereal` with orientation bytes and the callbacks needed by the selected methods. The standalone chart retains its compact orientation model. Its JS grew by 737 raw bytes and its natal data is unchanged.
 
 ### Phase 17 comparison
 
@@ -782,7 +812,7 @@ After `npm ci`, run `node scripts/indic-check.mjs` against the committed fixture
 ## Fixed stars, proper motion and minor planets
 
 ```js
-import { starCatalog, propagateStar, fixedStarTT, findStarOccultations, asteroidTT } from 'sizuste-ephemeris';
+import { starCatalog, propagateStar, fixedStarTT, findStarOccultations, asteroidTT } from 'sizuste';
 
 const sirius = starCatalog().HYG32263;
 const mean = propagateStar(sirius, 2460310.5);
@@ -798,7 +828,7 @@ Use TT Julian days from 2415020.5 inclusive to 2488434.5 exclusive. The 1,784-en
 - `findStarOccultations(keyOrRow, startTT, endTT)` finds global lunar occultations of a point source, including the start and excluding the end. Results include maximum `jdTT`, signed `gamma`, `beginTT` and `endTT`. A frame correction aligns the star with the lunar model. Contacts use a spherical 1,737.4 km Moon and projected WGS84 Earth. Local visibility, lunar terrain, binaries and finite stellar diameters are outside this model.
 - `asteroidTT(jdTT, number)` uses numbered minor planets in a separate namespace. It returns apparent RA, declination, ecliptic longitude, latitude and distance in AU. Supported numbers are **5 Astraea, 6 Hebe, 7 Iris, 10 Hygiea, 16 Psyche and 433 Eros** plus **8 Flora, 9 Metis, 11 Parthenope, 12 Victoria, 15 Eunomia, 19 Fortuna, 29 Amphitrite and 52 Europa** with the Phase 26 extension.
 
-The optional data adds 9,936,759 bytes to a complete installation. Node loads the catalog (95,835 bytes), stellar frame (4,699,584 bytes) and individual asteroid files (734,480 bytes each, Eros 1,468,940) on demand. Browser callers can pass Uint8Array data to `stellarModel(bytes)` and `asteroidModel(id, bytes)` from `sizuste-ephemeris/stellar`. The standalone natal chart bundle remains unchanged.
+The optional data adds 9,936,759 bytes to a complete installation. Node loads the catalog (95,835 bytes), stellar frame (4,699,584 bytes) and individual asteroid files (734,480 bytes each, Eros 1,468,940) on demand. Browser callers can pass Uint8Array data to `stellarModel(bytes)` and `asteroidModel(id, bytes)` from `sizuste/stellar`. The standalone natal chart bundle remains unchanged.
 
 ### Phase 16 comparison
 
@@ -822,7 +852,7 @@ These comparisons measure numerical agreement. Sizuste shares ERFA rotation mode
 ## Conjunctions and occultations
 
 ```js
-import { findConjunctions, findOccultations, findMutualOccultations } from 'sizuste-ephemeris';
+import { findConjunctions, findOccultations, findMutualOccultations } from 'sizuste';
 
 const start = 2458849.5, end = 2462502.5; // 2020–2029 TT
 const jupiterSaturn = findConjunctions(5, 6, start, end);
@@ -830,7 +860,7 @@ const moonOverMars = findOccultations(4, start, end);
 const venusOverJupiter = findMutualOccultations(3, 5, 2475611, 2475613);
 ```
 
-All three functions return time-ordered events with a `jdTT` in the half-open interval [start, end). Pass **Terrestrial Time** Julian days in 2415020.5–2488434.5. Contacts may extend beyond the requested interval. Browser callers can import the equivalent `searchConjunctions`, `searchOccultations` and `searchMutualOccultations` from `sizuste-ephemeris/events` with a compatible `positionTT` callback as the first argument. The functions reuse the existing motion data.
+All three functions return time-ordered events with a `jdTT` in the half-open interval [start, end). Pass **Terrestrial Time** Julian days in 2415020.5–2488434.5. Contacts may extend beyond the requested interval. Browser callers can import the equivalent `searchConjunctions`, `searchOccultations` and `searchMutualOccultations` from `sizuste/events` with a compatible `positionTT` callback as the first argument. The functions reuse the existing motion data.
 
 - **Conjunctions** use equal apparent geocentric ecliptic longitude of date, for two distinct IDs 0–9. The result includes longitude, center separation in degrees and signed relative longitude speed in degrees/day. Splitting a bracket at relative stations preserves paired crossings during retrograde motion. Closest approach and equal right ascension can occur at different times.
 - **Lunar occultations** use the Moon in front of a planet (2–9). Maximum minimizes the distance of the planet–Moon axis from Earth's center. The result includes signed `gamma` in Earth radii, `type` (total or partial at maximum) and approximate global first and last contact (`beginTT`, `endTT`). A projected WGS84 limb and spherical bodies approximate visibility anywhere on Earth. No observer-specific visibility, daylight, terrain, lunar mountains or rings are modeled.
@@ -868,13 +898,13 @@ node scripts/events-check.mjs
 ## Global eclipses
 
 ```js
-import { findEclipses } from 'sizuste-ephemeris';
+import { findEclipses } from 'sizuste';
 
 const events = findEclipses(2460310.5, 2460676.5); // calendar year 2024 in TT
 const solar = findEclipses(2460310.5, 2460676.5, 'solar');
 ```
 
-`findEclipses(startTT, endTT, kind = 'both')` searches from 1900 through 2100. Both arguments are Julian days in **Terrestrial Time** (2415020.5 ≤ start < end ≤ 2488434.5). The start is inclusive and the end exclusive. Browser users can pass a compatible state function to `searchEclipses(positionTT, startTT, endTT, kind)` from `sizuste-ephemeris/eclipses`.
+`findEclipses(startTT, endTT, kind = 'both')` searches from 1900 through 2100. Both arguments are Julian days in **Terrestrial Time** (2415020.5 ≤ start < end ≤ 2488434.5). The start is inclusive and the end exclusive. Browser users can pass a compatible state function to `searchEclipses(positionTT, startTT, endTT, kind)` from `sizuste/eclipses`.
 
 Each result has `kind` (solar or lunar), `type`, `jdTT` at greatest eclipse and `gamma`, the signed axis offset in equatorial Earth radii, positive north. Solar types are partial, total, annular and hybrid. Lunar types are penumbral, partial and total. These predictions describe global events. Local visibility, path maps and contact times are outside this API.
 
@@ -901,7 +931,7 @@ Median warm searches over the full interval took **27.24 vs 283.22 ms** for sola
 ## Observer positions and events
 
 ```js
-import { skyFrame, horizontalPosition, horizonEvents } from 'sizuste-ephemeris';
+import { skyFrame, horizontalPosition, horizonEvents } from 'sizuste';
 
 const site = { lat: 51.5, lon: 0, height: 0 };
 const midnight = 2451544.5; // 2000-01-01 00:00 UT
@@ -919,7 +949,7 @@ const mars = horizonEvents(midnight, midnight + 1, 4, site, {
 - Solar searches also report civil, nautical and astronomical dawn and dusk at geometric center altitudes of −6°, −12° and −18° ([USNO definitions](https://aa.usno.navy.mil/faq/RST_defs)). Set `twilight: false` to omit them.
 - Rise and set use a level horizon, fixed 34′ refraction and the upper limb for Sun and Moon or center for planets. Override `horizon` and `refraction` in degrees and select `upper`, `center` or `lower` for `limb`. Height affects parallax. Apply horizon dip or local obstructions separately. Weather, diurnal aberration and measured Earth rotation corrections are omitted. Grazing contacts without a crossing may be absent.
 
-The Node API loads the existing motion tables on demand. Browser clients can pass an initialized `skyFrame` and an equatorial-capable `positionTT` to `createObserver` from `sizuste-ephemeris/observer`.
+The Node API loads the existing motion tables on demand. Browser clients can pass an initialized `skyFrame` and an equatorial-capable `positionTT` to `createObserver` from `sizuste/observer`.
 
 ### Observer validation
 

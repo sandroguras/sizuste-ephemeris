@@ -1,11 +1,11 @@
 # npm release guide
 
-Phase 32 prepares local archives. GitHub tags and npm versions are separate. There is no registry write in CI. The repository root is private to npm so that an unprepared checkout cannot be published by accident.
+Phase 33 uses `sizuste` and `sizuste-core`. Repository URLs retain the original name. GitHub tags and npm versions are separate. There is no registry write in CI. The repository root is private to npm so that an unprepared checkout cannot be published by accident.
 
 ## Choose a layout
 
-- Use `sizuste-ephemeris-core` for Western and Vedic chart calculations. Add individual packs only for the other calculations you use.
-- Use `sizuste-ephemeris` for the standard data including motion, orbits, sky, stars and minor. Extended dates and minor26 remain separate.
+- Use `sizuste-core` for Western and Vedic chart calculations. Add individual packs only for the other calculations you use.
+- Use `sizuste` for the standard data including motion, orbits, sky, stars and minor. Extended dates and minor26 remain separate.
 - Install one engine. Match every pack to its exact version. Use Node 24 ESM and the explicit browser subpath for browser integrations. The browser needs the matching metadata and binary as shown in the repository README.
 
 ## Rehearse from a clean checkout
@@ -24,9 +24,15 @@ The manifest in .cache/release/manifest.json lists the exact filenames, versions
 For an isolated trial copy the desired files to a new project and install by relative path. For example, from a directory containing the candidate core and lunar node archives:
 
 ```sh
-npm install --offline --ignore-scripts ./sizuste-ephemeris-core-0.32.0.tgz ./sizuste-data-nodes31-0.32.0.tgz
-node --input-type=module -e "import { extendedNodeTT } from 'sizuste-ephemeris-core'; console.log(extendedNodeTT(2400000))"
+npm install --offline --ignore-scripts ./sizuste-core-0.33.0.tgz ./sizuste-data-nodes31-0.33.0.tgz
+node --input-type=module -e "import { extendedNodeTT } from 'sizuste-core'; console.log(extendedNodeTT(2400000))"
 ```
+
+## Verify a release
+
+Run `npm run registry:check` after the dry run. This reads public npm metadata and compares it with the audited archives. A missing name is only a point-in-time observation. Stop for any ownership or integrity conflict. Keep the exact archives and manifest together through publication.
+
+After publication run `npm run registry:verify` against that same directory. It checks the expected distribution tag and tests registry installations from a clean consumer project. Keep these network checks separate from pull request CI.
 
 ## Before the first registry release
 
