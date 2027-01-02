@@ -94,6 +94,24 @@ export declare function preciseLongitudeTT(jdTT: number, id: number): {
     lon: number;
     speed: number;
 };
+import { createEarlyHouses } from './early53.mjs';
+/** Sun (0) to Pluto (9) for 1600-01-01 to 1800-02-01, refined near the Sun. */
+export declare function earlyLongitudeTT(jdTT: number, id: number): {
+    lon: number;
+    speed: number;
+};
+export declare function earlyNodeTT(jdTT: number, kind?: 'true' | 'mean'): {
+    lon: number;
+    speed: number;
+};
+export declare function earlyHousesUT(...args: Parameters<ReturnType<typeof createEarlyHouses>>): {
+    asc: number;
+    mc: number;
+    vertex: number;
+    cusps: number[];
+    systemUsed: string;
+};
+export declare function earlyStationsTT(id: number, startTT: number, endTT: number): import("./extended-stations.mjs").ExtendedStation[];
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
 export declare function historicalLongitudeTT(jdTT: number, id: number): {
     lon: number;
@@ -469,9 +487,9 @@ export declare function extendedNodeTT(jdTT: number, kind?: 'true' | 'mean'): {
 };
 export { extendedChartWithAspectsUT, type ExtendedChartOptions, extendedChartUT, type ExtendedChart, type ExtendedChartBody } from './extended-chart.mjs';
 import { type UnifiedChart, type UnifiedChartInput } from './unified-assembly.mjs';
-export { chartPeriod, UnifiedChartError, type ChartPeriod, type ExtendedHouseSystem, type UnifiedChart, type UnifiedChartErrorCode, type UnifiedChartInput, type UnifiedChartSettings, type UnifiedHouseSystem } from './unified-assembly.mjs';
+export { chartCoverage, chartPeriod, UnifiedChartError, type ChartCoverage, type ChartPeriod, type ExtendedHouseSystem, type UnifiedChart, type UnifiedChartErrorCode, type UnifiedChartInput, type UnifiedChartSettings, type UnifiedHouseSystem } from './unified-assembly.mjs';
 /**
- * One chart call for 1800-02-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
+ * One chart call for 1600-01-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
  * result of buildChart. Other dates need `deltaTSeconds` and read their optional tables on demand.
  *
  * @throws UnifiedChartError for invalid input, before any optional table is read.

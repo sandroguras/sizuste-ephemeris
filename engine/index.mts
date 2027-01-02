@@ -142,6 +142,27 @@ let preciseModel: ReturnType<typeof createSolarWindow> | undefined;
 export function preciseLongitudeTT(jdTT: number, id: number) {
 	return (preciseModel ??= createSolarWindow(read('windows30.bin'), dailyLongitudeTT))(jdTT, id);
 }
+import { createEarlyHouses, createEarlyLongitudes, createEarlyNodes } from './early53.mjs';
+let earlyModel: ReturnType<typeof createSolarWindow> | undefined;
+let earlyNodes: ReturnType<typeof createEarlyNodes> | undefined;
+let earlyHouses: ReturnType<typeof createEarlyHouses> | undefined;
+/** Sun (0) to Pluto (9) for 1600-01-01 to 1800-02-01, refined near the Sun. */
+export function earlyLongitudeTT(jdTT: number, id: number) {
+	return (earlyModel ??= createSolarWindow(
+		read('early-windows53.bin'),
+		createEarlyLongitudes(read('early-longitude53.bin'))
+	))(jdTT, id);
+}
+export function earlyNodeTT(jdTT: number, kind: 'true' | 'mean' = 'true') {
+	return (earlyNodes ??= createEarlyNodes(read('early-nodes53.bin')))(jdTT, kind);
+}
+export function earlyHousesUT(...args: Parameters<ReturnType<typeof createEarlyHouses>>) {
+	return (earlyHouses ??= createEarlyHouses(read('early-rotation53.bin')))(...args);
+}
+export function earlyStationsTT(id: number, startTT: number, endTT: number) {
+	if (startTT < 2305447.5 || endTT > 2378527.5) throw RangeError('Unsupported early interval');
+	return extendedStations(earlyLongitudeTT, id, startTT, endTT);
+}
 let historicalModel: ReturnType<typeof createHistory> | undefined;
 /** Optional historical longitude and daily rate. This does not extend positionTT. */
 export function historicalLongitudeTT(jdTT: number, id: number) {
@@ -510,8 +531,10 @@ import {
 	type UnifiedChartInput
 } from './unified-assembly.mjs';
 export {
+	chartCoverage,
 	chartPeriod,
 	UnifiedChartError,
+	type ChartCoverage,
 	type ChartPeriod,
 	type ExtendedHouseSystem,
 	type UnifiedChart,
@@ -521,7 +544,7 @@ export {
 	type UnifiedHouseSystem
 } from './unified-assembly.mjs';
 /**
- * One chart call for 1800-02-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
+ * One chart call for 1600-01-01 to 2199-01-01, end excluded. Dates from 1900 to 2100 give the
  * result of buildChart. Other dates need `deltaTSeconds` and read their optional tables on demand.
  *
  * @throws UnifiedChartError for invalid input, before any optional table is read.
@@ -529,6 +552,13 @@ export {
 export function buildUnifiedChart(input: UnifiedChartInput): UnifiedChart {
 	const request = prepareChart(input);
 	if (request.period === 'standard') return standardChart(request, { buildChart, skyFrame });
+	if (request.period === 'early')
+		return extendedChart(request, {
+			luminary: earlyLongitudeTT,
+			planet: earlyLongitudeTT,
+			node: earlyNodeTT,
+			houses: earlyHousesUT
+		});
 	const past = request.period === 'historical';
 	return extendedChart(request, {
 		luminary: past ? historicalLongitudeTT : futureLongitudeTT,

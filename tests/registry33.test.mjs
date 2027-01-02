@@ -69,8 +69,8 @@ async function check(reply, verify, change = () => {}) {
 	return { ...(await run(release.manifest, root, (f) => release.archives[f], lookup, now, verify)), calls };
 }
 
-test('derives the 16 package names', () => {
-	assert.equal(names.length, 16);
+test('derives the 17 package names', () => {
+	assert.equal(names.length, 17);
 	assert.deepEqual(names, audited);
 	assert.deepEqual(packageNames('sizuste').slice(0, 2), ['sizuste', 'sizuste-core']);
 });
@@ -97,11 +97,11 @@ test('run separates placeholders, retry candidates and collisions', async () => 
 		states.slice(0, 3).map((s) => s.state),
 		['placeholder', 'retry-candidate', 'new']
 	);
-	assert.equal(states.length, 15);
+	assert.equal(states.length, 16);
 	assert.deepEqual(errors, [`${names[2]}: name is taken without ${version}, found 9.9.9`]);
 	const verified = await check(reply, true);
 	assert.deepEqual(verified.states, []);
-	assert.equal(verified.errors.length, 16);
+	assert.equal(verified.errors.length, 17);
 });
 
 test('verify needs every package', async () => {
@@ -116,7 +116,7 @@ test('a network error fails only its package but fails the run', async () => {
 		return missing;
 	}, false);
 	assert.deepEqual(result.errors, [names[0] + ': offline']);
-	assert.equal(result.states.length, 15);
+	assert.equal(result.states.length, 16);
 });
 
 for (const [label, change] of Object.entries({

@@ -721,4 +721,14 @@ The comparison with separate houses found an error in the first version. It samp
 - From 2005 the values are 180 days apart, so the seasonal variation of a few hundredths of a second is left out. Use `julianTT` within 1900–2100.
 - Years are Julian years from 2000. NASA counts from the middle of each month, so results can differ by up to about 2 s at −1999 and much less later.
 - Ancient ΔT should match the lunar ephemeris it is used with. No tidal acceleration for DE440 was found in its paper, so none is built in. A change of 0.1″/cy² moves ΔT by 55 s at −500.
-- Sizuste has no orientation table before 1800-02-01. The widths quoted for earlier years use mean Earth rotation and a fixed obliquity of 23.6°, which is enough for widths but not for positions.
+- Phase 52 had no orientation table before 1800-02-01. The widths quoted for earlier years use mean Earth rotation and a fixed obliquity of 23.6°, which is enough for widths but not for positions.
+
+## Phase 53
+
+The early53 pack covers JD 2305447.5 to 2378527.5, end excluded. It is computed with ERFA from JPL DE440, the DE441 Moon and JPL satellite kernels for planet centers. Horizons only checks it. The [full evidence](https://github.com/sandroguras/sizuste-ephemeris/blob/main/benchmarks/history53.md) has kernels, accuracy, extrapolation tests and commands.
+
+- **The Moon is from DE441**, like Horizons and history28. JPL recommends DE440 for its own span, and the two differ by about 0.2″ in 1600. But DE440 here would make the Moon jump by 0.02″ to 0.03″ on 1800-02-01. With DE441 it moves by less than 0.0001″. Nodes use the DE440 Moon, as in nodes31, and also join without a step.
+- **Precession.** Horizons uses another long-term precession before 1799. The tables keep one formula, which causes most of the differences.
+- **Evidence.** Horizons shares JPL data with the tables, so agreement is not observational accuracy. Some planet centers are extrapolated, and 642 of 2,400 comparisons do not test them.
+- **Two equinoxes.** Houses use IAU 2006 and longitudes IAU 1976/1980, as in the later historical charts. They differ by 1.05″ in 1600 and 0.52″ in 1800.
+- **No minor planets** were computed for these dates, and nothing is substituted.

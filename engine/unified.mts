@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// One asynchronous chart call for 1800-02-01 to 2199-01-01. This entry point runs in browsers:
+// One asynchronous chart call for 1600-01-01 to 2199-01-01. This entry point runs in browsers:
 // it imports no Node module and reads tables only through the loader that the caller supplies.
+import { createEarlyHouses, createEarlyLongitudes, createEarlyNodes } from './early53.mjs';
 import { createFutureHouses } from './future-houses.mjs';
 import { createHistoricalHouses } from './historical-houses.mjs';
 import { createExtendedNodes } from './extended-nodes.mjs';
@@ -17,8 +18,9 @@ import {
 	type UnifiedChartInput
 } from './unified-assembly.mjs';
 
-export { chartPeriod, UnifiedChartError } from './unified-assembly.mjs';
+export { chartCoverage, chartPeriod, UnifiedChartError } from './unified-assembly.mjs';
 export type {
+	ChartCoverage,
 	ChartPeriod,
 	ExtendedHouseSystem,
 	StandardEngine,
@@ -31,8 +33,22 @@ export type {
 
 type LongitudeReader = (jdTT: number, id: number) => { lon: number; speed: number };
 
+/** One decoded copy can serve several periods, so each call names the table to refine. */
+function decodeWindows(bytes: Uint8Array) {
+	let base: LongitudeReader;
+	const refined = createSolarWindow(bytes, (jdTT, id) => base(jdTT, id));
+	return (daily: LongitudeReader, jdTT: number, id: number) => {
+		base = daily;
+		return refined(jdTT, id);
+	};
+}
+
 /** Each table with its decoder. */
 const decoders = {
+	'early-longitude53.bin': createEarlyLongitudes,
+	'early-windows53.bin': decodeWindows,
+	'early-nodes53.bin': createEarlyNodes,
+	'early-rotation53.bin': createEarlyHouses,
 	'history28.bin': createHistory,
 	'past-daily29.bin': (bytes: Uint8Array) => createDaily(bytes, 'past'),
 	'past-minor30.bin': (bytes: Uint8Array) => createExtendedMinor(bytes, 'past'),
@@ -43,15 +59,7 @@ const decoders = {
 	'future-minor30.bin': (bytes: Uint8Array) => createExtendedMinor(bytes, 'future'),
 	'future-nodes31.bin': (bytes: Uint8Array) => createExtendedNodes(bytes, 'future'),
 	'rotation30.bin': createFutureHouses,
-	// One decoded copy serves both periods. Each call names the daily table to refine.
-	'windows30.bin': (bytes: Uint8Array) => {
-		let base: LongitudeReader;
-		const refined = createSolarWindow(bytes, (jdTT, id) => base(jdTT, id));
-		return (daily: LongitudeReader, jdTT: number, id: number) => {
-			base = daily;
-			return refined(jdTT, id);
-		};
-	}
+	'windows30.bin': decodeWindows
 };
 type Decoders = typeof decoders;
 
@@ -59,9 +67,19 @@ type Decoders = typeof decoders;
 export type ChartDataFile = keyof Decoders;
 
 const tables = {
+	early: {
+		// One table holds all ten bodies at the density that the planets need.
+		luminary: 'early-longitude53.bin',
+		daily: 'early-longitude53.bin',
+		windows: 'early-windows53.bin',
+		minor: undefined,
+		node: 'early-nodes53.bin',
+		houses: 'early-rotation53.bin'
+	},
 	historical: {
 		luminary: 'history28.bin',
 		daily: 'past-daily29.bin',
+		windows: 'windows30.bin',
 		minor: 'past-minor30.bin',
 		node: 'past-nodes31.bin',
 		houses: 'orientation29.bin'
@@ -69,6 +87,7 @@ const tables = {
 	future: {
 		luminary: 'future29.bin',
 		daily: 'future-daily29.bin',
+		windows: 'windows30.bin',
 		minor: 'future-minor30.bin',
 		node: 'future-nodes31.bin',
 		houses: 'rotation30.bin'
@@ -77,8 +96,9 @@ const tables = {
 
 function filesFor(request: StandardRequest | ExtendedRequest): ChartDataFile[] {
 	if (request.period === 'standard') return [];
-	const { luminary, daily, minor, node, houses } = tables[request.period];
-	return [luminary, daily, 'windows30.bin', minor, node, ...(request.input.timeKnown ? [houses] : [])];
+	const { luminary, daily, windows, minor, node, houses } = tables[request.period];
+	const files = [luminary, daily, windows, minor, node, request.input.timeKnown ? houses : undefined];
+	return [...new Set(files.filter((file) => file !== undefined))];
 }
 
 export interface UnifiedChartOptions {
@@ -139,8 +159,8 @@ export function createUnifiedChart({ load, standard }: UnifiedChartOptions): Uni
 		const [luminary, daily, windows, minor, node, houses] = await Promise.all([
 			read(names.luminary),
 			read(names.daily),
-			read('windows30.bin'),
-			read(names.minor),
+			read(names.windows),
+			names.minor && read(names.minor),
 			read(names.node),
 			request.input.timeKnown ? read(names.houses) : undefined
 		]);

@@ -1,0 +1,285 @@
+{
+  "unit": "arcsec",
+  "longitudes": {
+    "all": {
+      "n": 2400,
+      "median": 0.001812,
+      "p95": 0.004546,
+      "max": 0.06873
+    },
+    "bodies": {
+      "Sun": {
+        "n": 240,
+        "median": 0.001612,
+        "p95": 0.002164,
+        "max": 0.002304
+      },
+      "Moon": {
+        "n": 240,
+        "median": 0.001783,
+        "p95": 0.003926,
+        "max": 0.0052
+      },
+      "Mercury": {
+        "n": 240,
+        "median": 0.001609,
+        "p95": 0.00294,
+        "max": 0.06873
+      },
+      "Venus": {
+        "n": 240,
+        "median": 0.001635,
+        "p95": 0.002704,
+        "max": 0.003571
+      },
+      "Mars": {
+        "n": 240,
+        "median": 0.001615,
+        "p95": 0.002773,
+        "max": 0.004276
+      },
+      "Jupiter": {
+        "n": 240,
+        "median": 0.001844,
+        "p95": 0.002585,
+        "max": 0.00287
+      },
+      "Saturn": {
+        "n": 240,
+        "median": 0.00205,
+        "p95": 0.003064,
+        "max": 0.003324
+      },
+      "Uranus": {
+        "n": 240,
+        "median": 0.001657,
+        "p95": 0.002237,
+        "max": 0.003737
+      },
+      "Neptune": {
+        "n": 240,
+        "median": 0.001914,
+        "p95": 0.002719,
+        "max": 0.00295
+      },
+      "Pluto": {
+        "n": 240,
+        "median": 0.004432,
+        "p95": 0.01091,
+        "max": 0.01183
+      }
+    },
+    "centuries": {
+      "1600-1699": {
+        "n": 1180,
+        "median": 0.001223,
+        "p95": 0.005518,
+        "max": 0.06873
+      },
+      "1700-1800": {
+        "n": 1220,
+        "median": 0.002102,
+        "p95": 0.004048,
+        "max": 0.0169
+      }
+    },
+    "directCentres": {
+      "n": 1758,
+      "median": 0.001685,
+      "p95": 0.002822,
+      "max": 0.06873
+    },
+    "barycentrePlusShift": {
+      "n": 642,
+      "median": 0.00228,
+      "p95": 0.009899,
+      "max": 0.01183
+    },
+    "from1799": {
+      "n": 100,
+      "median": 0.000123,
+      "p95": 0.000276,
+      "max": 0.0003683
+    },
+    "nearSun": {
+      "outsideDisk": {
+        "n": 701,
+        "median": 0.001936,
+        "p95": 0.00864,
+        "max": 0.2535
+      },
+      "behindDisk": {
+        "n": 19,
+        "median": 0.5531,
+        "p95": 1.084,
+        "max": 1.084
+      }
+    }
+  },
+  "stations": {
+    "census": 3645,
+    "missingOrExtra": 0,
+    "unresolved": 0,
+    "seconds": {
+      "Mercury": {
+        "n": 16,
+        "median": 0.1801,
+        "p95": 0.5135,
+        "max": 0.5135
+      },
+      "Venus": {
+        "n": 16,
+        "median": 0.3288,
+        "p95": 1.324,
+        "max": 1.324
+      },
+      "Mars": {
+        "n": 16,
+        "median": 1.565,
+        "p95": 3.503,
+        "max": 3.503
+      },
+      "Jupiter": {
+        "n": 16,
+        "median": 3.537,
+        "p95": 10.06,
+        "max": 10.06
+      },
+      "Saturn": {
+        "n": 16,
+        "median": 4.129,
+        "p95": 30.39,
+        "max": 30.39
+      },
+      "Uranus": {
+        "n": 16,
+        "median": 13.33,
+        "p95": 50.36,
+        "max": 50.36
+      },
+      "Neptune": {
+        "n": 16,
+        "median": 15.51,
+        "p95": 82.92,
+        "max": 82.92
+      },
+      "Pluto": {
+        "n": 16,
+        "median": 21.9,
+        "p95": 80.99,
+        "max": 80.99
+      }
+    }
+  },
+  "boundaries": {
+    "1800-02-01": {
+      "from": "early",
+      "to": "historical",
+      "deltaTSeconds": 13.69,
+      "step": {
+        "sun": 0,
+        "moon": 0,
+        "mercury": 0,
+        "venus": 0,
+        "mars": 0,
+        "jupiter": 0,
+        "saturn": 0,
+        "uranus": -0.0004,
+        "neptune": -0.0004,
+        "pluto": 0,
+        "node": 0,
+        "fortune": 0,
+        "vertex": -0.0022,
+        "asc": 0,
+        "mc": 0.0005
+      },
+      "rate": {
+        "sun": -0.0076,
+        "moon": -0.0631,
+        "mercury": 0.0095,
+        "venus": 0.0016,
+        "mars": 0.0003,
+        "jupiter": 0.0198,
+        "saturn": 0,
+        "uranus": -0.0004,
+        "neptune": -0.0003,
+        "pluto": 0,
+        "node": 0.0038
+      }
+    },
+    "1900-01-01": {
+      "from": "historical",
+      "to": "standard",
+      "deltaTSeconds": -1.975,
+      "step": {
+        "sun": -0.0183,
+        "moon": -0.0232,
+        "mercury": -0.0202,
+        "venus": -0.0202,
+        "mars": -0.0206,
+        "jupiter": -0.0205,
+        "saturn": -0.02,
+        "uranus": -0.0203,
+        "neptune": -0.0205,
+        "pluto": -0.02,
+        "node": 0.034,
+        "chiron": 0.0054,
+        "fortune": -0.1767,
+        "vertex": -0.4062,
+        "asc": -0.1816,
+        "mc": -0.2304
+      },
+      "rate": {
+        "sun": 0.0029,
+        "moon": 0.0031,
+        "mercury": 0.0005,
+        "venus": 0.0003,
+        "mars": 0,
+        "jupiter": -0.0225,
+        "saturn": 0.0007,
+        "uranus": 0.0013,
+        "neptune": 0,
+        "pluto": 0.0005,
+        "node": -0.0038,
+        "chiron": -0.0014
+      }
+    },
+    "2101-01-01": {
+      "from": "standard",
+      "to": "future",
+      "deltaTSeconds": 69.18,
+      "step": {
+        "sun": -0.0201,
+        "moon": 0.0064,
+        "mercury": 0.0012,
+        "venus": 0.0007,
+        "mars": 0.0007,
+        "jupiter": 0.0003,
+        "saturn": -0.0003,
+        "uranus": 0.0008,
+        "neptune": 0.0004,
+        "pluto": 0.0005,
+        "node": 0.1171,
+        "chiron": -0.0205,
+        "fortune": -0.1394,
+        "vertex": -0.3011,
+        "asc": -0.1128,
+        "mc": -0.1443
+      },
+      "rate": {
+        "sun": -0.0144,
+        "moon": -0.0006,
+        "mercury": 0.0003,
+        "venus": 0.0003,
+        "mars": 0,
+        "jupiter": 0.0204,
+        "saturn": -0.0002,
+        "uranus": -0.0002,
+        "neptune": 0.0003,
+        "pluto": 0.0001,
+        "node": -0.0006,
+        "chiron": -0.0084
+      }
+    }
+  }
+}

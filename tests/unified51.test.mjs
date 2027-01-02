@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // One chart call for 1800-02-01 to 2199-01-01, in Node and through the portable async engine.
+// Dates before 1800-02-01 are in unified53.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -19,7 +20,8 @@ import * as portable from '../unified.mjs';
 import { assembleChart } from '../unified-assembly.mjs';
 import * as standalone from '../data/standalone.mjs';
 
-const first = 2378527.5,
+const begin = 2305447.5,
+	first = 2378527.5,
 	start = 2415020.5,
 	end = 2488434.5,
 	last = 2524228.5;
@@ -65,6 +67,8 @@ const files = {
 
 test('periods are adjacent and half open', () => {
 	const rows = [
+		[begin, 'early'],
+		[first - 1e-6, 'early'],
 		[first, 'historical'],
 		[start - 1e-6, 'historical'],
 		[start, 'standard'],
@@ -73,7 +77,7 @@ test('periods are adjacent and half open', () => {
 		[last - 1e-6, 'future']
 	];
 	for (const [jd, period] of rows) assert.equal(chartPeriod(jd), period, String(jd));
-	for (const jd of [first - 1e-6, last, 0, NaN, Infinity, undefined, '2451545'])
+	for (const jd of [begin - 1e-6, last, 0, NaN, Infinity, undefined, '2451545'])
 		assert.throws(() => chartPeriod(jd), code('UNSUPPORTED_DATE'));
 	// A JavaScript timestamp is not a Julian day.
 	assert.throws(() => chartPeriod(Date.UTC(1850, 0, 1)), code('UNSUPPORTED_DATE'));
@@ -228,21 +232,28 @@ test('the first and last instants work, including angle speeds', () => {
 	assert.ok(buildUnifiedChart(input(start - 1e-6, { deltaTSeconds: -2 })).points.length);
 });
 
-test('UT and TT must lie in the same extended period', () => {
+test('UT and TT must lie in the same extended period, or within a minute of it for unified charts', () => {
 	for (const [jd, deltaTSeconds] of [
 		[first, -1],
 		[start - 1e-6, 20],
 		[end, -1],
 		[last - 1e-6, 20]
-	]) {
-		const request = input(jd, { deltaTSeconds });
-		assert.throws(() => buildUnifiedChart(request), code('UNSUPPORTED_TT'));
+	])
 		assert.throws(() => extendedChartUT(jd, deltaTSeconds, site.lat, site.lon), /Unsupported TT date/);
-	}
+	// The unified chart joins adjacent periods for up to a minute, but never leaves its outer limits.
+	for (const [jd, deltaTSeconds] of [
+		[begin, -1],
+		[first, -61],
+		[first - 1e-6, 61],
+		[start - 1e-6, 61],
+		[end, -61],
+		[last - 1e-6, 20]
+	])
+		assert.throws(() => buildUnifiedChart(input(jd, { deltaTSeconds })), code('UNSUPPORTED_TT'));
 });
 
 const invalid = [
-	['UNSUPPORTED_DATE', input(first - 1)],
+	['UNSUPPORTED_DATE', input(begin - 1)],
 	['UNSUPPORTED_DATE', input(last)],
 	['UNSUPPORTED_DATE', input(NaN)],
 	['DELTA_T_REQUIRED', input(2400000, { deltaTSeconds: undefined })],

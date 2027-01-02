@@ -18,7 +18,7 @@ Use Julian days within 1900–2100 unless a function names another range. UT den
 | Goal | Entry points and conventions |
 | --- | --- |
 | Chart | Pass a UT chart input to `buildChart` or `buildVedicChart`. For a single point or house set use `bodyPosition` or `houseData`. See [chart options and polar behavior](../README.md#api). |
-| Chart from 1800 to 2198 | Pass a chart input to `buildUnifiedChart`, with ΔT outside 1900–2100. Browsers use `sizuste/unified`. See [unified charts](#unified-charts). |
+| Chart from 1600 to 2198 | Pass a chart input to `buildUnifiedChart`, with ΔT outside 1900–2100. Browsers use `sizuste/unified`. See [unified charts](#unified-charts). |
 | Old dates and ΔT | Turn a Julian or Gregorian date into UT1, TT and TDB with `historicalInstant`. Estimate ΔT with `historicalDeltaT` and the spread of houses with `houseUncertainty`. Browsers use `sizuste/chronology`. See [calendars and historical time](#phase-52-calendars-and-historical-time). |
 | Positions | Index `bodies` for `positionTT`. Pass true for equatorial fields. Use `heliocentricTT` for Sun-centered vectors and `orbitalElementsTT` for elements. |
 | Brightness | Use simultaneous geocentric states for `illumination`, or request `magnitudeTT` and `phenomenaTT` by body ID. |
@@ -35,7 +35,7 @@ See the [compatibility matrix](COMPATIBILITY.md) before translating a Swiss call
 
 ## Unified charts
 
-`buildUnifiedChart` takes the input of `buildChart` for any date from 1800-02-01 through 2198-12-31. It returns points, cusps, aspects, elements and modes in the same form for every date, and reads optional tables only when a date needs them. Use `chartPeriod` to find out whether a date needs ΔT. The existing chart functions are unchanged.
+`buildUnifiedChart` takes the input of `buildChart` for any date from 1600-01-01 (Gregorian) through 2198-12-31. It returns points, cusps, aspects, elements and modes in the same form for every date, and reads optional tables only when a date needs them. The existing chart functions are unchanged.
 
 ```ts
 import { buildUnifiedChart, chartPeriod } from 'sizuste'
@@ -51,22 +51,27 @@ const period = chartPeriod(2400000) // 'historical'
 
 | `chartPeriod(jdUT)` | `jdUT`, end excluded | Time scale | Packs |
 | --- | --- | --- | --- |
+| `'early'` | 2305447.5 to 2378527.5 | UT1 and your `deltaTSeconds` | early53 |
 | `'historical'` | 2378527.5 to 2415020.5 | UT1 and your `deltaTSeconds` | history28, rates29, windows30, minor30, nodes31, orientation29 |
 | `'standard'` | 2415020.5 to 2488434.5 | The built-in clock of `buildChart` | none |
 | `'future'` | 2488434.5 to 2524228.5 | UT1 and your `deltaTSeconds` | future29, rates29, windows30, minor30, nodes31, rotation30 |
 
 The orientation29 and rotation30 packs are needed only with `timeKnown: true`.
 
-**Time.** `deltaTSeconds` is TT minus UT1. It is required outside 1900–2100 and has no default. For 1800–1899 you can pass the estimate from [`historicalDeltaT`](#phase-52-calendars-and-historical-time). Sizuste does not predict Earth rotation after 2100. It is rejected within 1900–2100, where the built-in clock would otherwise ignore it. UT1 and TT must fall in the same period. With a positive ΔT, that leaves out the last ΔT seconds before 1900-01-01 and before 2199-01-01.
+**Coverage.** `chartPeriod` names the period of a date. `chartCoverage` lists the periods in order with `start`, `end`, `needsDeltaT`, `zodiacs` and `unavailable`. Use it to set up a form without loading data. The early period has the Sun, Moon, planets and lunar nodes, but **no Chiron, Ceres, Pallas, Juno or Vesta**. Charts leave these out even if the input asks for them, and name them in `unavailable`.
+
+**Time.** `deltaTSeconds` is TT minus UT1. It is required outside 1900–2100 and has no default. Before 1900 you can pass the estimate from [`historicalDeltaT`](#phase-52-calendars-and-historical-time). Sizuste does not predict Earth rotation after 2100. It is rejected within 1900–2100, where the built-in clock would otherwise ignore it.
+
+**Boundaries.** The period follows UT. TT may lie up to 60 seconds inside a neighboring period, so no UT date between 1600 and 2198 is lost. An example is the last 14 seconds of January 1800. Such a chart moves each body from the boundary at its own speed, which is within 0.002″ of the neighboring table. A larger offset, or TT outside 1600–2198, gives `UNSUPPORTED_TT`.
 
 **Result.** The fields of a standard chart, plus:
 
 - `period`
 - `jdTT` and `deltaTSeconds`. From 1900 to 2100 these come from the built-in clock.
-- `unavailable`, the standard bodies this period lacks. It is `['lilith']` outside 1900–2100 and empty within.
+- `unavailable`, the standard bodies this period lacks, as in `chartCoverage`. It is empty within 1900–2100.
 - `input`, a copy of the input.
 
-Outside 1900–2100 the `node` point is the ascending node. Longitudes, speeds and houses equal those of `extendedChartWithAspectsUT`. Aspects use the orbs of `buildChart`, which differ from those of `extendedAspects`. A `house` can be null near the poles even for a known time. Check `houseSystemUsed` there too.
+Outside 1900–2100 the `node` point is the ascending node. From 1800-02-01 on, longitudes, speeds and houses equal those of `extendedChartWithAspectsUT`. Aspects use the orbs of `buildChart`, which differ from those of `extendedAspects`. A `house` can be null near the poles even for a known time. Check `houseSystemUsed` there too.
 
 **Limits outside 1900–2100.** Charts are tropical only, without mean Lilith and without a Vedic chart. The house systems `carter`, `pullen-sd`, `pullen-sr`, `azimuthal`, `krusinski`, `apc`, `sunshine` and `sunshine-makransky` are accepted in addition to the 15 standard ones. Both Sunshine systems need `solarDeclination` in degrees. Within 1900–2100 use `housesUT` for these systems. For minor aspects, 36 Gauquelin sectors or longitudes at the solar limb use the functions for that range.
 
@@ -103,7 +108,7 @@ const chart = await charts.build({
 - `load` is called once per file, in parallel. Concurrent charts share a load. A failure passes through unchanged and the next chart tries that file again.
 - `standard` is called once, for the first chart from 1900 to 2100. If the page already uses `sizuste/browser`, return that initialized module.
 
-Serve the `.bin` files from the `data` directory of a Git checkout or from the packs. One period takes about 3.3 MB before compression, and both share `windows30.bin`. The decoders check structure only. Compare the bytes with `data/SHA256SUMS` in your build or loader.
+Serve the `.bin` files from the `data` directory of a Git checkout or from the packs. The early period takes 4.8 MB before compression and the two later ones about 3.3 MB each, sharing `windows30.bin`. The decoders check structure only. Compare the bytes with `data/SHA256SUMS` in your build or loader.
 
 ## Naked-eye visibility
 
@@ -397,7 +402,7 @@ Houses follow UT1, so the result depends on which scale is `known`.
 - `'UT1'` is for a time read from the Sun, the stars or a clock set by them, as in most historical birth records. ΔT then hardly matters for houses. The clock error does, at 0.25° of rotation per minute. ΔT still moves the Moon by about 0.55″ per second.
 - `'TT'` is for a computed time, such as an eclipse peak. An error in ΔT then turns the houses by 15.04″ per second. At −500 that is 1.8° of rotation, and up to 3.1° for the Ascendant at latitude 40°.
 
-The sweep samples every 60 seconds or less and adds samples where an angle turns, jumps or moves unevenly. A change that begins and ends between two samples can still be missed. A jump to the opposite point counts as 180° to both sides. The vertex can do this in the tropics and the Ascendant on the polar circles. An interval of more than half a day either way throws a RangeError. So does a date the houses function does not support. **Sizuste has houses only from 1800-02-01 to 2198-12-31.** For earlier dates supply a houses function from another source.
+The sweep samples every 60 seconds or less and adds samples where an angle turns, jumps or moves unevenly. A change that begins and ends between two samples can still be missed. A jump to the opposite point counts as 180° to both sides. The vertex can do this in the tropics and the Ascendant on the polar circles. An interval of more than half a day either way throws a RangeError. So does a date the houses function does not support. **Sizuste has houses only from 1600-01-01 to 2198-12-31.** Use `earlyHousesUT` before 1800-02-01. For still earlier dates supply a houses function from another source.
 
 ### Historical time in the browser
 
@@ -416,3 +421,27 @@ const range = houseUncertainty((ut, dt) => houses(ut, dt, 59.9, 30.3), {
 ```
 
 Sources, checks and limits are in the [provenance notes](PROVENANCE.md#phase-52).
+
+## Phase 53 dates from 1600
+
+```ts
+import { buildUnifiedChart, earlyStationsTT, historicalInstant } from 'sizuste'
+// 21 March 1685 in the Julian calendar, 20,000 seconds after 0h UT1.
+const t = historicalInstant('julian', 1685, 3, 21, 20000)
+const chart = buildUnifiedChart({
+  jdUT: t.jdUT1, deltaTSeconds: t.deltaTSeconds, lat: 50.98, lon: 10.32, timeKnown: true,
+  settings: { zodiac: 'tropical', houseSystem: 'placidus', node: 'true' }
+})
+const mercury = earlyStationsTT(2, 2336000, 2336365)
+```
+
+Many countries used the Julian calendar for part of this time, so check which one a record uses. ΔT was about 120 ± 40 s in 1600 and 14 ± 6 s in 1800.
+
+The early53 pack also serves these functions from 2305447.5 to 2378527.5, end excluded:
+
+- `earlyLongitudeTT` with (jdTT, id) for the Sun (0) to Pluto (9), already refined near the Sun
+- `earlyNodeTT` with the arguments of `extendedNodeTT`
+- `earlyHousesUT` with the arguments of `historicalHousesUT`. UT1 and TT must both be in range.
+- `earlyStationsTT` with the arguments of `historicalStationsTT`
+
+For your own bytes, `sizuste/history` has `createEarlyLongitudes`, `createEarlyNodes` and `createEarlyHouses`. The raw longitude reader lacks the refinement near the Sun, which `sizuste/unified` applies. Functions for solar contacts and the solar limb still start in 1800. See [sources and accuracy](PROVENANCE.md#phase-53).

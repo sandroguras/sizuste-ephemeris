@@ -5,7 +5,7 @@ Sizuste targets offline chart calculations in TypeScript. Swiss offers a larger 
 | Area | Sizuste | Swiss Ephemeris |
 | --- | --- | --- |
 | Runtime | TypeScript source, compiled ECMAScript modules and a paged browser chart build. No Swiss dependency at runtime. | C library with a C API. We benchmark a WebAssembly build in Chrome. |
-| Time coverage | Standard natal chart range 1900–2100. Some readers extend to 1 February 1800 through 2198. Check the range of each function. | Planetary and lunar files cover roughly 13,000 BCE through 16,997 CE. Individual bodies and backends have their own limits. |
+| Time coverage | Standard natal chart range 1900–2100. Unified charts cover 1600 through 2198, and some readers 1 February 1800 through 2198. Check the range of each function. | Planetary and lunar files cover roughly 13,000 BCE through 16,997 CE. Individual bodies and backends have their own limits. |
 | Data selection | Tasks select specific tables. Optional packs are loaded on demand. | Swiss files, JPL and Moshier are selectable where supported. |
 | Coordinates | Named calculations and result objects. Some conversions require separate calls. | Bit flags select centers, coordinates, effects and velocity options. |
 | Fixed stars | 1,784 catalog entries, 7,293 stored aliases and caller-supplied stars. | Separate fixed-star catalog and naming conventions. Resolve names explicitly when migrating. |
