@@ -93,7 +93,8 @@ test('Uranus velocity is the derivative of its position and matches JPL', () => 
 
 test('integrating the velocity propagates Uranus across one day', () => {
 	// Simpson's rule, stepping toward the middle of the supported range.
-	const n = 16;
+	// Resolve short curvature peaks near the four-day block edges at the same 2 m tolerance.
+	const n = 128;
 	for (const { tt } of rows) {
 		const h = (tt < 2451545 ? 1 : -1) / n;
 		const states = Array.from({ length: n + 1 }, (_, k) => relative(tt + k * h, uranus, 0));

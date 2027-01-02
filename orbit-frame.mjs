@@ -102,7 +102,22 @@ export function fixedOrbits({ start, end }, meta, bytes, series, displacement) {
         }
         const center = meta.centers[id];
         if (center) {
-            const q = displacement(center, tt - 2451545 + delta, 1);
+            const time = tt - 2451545 + delta;
+            const q = displacement(center, time, 1);
+            if (center.block) {
+                // TDB anchor of a complete four-day block. Hold its phase fixed
+                // within the interval and scale d/dx by dx/d(day) = 1/2.
+                const start = 4 * Math.floor((time + 36538.5) / 4) - 36538.5;
+                const x = (time - start) / 2 - 1;
+                const { rate, coeff } = center.block;
+                const c = Math.cos(start * rate), s = Math.sin(start * rate);
+                for (let axis = 0; axis < 3; axis++) {
+                    const a = series(coeff, axis * 16, 16, x);
+                    const b = series(coeff, (axis + 3) * 16, 16, x);
+                    position[axis] += c * a.value + s * b.value;
+                    velocity[axis] += (c * a.slope + s * b.slope) / 2;
+                }
+            }
             position[0] += q.x;
             position[1] += q.y;
             position[2] += q.z;

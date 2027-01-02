@@ -1,11 +1,12 @@
 // JPL Horizons center offsets from each system barycenter, sampled every two hours.
 import { existsSync, writeFileSync } from 'node:fs';
-const body = 7;
+const body = process.argv.includes('--neptune') ? 8 : 7;
+const grid = body === 8 ? 'neptune47' : 'uranus46';
 for (let part = 0; part < 12; part++) {
 	const first = 2415003.5 + part * 6120;
 	const last = Math.min(first + 6120, 2415003.5 + 73440);
 
-	const path = '.cache/lab/uranus46-' + part + '.bin';
+	const path = '.cache/lab/' + grid + '-' + part + '.bin';
 	if (existsSync(path)) continue;
 	const params = new URLSearchParams({
 		format: 'json',

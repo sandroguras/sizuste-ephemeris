@@ -39,14 +39,16 @@ if (satellites) {
 		fs.writeFile('/sweph/sat/' + file, readFileSync('.cache/lab/' + file));
 	}
 }
-const phase = process.argv.includes('--phase46')
-	? 46
-	: process.argv.includes('--phase45')
-		? 45
-		: process.argv.includes('--phase44')
-			? 44
-			: 42;
-const epochs = { 42: 54, 44: 48, 45: 40, 46: 40 }[phase];
+const phase = process.argv.includes('--phase47')
+	? 47
+	: process.argv.includes('--phase46')
+		? 46
+		: process.argv.includes('--phase45')
+			? 45
+			: process.argv.includes('--phase44')
+				? 44
+				: 42;
+const epochs = { 42: 54, 44: 48, 45: 40, 46: 40, 47: 40 }[phase];
 const rows: { tt: number; states: number[][]; pairs: number[][] }[] = JSON.parse(
 	readFileSync(`tests/fixtures/orbits${phase}.json`, 'utf8')
 );

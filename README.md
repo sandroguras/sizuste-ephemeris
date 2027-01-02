@@ -5,9 +5,9 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-46-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **25.90 ms** in desktop Chrome and 2,000 full charts took **82.65 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-47-chart-results) transferred **1.40 MB** with Brotli. Median cold startup took **26.00 ms** in desktop Chrome and 2,000 full charts took **80.65 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
-[Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
+[Website source](https://github.com/sandroguras/sizuste-website) · [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
 [How Sizuste differs from Swiss](docs/SWISS.md) · [npm packaging guide](docs/NPM.md) · [Data notices](NOTICE.md)
 
@@ -20,7 +20,7 @@ The npm name is **sizuste**. The GitHub repository stays **sandroguras/sizuste-e
 | `sizuste` | 18.50 MB | Standard data for charts, planets, stars, events and orbits |
 | `sizuste-core` | 1.73 MB | Western and Vedic charts with optional calculations loaded separately |
 
-Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.46.0.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
+Registry publication is paused. To use a local build with Bun, run `bun pm pack --ignore-scripts --destination /path/to/output` in the checkout using an existing directory. In your project run `bun add /path/to/output/sizuste-0.47.0-rc.1.tgz`. Use the import below in an ESM file. For a staged core archive use `sizuste-core` as the import name.
 
 ```js
 import { buildChart } from 'sizuste';
@@ -32,7 +32,7 @@ const chart = buildChart({
 console.log(chart.cusps.length); // 12
 ```
 
-For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.46.0.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
+For a local npm build use `npm run release:dry-run` after installing development dependencies. In a clean consumer project, install the full archive by path with `npm install --offline /path/to/sizuste-0.47.0-rc.1.tgz`. Import from `sizuste` in that project. The full archive includes the [HYG catalog under CC BY-SA 4.0](data/STARS.md).
 
 ### Bun development
 
@@ -113,6 +113,40 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 47 Neptune and Uranus
+
+Neptune now uses two-hour JPL samples. For Uranus, we found that the largest velocity errors clustered near four-day boundaries. A polynomial correction now resolves that motion. The optional orbital metadata shrank from 50,413 to 47,083 bytes. The binary tracks are unchanged.
+
+[Median errors against JPL Horizons](benchmarks/outer47.json) across 318 dates, including 64 new dates. Positions and velocities are heliocentric. Distances describe two frozen ellipses with independent phases, so these bounds do not predict encounter dates.
+
+| Quantity | v0.46 | Phase 47 |
+| --- | ---: | ---: |
+| Neptune position | 2.97 m | 1.07 m |
+| Neptune velocity | 0.187 mm/s | 0.0336 mm/s |
+| Neptune minimum distance from Earth | 115.24 km | 22.17 km |
+| Neptune maximum distance from Earth | 153.39 km | 28.16 km |
+| Uranus position | 1.60 m | 1.58 m |
+| Uranus velocity | 0.0362 mm/s | 0.0322 mm/s |
+| Uranus minimum distance from Earth | 11.48 km | 8.08 km |
+| Uranus maximum distance from Earth | 10.72 km | 7.97 km |
+
+The worst Uranus minimum and maximum errors fell from **527 to 106 km** and **530 to 98 km**. Neptune's worst maximum error fell from 2,437 to 815 km. Peak position errors increased slightly, from 4.97 to 5.04 m for Uranus and 6.64 to 7.44 m for Neptune.
+
+A separate stress test sampled 24 dates near six four-day boundaries. The worst Uranus maximum-distance error fell from 771 to 90 km. Neptune's median maximum-distance error on this subset rose from 68 to 95 km, although its worst error fell from 1,080 to 319 km. [Method and limitations](docs/PROVENANCE.md#phase-47).
+
+[Matched comparison using Swiss satellite files](benchmarks/centers47.json) across 2,880 directed vectors on 40 new dates. Median position error was 0.00961 vs 425.55 km and median velocity error was 0.0553 vs 1.719 mm/s. With a common solver the median Earth-relative maximum error was 3.80 vs 70.18 km. The fit and reference share JPL inputs. These comparisons depend on the available center corrections.
+
+[Warm Node batches](benchmarks/orbits47.json) in ms for Sizuste / stock Swiss WASM. Grouped vectors took **1.32 / 2.07**, changing epochs **11.74 / 20.02**, Earth-relative bounds **15.36 / 318.68** and solar bounds **0.84 / 0.96**. These batches took longer than in Phase 46 on different epochs.
+
+### Phase 47 chart results
+
+[Chrome medians](benchmarks/browser47.json) in ms for Sizuste / Swiss WASM. Each profile used 30 fresh contexts per engine. Cold includes the first chart. Warm columns cover 2,000 charts. Brotli transfer stayed at 1,401,442 / 2,089,987 bytes.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 26.00 / 41.50 | 80.65 / 186.40 | 50.75 / 126.70 |
+| 4× CPU slowdown | 49.80 / 83.90 | 351.00 / 837.75 | 225.00 / 575.05 |
 
 ## Phase 46 Uranus
 
@@ -805,7 +839,7 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates separate archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-core-0.46.0.tgz ./sizuste-data-motion-0.46.0.tgz
+npm install --offline ./sizuste-core-0.47.0-rc.1.tgz ./sizuste-data-motion-0.47.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
