@@ -3,6 +3,7 @@
 // Run npm run compile first, then node scripts/minor26.mts from the repository root.
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { packMinor, unpackMinor } from '../minor-codec.mjs';
 import { asteroidModel } from '../stellar.mjs';
 
 // JD TT, apparent RA, Dec, distance, range rate, ecliptic longitude, latitude.
@@ -58,7 +59,10 @@ const results = ids.map((id) => {
 	const max = errors[errors.length - 1];
 	console.log({ id, medianMas: errors[133], p95Mas: errors[252], maxMas: max, maxAu: distance });
 	assert(max < 110 && distance < 1e-6, id + ': interpolation disagrees with the off-grid rows');
-	return { id, bytes, checks };
+	const packed = packMinor(bytes);
+	assert(unpackMinor(packed).equals(bytes), id + ': compressed table does not round-trip');
+	console.log({ id, rawBytes: bytes.length, packedBytes: packed.length });
+	return { id, packed, checks };
 });
-for (const { id, bytes } of results) writeFileSync('data/minor-' + id + '.bin', bytes);
+for (const { id, packed } of results) writeFileSync('data/minor-' + id + '.bin', packed);
 writeFileSync('tests/fixtures/minor26.json', JSON.stringify(results.map(({ id, checks }) => [id, checks])) + '\n');

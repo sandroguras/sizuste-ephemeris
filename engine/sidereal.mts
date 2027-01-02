@@ -19,7 +19,10 @@ const anchors: Record<string, [number, number, boolean?]> = {
 	j2000: [2451545, 0],
 	b1950: [2433282.42345905, 0]
 };
+export type SiderealOrigin = string | { epochTT: number; offset: number } | { star: string; longitude: number };
 const starOrigins: Record<string, [string, number]> = {
+	'true-regulus': ['Regulus', 150],
+	'true-antares': ['Antares', 225],
 	'true-chitra': ['Spica', 180],
 	'true-revati': ['Revati', 359 + 50 / 60],
 	'true-pushya': ['Asellus Australis', 106],
@@ -99,8 +102,20 @@ export function createSidereal(
 			value - precession(epoch) - (isTrue ? orientation(epoch)[0] : 0)
 		])
 	);
-	function shift(t: number, mode: string, dpsi: number) {
+	function shift(t: number, mode: SiderealOrigin, dpsi: number) {
 		if (mode === 'tropical') return 0;
+		if (typeof mode !== 'string') {
+			if (!mode || typeof mode !== 'object') throw RangeError('Unknown ayanamsha');
+			if ('star' in mode) {
+				if ('epochTT' in mode || typeof mode.star !== 'string' || !Number.isFinite(mode.longitude))
+					throw RangeError('Invalid stellar anchor');
+				return norm(fixedStarTT(t, mode.star).lon - mode.longitude);
+			}
+			const { epochTT, offset } = mode;
+			if (!Number.isFinite(epochTT) || epochTT < start || epochTT >= end || !Number.isFinite(offset))
+				throw RangeError('Invalid epoch anchor');
+			return norm(offset + precession(t) - precession(epochTT) + dpsi - orientation(epochTT)[0]);
+		}
 		if (typeof mode === 'string' && Object.hasOwn(starOrigins, mode)) {
 			const [star, origin] = starOrigins[mode];
 			return norm(fixedStarTT(t, star).lon - origin);
@@ -108,7 +123,7 @@ export function createSidereal(
 		if (!offsets.has(mode)) throw RangeError('Unknown ayanamsha');
 		return norm(offsets.get(mode)! + precession(t) + dpsi);
 	}
-	function ayanamshaTT(t: number, mode = 'lahiri') {
+	function ayanamshaTT(t: number, mode: SiderealOrigin = 'lahiri') {
 		if (t < start || t >= end) throw RangeError('Unsupported TT date');
 		return shift(t, mode, orientation(t)[0]);
 	}
@@ -133,9 +148,40 @@ export function createSidereal(
 		);
 		return { theta, eps, t, dp };
 	}
-	function housesUT(jd: number, lat: number, lon: number, system = 'placidus', mode = 'tropical') {
+	function housesUT(jd: number, lat: number, lon: number, system = 'placidus', mode: SiderealOrigin = 'tropical') {
 		const { theta, eps, t, dp } = orientationUT(jd, lon);
 		return precisionHouses(theta, lat, system, eps, shift(t, mode, dp));
+	}
+	function housesWithSpeedUT(
+		jd: number,
+		lat: number,
+		lon: number,
+		system = 'placidus',
+		mode: SiderealOrigin = 'tropical'
+	) {
+		// A binary step avoids rounding the interval when adding it to a Julian day.
+		const dt = 1 / 65536;
+		const now = housesUT(jd, lat, lon, system, mode);
+		const before = housesUT(jd - dt, lat, lon, system, mode),
+			after = housesUT(jd + dt, lat, lon, system, mode);
+		function rate(a: number, b: number, c: number) {
+			const left = norm(b - a + 180) - 180,
+				right = norm(c - b + 180) - 180;
+			if (
+				!Number.isFinite(left + right) ||
+				Math.max(Math.abs(left), Math.abs(right)) > 1 ||
+				Math.abs(left - right) > 0.001
+			)
+				return null;
+			return (left + right) / (2 * dt);
+		}
+		return {
+			...now,
+			cuspSpeeds: now.cusps.map((v, i) => rate(before.cusps[i], v, after.cusps[i])),
+			ascSpeed: rate(before.asc, now.asc, after.asc),
+			mcSpeed: rate(before.mc, now.mc, after.mc),
+			vertexSpeed: rate(before.vertex, now.vertex, after.vertex)
+		};
 	}
 	function gauquelinUT(jd: number, body: number | string, site: Site, method = 0) {
 		if (!Number.isFinite(site?.lon)) throw RangeError('Invalid sector site');
@@ -161,7 +207,7 @@ export function createSidereal(
 		}
 		return estimate;
 	}
-	function siderealPositionTT(t: number, id: number, mode = 'lahiri') {
+	function siderealPositionTT(t: number, id: number, mode: SiderealOrigin = 'lahiri') {
 		const p = positionTT(t, id);
 		const a = Math.max(start, t - 0.001),
 			b = Math.min(end - 1e-9, t + 0.001);
@@ -169,11 +215,11 @@ export function createSidereal(
 		const speed = p.speed - rate;
 		return { ...p, lon: norm(p.lon - ayanamshaTT(t, mode)), speed, retrograde: speed < 0 };
 	}
-	function pair(t: number, mode: string): [number, number] {
+	function pair(t: number, mode: SiderealOrigin): [number, number] {
 		const l = ayanamshaTT(t, mode);
 		return [positionTT(t, 0).lon - l, positionTT(t, 1).lon - l];
 	}
-	function panchangaTT(t: number, mode = 'lahiri') {
+	function panchangaTT(t: number, mode: SiderealOrigin = 'lahiri') {
 		const [d, k, n, y] = phases(...pair(t, mode));
 		const i = Math.floor(k);
 		return {
@@ -187,7 +233,12 @@ export function createSidereal(
 			yoga: Math.floor(y) + 1
 		};
 	}
-	function panchangaDay(localMidnightJD: number, utcOffsetHours: number, site: Site, mode = 'lahiri') {
+	function panchangaDay(
+		localMidnightJD: number,
+		utcOffsetHours: number,
+		site: Site,
+		mode: SiderealOrigin = 'lahiri'
+	) {
 		if (
 			!Number.isFinite(localMidnightJD) ||
 			!Number.isInteger(localMidnightJD - 0.5) ||
@@ -214,10 +265,12 @@ export function createSidereal(
 		apparentToMean,
 		siderealTimeUT: (jd: number, lon = 0) => orientationUT(jd, lon).theta,
 		housesUT,
+		housesWithSpeedUT,
 		ayanamshaTT,
 		siderealPositionTT,
 		panchangaTT,
 		panchangaDay,
-		panchangaTransitions: (a: number, b: number, mode = 'lahiri') => transitions((t) => pair(t, mode), a, b)
+		panchangaTransitions: (a: number, b: number, mode: SiderealOrigin = 'lahiri') =>
+			transitions((t) => pair(t, mode), a, b)
 	};
 }

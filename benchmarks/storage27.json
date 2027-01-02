@@ -1,0 +1,13 @@
+{
+  "node": "v24.18.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "stored": 1824111,
+  "original": 5875840,
+  "decodeAndFirstPositionMs": {
+    "count": 160,
+    "median": 2.4325834999999927,
+    "p95": 3.163000000000011,
+    "max": 7.2285420000000045
+  }
+}

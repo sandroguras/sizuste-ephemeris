@@ -76,3 +76,27 @@ const flora = asteroidTT(2451545, 8)
 The offline catalog includes 1,784 entries and 7,293 stored aliases. HYG, HIP, HD and HR numbers, Bayer letters and Flamsteed numbers work where the source supplies a unique match. Catalog names take precedence. Numbered components remain distinct. Use the HYG key to choose between ambiguous entries.
 
 The `stars` pack contains all catalog entries. Asteroid numbers 5, 6, 7, 10, 16 and 433 use the original `minor` pack. The eight additional asteroids (8, 9, 11, 12, 15, 19, 29 and 52) require the separate `sizuste-data-minor26` archive with either npm layout. A repository checkout includes both sets. Each calculation loads only the requested asteroid table.
+
+## Phase 27
+
+```ts
+import { coordinatesTT, timedGauquelinUT } from 'sizuste-ephemeris'
+
+const vector = coordinatesTT(2451545, 4, { form: 'cartesian', velocity: true })
+const angles = coordinatesTT(2451545, 4, { frame: 'equatorial', angle: 'radians' })
+const sector = timedGauquelinUT(2451545, 'Spica', { lat: 42, lon: 44 }, 3)
+```
+
+`coordinatesTT` defaults to apparent geocentric ecliptic longitude and latitude in degrees. Both frames use the equinox of date. Equatorial right ascension is an angle. Distances and Cartesian components use AU. Rates include frame motion and use the chosen units per TT day. Cartesian requests reject angular units.
+
+`timedGauquelinUT` accepts star names, catalog rows and body IDs. Methods 2 and 4 use the geometric horizon for stars. Methods 3 and 5 include fixed refraction. Stars have zero limb radius. If the search cannot bracket the relevant rise and set, the result is `null`.
+
+The Node entry point unpacks the eight new asteroid tables automatically. For direct use of `asteroidModel`, decode MN27 files first with `unpackMinor` from `sizuste-ephemeris/minor-codec`. Original raw tables require no decoding.
+
+### Houses and sidereal origins
+
+`houseName` takes a system identifier and gives an English label for each of the 18 supported identifiers. `housesARMC` takes `(armc, lat, obliquity, system = 'placidus', shift = 0)` in degrees, with local apparent sidereal angle as ARMC and true obliquity. No longitude or time conversion is performed. Placidus and Koch use Porphyry at absolute latitudes of 66.5° and higher. Check `systemUsed`.
+
+`housesWithSpeedUT` takes the same arguments as `housesUT`. It adds `cuspSpeeds`, `ascSpeed`, `mcSpeed` and `vertexSpeed` in degrees per UT day. The central difference needs a margin of 1/65536 day on each side. Rates are individually null for nonfinite differences, one-sided changes exceeding 1° or differences between those changes exceeding 0.001°. Whole-sign cusps have zero speed between jumps.
+
+For `ayanamshaTT`, `siderealPositionTT` and houses, a `SiderealOrigin` may specify `{ epochTT, offset }` in Julian TT days and apparent degrees. Propagation adds the change in P03 precession and nutation in longitude. Alternatively `{ star: 'Spica', longitude: 180 }` fixes a star at a chosen sidereal longitude using its apparent position. Sizuste defines `true-regulus` at 150° and `true-antares` at 225°. These are local conventions with no claim of a matching Swiss mode number.

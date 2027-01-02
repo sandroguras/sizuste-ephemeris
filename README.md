@@ -5,7 +5,7 @@
 
 Sizuste means **precision** in Georgian. This is an offline TypeScript ephemeris for **1900–2100**. It computes planetary and stellar positions, minor planets, retrograde stations, eclipses, occultations, conjunctions, Western natal charts and Vedic charts. The runtime needs no Swiss Ephemeris, WebAssembly, API key or external service.
 
-The [paged browser build](#phase-26-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.00 ms** in desktop Chrome and 2,000 full charts took **77.10 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
+The [paged browser build](#phase-27-chart-results) transferred **1.41 MB** with Brotli. Median cold startup took **25.25 ms** in desktop Chrome and 2,000 full charts took **79.45 ms** after warmup. Across 7,395 held-out positions, median longitude error against JPL Horizons was **0.00242 arcseconds**. [Methods and caveats](#benchmarks) matter, especially for first use on slower devices.
 
 [Quick start](#quick-start) · [Browser](#browser) · [API](#api) · [Benchmarks](#benchmarks) · [NatalView](#natalview-integration) · [Reproduction](#reproduce-the-results) · [License](#license)
 
@@ -82,6 +82,27 @@ Pass **Julian days**. Convert local dates with the correct historical time zone 
 - **Charts** accept `tropical` or `sidereal-lahiri` and `true` or `mean` nodes. The standard chart has 17 points including Chiron, mean Lilith and Fortune. The four optional asteroids bring it to 21. Use `timeKnown: false` for unknown times. See [chart types](src/lib/astro/types.ts) and [Vedic day handling](src/lib/vedic/chart.ts).
 - **Original house systems** include `placidus`, `whole-sign`, `koch`, `equal`, `porphyry`, `regiomontanus` and `campanus`. Placidus and Koch switch to Porphyry at absolute latitudes of 66.5° and above. Exact poles are excluded.
 - **Scope** is a bounded ephemeris. The UTC conversion assumes no new leap seconds beyond its table. Historical time conversion and future civil time are approximate. The compact chart uses a Lahiri precession approximation.
+
+## Phase 27 conventions and storage
+
+[GitHub releases](https://github.com/sandroguras/sizuste-ephemeris/releases) use `v0.<phase>.<patch>` starting with Phase 25. The suffix `-rc.N` identifies review builds. A GitHub tag does not imply an npm publication or a NatalView deployment.
+
+- Supply right ascension of the midheaven and true obliquity to `housesARMC`, or use `housesWithSpeedUT` for cusp rates. All 18 existing systems have names. Choose from 12 named sidereal origins or define an epoch or star anchor.
+- On [9,504 cusps across 11 systems](benchmarks/armc27.json), both engines matched the rounded independent grid to within 0.00000019 arcseconds. This is a tie at fixture precision. Both received identical [ERFA angles](scripts/armc27-reference.py). Run `node scripts/armc27.mts` to repeat the comparison and `node scripts/check27.mts` for storage timings.
+- Use `coordinatesTT` for spherical or Cartesian positions in either frame of date, with optional daily rates. See the [API examples](docs/API.md#phase-27).
+- Pass a star name or catalog row to `timedGauquelinUT` for methods 2–5. Fixed stars are point sources. A missing rise or set yields `null`.
+- Eight optional asteroid files now take **1,824,111 bytes** together, down 69% from 5,875,840. Swiss’s shorter comparison files remain smaller at 1,019,172 bytes. Decoding happens once per requested asteroid in Node. [Decoding and computing the first position](benchmarks/storage27.json) took 2.43 ms median and 3.16 ms p95 across 160 trials with bytes already in memory. [Tests](tests/codec27.test.mjs) verify every decoded byte against the original SHA-256 digests. The [Phase 26 stellar and asteroid error distributions](benchmarks/catalog26.json) reproduced unchanged.
+
+### Phase 27 chart results
+
+[Chrome measurements](benchmarks/browser27.json) used 30 fresh contexts per engine per profile. Each cell shows median milliseconds for Sizuste / Swiss WASM. Cold includes initialization and the first chart. Warm batches contain 2,000 charts.
+
+| Profile | Cold | Full | Standard |
+| --- | ---: | ---: | ---: |
+| Desktop | 25.25 / 39.25 | 79.45 / 181.65 | 49.80 / 125.20 |
+| 4× CPU slowdown | 47.55 / 80.05 | 343.50 / 786.20 | 217.50 / 544.45 |
+
+The paged browser chart transfers 1,411,282 vs 2,089,987 bytes. The held-out median longitude error against JPL is 0.00242 vs 0.10835 arcseconds across 7,395 positions. These comparisons cover the chart workload. They exclude optional packs and their first-use costs. CPU throttling simulates limited processing power on a desktop.
 
 ## Phase 26 catalogs
 
@@ -213,19 +234,19 @@ Verification checks the payload, reference errors, compatibility inventory and [
 Local packing creates eight archives in `.cache/release` plus a SHA-256 manifest. CI publishes the measurements. Registry publication awaits [provenance and notice review](docs/PROVENANCE.md). For an offline test, install the full archive or choose the core package with selected data from the same build.
 
 ```sh
-npm install --offline ./sizuste-ephemeris-core-0.1.0.tgz ./sizuste-data-motion-0.1.0.tgz
+npm install --offline ./sizuste-ephemeris-core-0.27.0-rc.1.tgz ./sizuste-data-motion-0.27.0-rc.1.tgz
 ```
 
 | Archive | Approximate packed MB | Contents |
 | --- | ---: | --- |
 | sizuste-ephemeris | 18.4 | All tables except the Phase 26 asteroid extension |
-| sizuste-ephemeris-core | 1.66 | Standard and Vedic chart engine, declarations and compact chart data |
+| sizuste-ephemeris-core | 1.67 | Standard and Vedic chart engine, declarations and compact chart data |
 | sizuste-data-motion | 2.32 | Geocentric series and station corrections |
 | sizuste-data-orbits | 2.80 | Heliocentric vectors |
 | sizuste-data-sky | 1.95 | Orientation, limb and lunar tables |
 | sizuste-data-stars | 4.68 | Stellar catalog and stellar corrections |
 | sizuste-data-minor | 5.09 | Six original minor planets |
-| sizuste-data-minor26 | 5.85 | Eight additional minor planets |
+| sizuste-data-minor26 | 1.85 | Eight additional minor planets |
 
 The core package resolves external tables on demand and verifies each against the bundled checksum manifest. It never fetches packages. Composite events may require several packs. The normal Git installation remains self-contained. The browser download is measured separately from npm archives.
 

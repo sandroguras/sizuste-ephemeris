@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { asteroidTT, asteroids } from '../index.mjs';
 import { packs } from '../packs.mjs';
+import { unpackMinor } from '../minor-codec.mjs';
 import minor from './fixtures/minor26.json' with { type: 'json' };
 const names = {
 	8: 'Flora',
@@ -49,7 +50,9 @@ test('Phase 26 tables form a separate, checksummed pack', () => {
 	const sums = readFileSync(new URL('../data/SHA256SUMS', import.meta.url), 'utf8').split(/\r?\n/);
 	for (const file of packs.minor26) {
 		const bytes = readFileSync(new URL('../data/' + file, import.meta.url));
-		assert.equal(bytes.length, 36724 * 20);
+		assert.ok(bytes.length < 36724 * 20);
+		const original = unpackMinor(bytes);
+		assert.equal(original.length, 36724 * 20);
 		const sum = createHash('sha256').update(bytes).digest('hex');
 		assert.ok(sums.includes(sum + '  data/' + file), file);
 	}
