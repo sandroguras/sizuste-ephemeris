@@ -1,4 +1,4 @@
-# Roadmap after Phase 30
+# Roadmap after Phase 34
 
 Proposed order. Each phase should publish a coverage matrix, error distributions, missing and extra events, warm timings, cold browser trials and separate chart and optional download sizes. Keep the 1900–2100 chart path independent of optional features.
 
@@ -7,7 +7,7 @@ Proposed order. Each phase should publish a coverage matrix, error distributions
 3. **Path refinements.** Quantify limb topography and terrain effects on near-grazing events. Test additional polar and noncentral events and validate the convention for hybrid edge labels.
 4. **Catalog follow-up.** Explore further lossless compression and measure optional first use on mobile. Validate more stars against independent astrometry and keep the data licensing review open.
 5. **Conventions follow-up.** Evaluate additional house systems beyond the current 18 and validate cusp rates near polar boundaries against independent references.
-6. **Phase 33 · Registry launch review.** Confirm imported code and data permissions, npm ownership and exact package names. Follow [the release guide](docs/NPM.md) for an approved pilot. Extend tests to physical mobile devices and revisit the limb velocity reference precision.
+6. **Phase 35 · Reference alignment.** Check the outer-planet centers against satellite kernels, investigate the speed tail just outside the solar disk, and test limb interpolation on fresh holdouts. Repeat Bun and Node timings on another architecture. Keep registry publication independent of development.
 
 ## Optional performance experiments
 

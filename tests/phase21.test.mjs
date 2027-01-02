@@ -66,3 +66,10 @@ test('a hidden peak can have visible phases before moonset or after moonrise', (
 	assert.throws(() => at(181), RangeError);
 	assert.equal(localLunarEclipseUT(2460409.25, { lat: 0, lon: 0 }), null);
 });
+
+test('lunar peak remains stable across seeds for the March 2024 penumbral eclipse', () => {
+	const peak = 2460394.801410177;
+	const times = [-0.15, -0.075, 0, 0.09, 0.17].map((dt) => lunarContactsTT(peak + dt).times.peak);
+	// Allow two representable Julian day increments at this date.
+	assert.ok((Math.max(...times) - Math.min(...times)) * 86400 < 0.0001);
+});

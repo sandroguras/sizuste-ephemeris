@@ -167,3 +167,20 @@ For the imported chart paths, running `git shortlog -sn 744c514 -- <path>` in Na
 | vedic/chart.ts, vedic/dasha.ts, vedic/drishti.ts, vedic/nakshatra.ts, vedic/types.ts | 2, 2, 1, 2, 2 | 0 |
 
 Before registry publication, confirm the authority to distribute the imported NatalView code and station material under GPL-3.0-only, and review redistribution terms for upstream inputs of the selected packs. The original NatalView revision contains AGPL text. File history, reproducible hashes and the new package notices alone cannot establish permission. The Phase 24 evidence above remains applicable.
+
+## Phase 34 speed reference
+
+Use the same local DE440 file and SHA-256 as Phase 31. Run from the repository root.
+
+```sh
+uv run --python 3.12 --with skyfield==1.55 --with numpy==2.6.0 --with jplephem==2.24 --with pyerfa==2.0.1.5 python scripts/limb34.py
+node scripts/check34.mts
+mkdir -p .cache/base33
+git archive v0.33.0 | tar -x -C .cache/base33
+node scripts/grid34.mts
+node scripts/runtime34.mts
+```
+
+The Python generator preserves all 321 Phase 30 TT epochs. It observes from Earth’s center with light time, aberration and deflection by the Sun, Jupiter and Saturn, omitting self-deflection. It transforms the apparent direction with ERFA IAU 1976/1980 precession, nutation and obliquity. The earlier Horizons samples target planetary centers. This DE440 reference uses Mercury and Venus centers and Mars through Pluto system barycenters. Reference frame and satellite motion differences remain. The two five-point derivatives use steps of 168.75 and 337.5 seconds. Agreement between steps measures numerical convergence within this model.
+
+The geometry file stores central and minimum sampled apparent separation in solar radii and a flag for greater distance than the Sun. Four seven-sample sets overlap the nominal solar disk. All four bodies were behind the Sun. A point-mass light deflection model there is unsuitable as a reference for visible observations. The report retains all four in the totals and separates the 317 outside-disk cases. No fitted coefficients or thresholds were tuned to this reference.

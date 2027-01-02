@@ -10,11 +10,16 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24.18.0'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.2'
+      - run: bun test ./tests
       - run: npm test
       - run: npm ci --ignore-scripts
       - run: npm run verify
       - run: sha256sum -c data/SHA256SUMS
       - run: npm run release:dry-run
+      - run: bun scripts/consumer33.mts
       - uses: actions/upload-artifact@v4
         with:
           name: package-measurements

@@ -109,13 +109,28 @@ export function searchEclipses(state, start, end, kind = 'both') {
     }
     return events;
 }
+// Near the minimum, rounding in the shadow vectors can swamp the change
+// in distance over the last few milliseconds. Fit squared distance around
+// the bracketed minimum with an exactly representable ~10.5 second step.
+function lunarPeak(at, seed) {
+    const t = minimum((x) => at(x).distance, seed - 0.3, seed + 0.3);
+    const h = 1 / 8192;
+    if (Math.abs(t - seed) > 0.25 + h)
+        return t;
+    const c = at(t).distance ** 2;
+    const left = at(t - h).distance ** 2 - c;
+    const right = at(t + h).distance ** 2 - c;
+    if (left < 0 || right < 0 || left + right === 0)
+        return t;
+    return t + (h * (left - right)) / (2 * (left + right));
+}
 // Seed within six hours of greatest eclipse. Contact times are global TT.
 // Local visibility is evaluated separately, even when the peak is hidden.
 export function lunarContacts(state, seed) {
     if (!Number.isFinite(seed) || seed < 2415021 || seed > 2488434)
         throw RangeError('Invalid lunar eclipse seed');
     const at = (t) => shadow(state, t, false);
-    const peak = minimum((t) => at(t).distance, seed - 0.3, seed + 0.3);
+    const peak = lunarPeak(at, seed);
     const q = at(peak);
     if (q.along <= 0 || Math.abs(peak - seed) > 0.25)
         return null;
