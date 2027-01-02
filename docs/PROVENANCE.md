@@ -414,3 +414,23 @@ node scripts/check42.mts --phase48 --satellites
 The regular comparison adds 40 and 24 dates to 318 previous dates. The two boundary sets and 32 stratified follow-up dates remain separate. The latter helped select the final fit after an earlier model missed the 30 km test target. The checks require lower median, p95 and maximum errors than the archived Neptune center across the pooled set, both new regular groups and each separate set.
 
 The Phase 44 regression check now fixes Neptune at v0.47 on both sides of its Jupiter and Pluto comparison. Otherwise a change to Neptune alone could determine both middle observations of the all-planet distribution. An additional check requires the current maximum-distance median to improve on v0.47 on all three historical grids.
+
+## Phase 49
+
+The [audit](../scripts/check49.mts) evaluates v0.48.0 without refitting. With Python's Random seeded at 490096, draw one TDB date in each of 96 equal intervals from JD 2415020.5 to 2488434.5. These dates were selected before measuring errors. The audit checks that no TT epoch repeats an earlier orbital fixture. The training data and references both draw on JPL. This tests agreement on fresh dates, not independent observational accuracy.
+
+The [reference script](../scripts/reference44.py) requests geometric vectors and osculating elements from Horizons in batches of up to 40 dates. [The reference solver](../scripts/reference42.py) rotates the vectors to the J2000 ecliptic, converts TDB to TT and numerically optimizes the two independent orbital phases. The audit compares 480 heliocentric states and 480 Earth-relative bound pairs using the Horizons mass convention. It reports the midpoint median, nearest-rank 95th percentile, maximum and TT Julian date of each maximum. Each column can peak on a different date.
+
+With the existing Python environment, reproduce the results from the repository root. The first Python command needs Horizons access for uncached responses. The satellite comparison uses the optional files described for Phase 45.
+
+```sh
+mkdir -p .cache/lab
+python3 scripts/reference44.py --phase49
+node scripts/check49.mts --write
+node scripts/check49.mts
+node scripts/check42.mts --phase49 --satellites
+node scripts/check42.mts --phase49 --bench
+npm run bench:gate
+```
+
+The published report uses the same JSON artifact as the offline comparison. The historical Phase 48 regression thresholds remain on their original dates. The fresh audit records every result, including misses outside those earlier thresholds.
