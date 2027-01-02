@@ -52,22 +52,32 @@ if '--phase48-extra' in sys.argv:
     rng = Random(480032)
     suffix = '48extra'
     epochs = [2415020.5 + (k + rng.random())*73414/32 for k in range(32)]
+if '--phase49' in sys.argv:
+    # Preselected without reference to errors. One draw per equal time stratum.
+    from random import Random
+    rng = Random(490096)
+    suffix = '49'
+    epochs = [2415020.5 + (k + rng.random())*73414/96 for k in range(96)]
 for target in range(199, 1000, 100):
     for mode in ('VECTORS', 'ELEMENTS'):
         path = Path(f'.cache/lab/{mode}{suffix}-{target}.txt')
         if not path.exists():
-            params = dict(format='json', COMMAND=f"'{target}'", CENTER="'500@10'",
-                          EPHEM_TYPE=mode, VEC_TABLE='2', VEC_CORR='NONE',
-                          REF_PLANE='FRAME' if mode == 'VECTORS' else 'ECLIPTIC',
-                          OUT_UNITS='AU-D', VEC_LABELS='NO', OBJ_DATA='NO', CSV_FORMAT='YES',
-                          TLIST='\n'.join(f"'{t:.9f}'" for t in epochs))
-            url = 'https://ssd.jpl.nasa.gov/api/horizons.api?' + urlencode(params)
-            with urlopen(url, timeout=60) as response:
-                data = json.load(response)
-            result = data.get('result', '')
-            assert '$$SOE' in result, data.get('error', result[:300])
-            path.write_text(result.split('$$SOE')[1].split('$$EOE')[0].strip())
-            time.sleep(.4)
+            chunks = []
+            for start in range(0, len(epochs), 40):
+                batch = epochs[start:start+40]
+                params = dict(format='json', COMMAND=f"'{target}'", CENTER="'500@10'",
+                              EPHEM_TYPE=mode, VEC_TABLE='2', VEC_CORR='NONE',
+                              REF_PLANE='FRAME' if mode == 'VECTORS' else 'ECLIPTIC',
+                              OUT_UNITS='AU-D', VEC_LABELS='NO', OBJ_DATA='NO', CSV_FORMAT='YES',
+                              TLIST='\n'.join(f"'{t:.9f}'" for t in batch))
+                url = 'https://ssd.jpl.nasa.gov/api/horizons.api?' + urlencode(params)
+                with urlopen(url, timeout=60) as response:
+                    data = json.load(response)
+                result = data.get('result', '')
+                assert '$$SOE' in result, data.get('error', result[:300])
+                chunks.append(result.split('$$SOE')[1].split('$$EOE')[0].strip())
+                time.sleep(.4)
+            path.write_text('\n'.join(chunks))
         lines = path.read_text().splitlines()
         assert len(lines) == len(epochs)
         assert all(abs(float(row.split(',')[0])-t) < 2e-9 for row, t in zip(lines, epochs))
